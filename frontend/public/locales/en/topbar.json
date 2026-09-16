@@ -28,6 +28,7 @@
     "documents": "Documents",
     "doubleEntry": "Double Entry Transactions",
     "accountingExport": "Accounting Export",
-    "auditTrails": "Audit Trails"
+    "auditTrails": "Audit Trails",
+    "hypersoftSync": "Hypersoft import"
   }
 }

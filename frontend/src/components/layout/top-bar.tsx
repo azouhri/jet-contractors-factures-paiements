@@ -34,6 +34,7 @@ import {
   Files,
   Banknote,
   ArrowUpDown,
+  FolderSync,
 } from 'lucide-react';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -71,6 +72,7 @@ export function TopBar() {
     if (pathname === '/advances/new') return t('pages.createAdvance');
     if (pathname === '/documents') return t('pages.documents');
     if (pathname === '/accounting') return t('pages.doubleEntry');
+    if (pathname === '/hypersoft') return t('pages.hypersoftSync');
     if (pathname === '/audit-trails') return t('pages.auditTrails');
     if (pathname === '/guide') return commonT('guide.title');
     return t('pages.default');
@@ -93,6 +95,8 @@ export function TopBar() {
     if (pathname === '/advances') return <Banknote className="h-5 w-5 mr-2" />;
     if (pathname === '/accounting')
       return <ArrowUpDown className="h-5 w-5 mr-2" />;
+    if (pathname === '/hypersoft')
+      return <FolderSync className="h-5 w-5 mr-2" />;
     if (pathname === '/guide') return <FileText className="h-5 w-5 mr-2" />;
 
     return <LayoutDashboard className="h-5 w-5 mr-2" />;

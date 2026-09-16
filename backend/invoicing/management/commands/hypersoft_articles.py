@@ -16,7 +16,6 @@ Existing articles with the same code are updated. Read-only on Hypersoft.
 """
 
 import csv
-from collections import Counter, defaultdict
 from decimal import Decimal
 
 from django.core.management.base import BaseCommand, CommandError
@@ -25,7 +24,8 @@ from django.db import transaction
 from invoicing.management.commands.hypersoft_factures_ouvertes import describe_detection
 from invoicing.models import Article, Currency, GLAccount, VATRate
 from invoicing.utils import hypersoft_hf55 as hf
-from invoicing.utils.factures_ouvertes import STANDARD_VAT_RATE, is_supplier_account, is_vat_account
+from invoicing.utils.factures_ouvertes import STANDARD_VAT_RATE
+from invoicing.utils.hypersoft_sync import expense_accounts_used
 
 
 class _Rollback(Exception):
@@ -56,17 +56,7 @@ class Command(BaseCommand):
             raise CommandError("aucune ecriture lue : envoyer ce message pour ajouter la disposition de MV.FIC")
 
         names = {a.code: a.name for a in accounts}
-        pieces = defaultdict(list)
-        for e in entries:
-            pieces[(e.journal, e.piece, e.entry_date)].append(e)
-        used, with_vat = Counter(), Counter()
-        for lines in pieces.values():
-            if not any(is_supplier_account(l.account) and l.credit > 0 for l in lines):
-                continue
-            has_vat = any(is_vat_account(l.account) and l.debit > 0 for l in lines)
-            for account in {l.account for l in lines if l.account[:1] in "236" and l.debit > 0}:
-                used[account] += 1
-                with_vat[account] += has_vat
+        used, with_vat = expense_accounts_used(entries)
 
         xof = Currency.objects.filter(code="XOF").first()
         standard = VATRate.objects.filter(rate=STANDARD_VAT_RATE, is_active=True).first()

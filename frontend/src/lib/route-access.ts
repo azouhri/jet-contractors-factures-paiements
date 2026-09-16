@@ -27,6 +27,7 @@ export const ROUTE_ACCESS: Array<{ prefix: string; allowed: Rule; match?: RegExp
   // Reporting
   { prefix: '/dashboard', allowed: financeViewers },
   { prefix: '/accounting', allowed: (r) => r.isAdmin || r.isAccountant || r.isManager || r.isReader },
+  { prefix: '/hypersoft', allowed: (r) => (r.isAdmin || r.isAccountant) && !r.isReader },
 
   // Workflow pages: lists and details are open to every role (the API scopes
   // the data), creation pages follow the role that owns the step.

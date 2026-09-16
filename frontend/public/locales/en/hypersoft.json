@@ -1,0 +1,98 @@
+{
+  "title": "Hypersoft import",
+  "description": "Loads into JetControl what is missing compared with Hypersoft: accounts, suppliers, articles, open invoices and payments recorded in Hypersoft.",
+  "config": {
+    "missing_title": "Hypersoft folder not shared",
+    "missing": "The server's Hypersoft folder is not shared with JetControl yet (HYPERSOFT_SOURCE_DIR in the server .env file). Contact the administrator."
+  },
+  "form": {
+    "path": "Path of the company folder in Hypersoft",
+    "analyse": "Analyse",
+    "hint_dir": "The folder must be inside {{dir}}.",
+    "hint": "Folder name or path, for example CRJETC-26.",
+    "current": "Folder currently loaded: {{folder}}.",
+    "no_current": "No folder loaded yet."
+  },
+  "steps": {
+    "one": "Analyse: the folder is copied into JetControl (the original is never changed) and compared with the database. Nothing is saved.",
+    "two": "Check the result and, if needed, the Excel report (invoices, per-supplier control, anomalies).",
+    "three": "Import: JetControl adds exactly what the analysis showed."
+  },
+  "running": {
+    "analyse": "Analysis running",
+    "import": "Import running",
+    "wait": "Please wait..."
+  },
+  "result": {
+    "analysis": "Analysis result",
+    "import": "Import done",
+    "report": "Excel report",
+    "import_hint": "Nothing has been saved yet. Import adds these items to JetControl.",
+    "import_button": "Import"
+  },
+  "summary": {
+    "accounts": "New accounts",
+    "suppliers": "New suppliers",
+    "articles": "New articles",
+    "invoices": "New invoices",
+    "payments": "Hypersoft payments to record",
+    "already": "Invoices already in JetControl",
+    "owed_hypersoft": "Owed to suppliers (Hypersoft)",
+    "owed_jetcontrol": "JetControl amount due (after import)",
+    "renamed_one": "{{count}} renamed",
+    "renamed_other": "{{count}} renamed",
+    "partial_one": "{{count}} partly paid",
+    "partial_other": "{{count}} partly paid",
+    "settled_one": "{{count}} settled",
+    "settled_other": "{{count}} settled",
+    "native_one": "incl. {{count}} entered in JetControl",
+    "native_other": "incl. {{count}} entered in JetControl",
+    "gap": "Difference: {{amount}} (invoices entered in JetControl not yet in Hypersoft, or anomalies)",
+    "no_gap": "Same as Hypersoft",
+    "anomalies_one": "{{count}} item to check",
+    "anomalies_other": "{{count}} items to check"
+  },
+  "details": {
+    "Comptes": "Accounts",
+    "Fournisseurs": "Suppliers",
+    "Articles": "Articles",
+    "Factures": "Invoices",
+    "Paiements": "Payments"
+  },
+  "history": {
+    "title": "History",
+    "empty": "No analysis yet.",
+    "date": "Date",
+    "kind": "Operation",
+    "folder": "Folder",
+    "user": "By",
+    "status": "Status",
+    "result": "Result",
+    "counts": "{{invoices}} invoices, {{payments}} payments, {{suppliers}} suppliers"
+  },
+  "kind": {
+    "analyse": "Analysis",
+    "import": "Import"
+  },
+  "status": {
+    "running": "Running",
+    "done": "Done",
+    "failed": "Failed"
+  },
+  "confirm": {
+    "title": "Import into JetControl?",
+    "description": "Folder {{folder}} will be imported: {{invoices}} new invoices and {{payments}} payments, with the new accounts, suppliers and articles. This cannot be undone from the application.",
+    "cancel": "Cancel",
+    "ok": "Import"
+  },
+  "toast": {
+    "analysis_started": "Analysis started",
+    "import_started": "Import started"
+  },
+  "errors": {
+    "load": "Could not load",
+    "analyse": "Analysis failed",
+    "import": "Import failed",
+    "report": "Report unavailable"
+  }
+}

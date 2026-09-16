@@ -1300,6 +1300,44 @@ class PaymentRecord(models.Model):
         return f"Payment {self.id} - Invoice {self.invoice.invoice_number}"
 
 
+
+class HypersoftSync(models.Model):
+    """One analysis or import of a Hypersoft company folder, run from the "Import Hypersoft" page."""
+    KIND_CHOICES = (
+        ('analyse', _('Analysis')),
+        ('import', _('Import')),
+    )
+    STATUS_CHOICES = (
+        ('running', _('Running')),
+        ('done', _('Done')),
+        ('failed', _('Failed')),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kind = models.CharField(_('Kind'), max_length=10, choices=KIND_CHOICES)
+    status = models.CharField(_('Status'), max_length=10, choices=STATUS_CHOICES, default='running')
+    source_path = models.CharField(_('Source Path'), max_length=500)
+    folder = models.CharField(_('Folder'), max_length=255, blank=True, default='')
+    folder_signature = models.TextField(_('Folder Signature'), blank=True, default='')
+    step = models.CharField(_('Current Step'), max_length=200, blank=True, default='')
+    message = models.TextField(_('Message'), blank=True, default='')
+    summary = models.JSONField(_('Summary'), default=dict, blank=True)
+    report_file = models.CharField(_('Report File'), max_length=500, blank=True, default='')
+    analysis = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True,
+                                 related_name='imports', verbose_name=_('Analysis'))
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+                                   verbose_name=_('Created By'))
+    created_at = models.DateTimeField(_('Created At'), auto_now_add=True)
+    finished_at = models.DateTimeField(_('Finished At'), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _('Hypersoft Synchronisation')
+        verbose_name_plural = _('Hypersoft Synchronisations')
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.kind} {self.folder} {self.status}"
+
 # Add these fields to Company after the related models are defined
 # This avoids circular import issues
 def add_default_relations():

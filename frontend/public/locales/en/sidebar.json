@@ -21,7 +21,8 @@
     "double_entry": "Double Entry",
     "accounting_export": "Accounting",
     "audit_trails": "Audit Trails",
-    "guide": "User Guide"
+    "guide": "User Guide",
+    "hypersoft_sync": "Hypersoft import"
   },
   "footer": {
     "copyright": "© {{year}} Jet Contractors"

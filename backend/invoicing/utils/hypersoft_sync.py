@@ -1,0 +1,571 @@
+"""
+Hypersoft -> JetControl synchronisation, launched from the "Import Hypersoft" page.
+
+1. copy_to_work(): the company folder chosen by the user (under the Hypersoft folder shared
+   read-only with the container, HYPERSOFT_SOURCE_DIR) is copied to the work folder
+   (hypersoft_dossier, mounted on /hypersoft). The new copy replaces the previous one only
+   once it is complete, so the work folder always holds exactly one company folder.
+2. synchronise(): reads the copy and ADDS what JetControl does not have yet:
+   * accounts of the chart (existing ones only get their Hypersoft name),
+   * suppliers (existing ones only get their Hypersoft name: currency, terms and bank
+     details entered in JetControl are kept),
+   * articles, one per expense account used in purchases (existing articles untouched),
+   * open supplier invoices that are not in JetControl yet,
+   * payments made in Hypersoft on invoices taken over from Hypersoft: when Hypersoft owes a
+     supplier less than JetControl, the difference is recorded as a payment
+     (reference HYPERSOFT-SYNC), oldest invoices first. An amount owed is never increased.
+   Invoices entered in JetControl (and exported to Hypersoft) are recognised by their number
+   or their amount and are never imported a second time nor paid by the synchronisation.
+
+The analysis runs the same code inside a transaction that is rolled back, so the preview
+shows exactly what the import will do.
+"""
+
+import logging
+import os
+import shutil
+import time
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
+from datetime import date
+from decimal import Decimal
+from typing import Dict, List
+
+from django.conf import settings
+from django.db import transaction
+from django.utils import timezone
+
+from invoicing.utils import hypersoft_hf55 as hf
+from invoicing.utils.factures_ouvertes import (IMPORT_ARTICLE_CODE, STANDARD_VAT_RATE, extract_open_invoices,
+                                              import_rows, is_supplier_account, is_vat_account, parse_code,
+                                              write_workbook)
+
+logger = logging.getLogger(__name__)
+
+REQUIRED_FILES = ("CG", "MV", "JO", "TI")
+SYNC_PAYMENT_REFERENCE = "HYPERSOFT-SYNC"
+SUPPLIER_PREFIX = "4011"
+SUPPLIER_CODE_LENGTH = 10
+TOLERANCE = Decimal("1")          # XOF
+MAX_DETAILS = 200
+
+
+class SyncError(Exception):
+    """Message meant for the user (French)."""
+
+
+class _Rollback(Exception):
+    pass
+
+
+# ----------------------------------------------------------------------------- folders
+
+def source_mount() -> str:
+    return settings.HYPERSOFT_SOURCE_MOUNT
+
+
+def work_dir() -> str:
+    return settings.HYPERSOFT_WORK_DIR
+
+
+def source_configured() -> bool:
+    mount = source_mount()
+    return os.path.isdir(mount) and bool(os.listdir(mount))
+
+
+def _has_file(folder: str, name: str) -> bool:
+    return any(os.path.isfile(os.path.join(folder, n)) for n in (name + ".FIC", name + ".fic", name.lower() + ".fic"))
+
+
+def is_company_folder(folder: str) -> bool:
+    return os.path.isdir(folder) and all(_has_file(folder, n) for n in REQUIRED_FILES)
+
+
+def list_source_folders(limit: int = 50) -> List[str]:
+    """Company folders found in the shared Hypersoft folder (one or two levels), host paths."""
+    mount = source_mount()
+    found = []
+    if not os.path.isdir(mount):
+        return found
+    for level1 in sorted(os.listdir(mount)):
+        path1 = os.path.join(mount, level1)
+        if is_company_folder(path1):
+            found.append(level1)
+        elif os.path.isdir(path1):
+            try:
+                found.extend(f"{level1}/{n}" for n in sorted(os.listdir(path1))
+                             if is_company_folder(os.path.join(path1, n)))
+            except OSError:
+                continue
+        if len(found) >= limit:
+            break
+    return [to_host_path(os.path.join(mount, f)) for f in found[:limit]]
+
+
+def to_host_path(container_path: str) -> str:
+    """Container path under the source mount -> path as typed on the server (Windows)."""
+    host_root = (settings.HYPERSOFT_SOURCE_HOST_DIR or "").rstrip("\\/")
+    rel = os.path.relpath(container_path, source_mount())
+    rel = "" if rel == "." else rel
+    if not host_root:
+        return rel
+    return host_root + ("\\" + rel.replace("/", "\\") if rel else "")
+
+
+def resolve_source(user_path: str) -> str:
+    """Path typed by the user (Windows path under HYPERSOFT_SOURCE_DIR, or relative) -> container path."""
+    if not source_configured():
+        raise SyncError("Le dossier Hypersoft du serveur n'est pas partage avec JetControl "
+                        "(HYPERSOFT_SOURCE_DIR dans .env).")
+    typed = (user_path or "").strip().strip('"').replace("\\", "/").rstrip("/")
+    if not typed:
+        raise SyncError("Indiquer le chemin du dossier Hypersoft (ex. CRJETC-26).")
+    host_root = (settings.HYPERSOFT_SOURCE_HOST_DIR or "").replace("\\", "/").rstrip("/")
+    if host_root and typed.lower() == host_root.lower():
+        rel = ""
+    elif host_root and typed.lower().startswith(host_root.lower() + "/"):
+        rel = typed[len(host_root) + 1:]
+    elif ":" in typed or typed.startswith("/"):
+        raise SyncError(f"Le dossier doit se trouver dans {settings.HYPERSOFT_SOURCE_HOST_DIR or 'le dossier partage'}.")
+    else:
+        rel = typed
+    mount = os.path.realpath(source_mount())
+    candidate = os.path.realpath(os.path.join(mount, rel))
+    if candidate != mount and not candidate.startswith(mount + os.sep):
+        raise SyncError("Chemin refuse.")
+    if not os.path.isdir(candidate):
+        raise SyncError(f"Dossier introuvable : {user_path}")
+    if not is_company_folder(candidate):
+        raise SyncError(f"{user_path} n'est pas un dossier de societe Hypersoft "
+                        f"(fichiers attendus : {', '.join(n + '.FIC' for n in REQUIRED_FILES)}).")
+    return candidate
+
+
+def folder_signature(folder: str) -> str:
+    parts = []
+    for name in sorted(os.listdir(folder)):
+        path = os.path.join(folder, name)
+        if os.path.isfile(path):
+            stat = os.stat(path)
+            parts.append(f"{name}:{stat.st_size}:{int(stat.st_mtime)}")
+    return "|".join(parts)
+
+
+def current_work_folder():
+    base = work_dir()
+    if not os.path.isdir(base):
+        return None
+    folders = [n for n in sorted(os.listdir(base))
+               if not n.startswith(".") and is_company_folder(os.path.join(base, n))]
+    return os.path.join(base, folders[-1]) if folders else None
+
+
+def copy_to_work(source: str) -> str:
+    """Copy the company folder to the work folder, then remove everything else there."""
+    base = work_dir()
+    if not os.path.isdir(base):
+        raise SyncError(f"Dossier de travail absent : {base}")
+    name = os.path.basename(source.rstrip("/"))
+    staging = os.path.join(base, f".copie-{int(time.time())}")
+    try:
+        shutil.copytree(source, staging)
+    except (OSError, shutil.Error) as exc:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise SyncError(f"Copie impossible (fichier ouvert dans Hypersoft ?) : {exc}") from exc
+    if not is_company_folder(staging):
+        shutil.rmtree(staging, ignore_errors=True)
+        raise SyncError("La copie est incomplete : operation annulee, l'ancien dossier est conserve.")
+    for entry in os.listdir(base):
+        path = os.path.join(base, entry)
+        if path == staging:
+            continue
+        if os.path.isdir(path) and not os.path.islink(path):
+            shutil.rmtree(path)
+        else:
+            os.remove(path)
+    final = os.path.join(base, name)
+    os.rename(staging, final)
+    return final
+
+
+# ----------------------------------------------------------------------------- result
+
+@dataclass
+class SyncResult:
+    execute: bool
+    folder: str
+    counts: Dict[str, Dict[str, object]] = field(default_factory=lambda: defaultdict(dict))
+    details: Dict[str, List[list]] = field(default_factory=lambda: defaultdict(list))
+    anomalies: List[str] = field(default_factory=list)
+
+    def detail(self, sheet: str, row: list):
+        self.details[sheet].append(row)
+
+    def as_summary(self) -> dict:
+        def clean(value):
+            if isinstance(value, Decimal):
+                return float(value)
+            if isinstance(value, dict):
+                return {k: clean(v) for k, v in value.items()}
+            if isinstance(value, list):
+                return [clean(v) for v in value]
+            return value
+        return clean({
+            "dossier": os.path.basename(self.folder),
+            "execute": self.execute,
+            **self.counts,
+            "anomalies": self.anomalies[:MAX_DETAILS],
+            "exemples": {k: v[:15] for k, v in self.details.items()},
+        })
+
+
+# ----------------------------------------------------------------------------- referentials
+
+def _account_type(code: str) -> str:
+    from invoicing.management.commands.hypersoft_import_referentiels import account_type_for
+    return account_type_for(code)
+
+
+def sync_accounts(accounts, origin: str, result: SyncResult):
+    from invoicing.models import GLAccount
+    valid = {a.code: a for a in accounts if a.code and a.code.isdigit() and not a.code.startswith("9")}
+    existing = {g.code: g for g in GLAccount.objects.all()}
+    codes = set(valid) | set(existing)
+
+    def parent_of(code):
+        for length in range(len(code) - 1, 0, -1):
+            if code[:length] in codes:
+                return code[:length]
+        return None
+
+    created = renamed = 0
+    for code in sorted(valid, key=lambda c: (len(c), c)):
+        name = (valid[code].name or code)[:100]
+        current = existing.get(code)
+        if current is None:
+            parent_code = parent_of(code)
+            parent = existing.get(parent_code) if parent_code else None
+            obj = GLAccount.objects.create(
+                code=code, name=name, type=_account_type(code), account_class=code[0],
+                subclass=code[:2] if len(code) >= 2 else None, level=(parent.level + 1) if parent else 1,
+                parent_account=parent, allow_posting=True, is_active=True, description=origin)
+            existing[code] = obj
+            if parent is not None and parent.allow_posting:
+                GLAccount.objects.filter(pk=parent.pk).update(allow_posting=False)
+            created += 1
+            result.detail("Comptes", [code, name, "nouveau"])
+        elif valid[code].name and current.name != name:
+            result.detail("Comptes", [code, name, f"renomme (avant : {current.name})"])
+            GLAccount.objects.filter(pk=code).update(name=name)
+            renamed += 1
+    result.counts["comptes"] = {"lus": len(valid), "nouveaux": created, "renommes": renamed}
+
+
+def sync_suppliers(accounts, third_parties, origin: str, result: SyncResult):
+    from invoicing.models import Currency, GLAccount, Supplier
+    xof = Currency.objects.filter(code="XOF").first()
+    if xof is None:
+        raise SyncError("Devise XOF absente de JetControl.")
+    by_code = {tp.code.zfill(6): tp for tp in third_parties if tp.kind.strip().upper().startswith("F") and tp.code}
+    subs = [a for a in accounts if a.code.startswith(SUPPLIER_PREFIX) and len(a.code) == SUPPLIER_CODE_LENGTH]
+    existing = {s.code: s for s in Supplier.objects.all()}
+    created = renamed = 0
+    for account in sorted(subs, key=lambda a: a.code):
+        code = account.code[len(SUPPLIER_PREFIX):]
+        tp = by_code.get(code)
+        name = (account.name or (tp.name if tp else "") or account.code)[:100]
+        supplier = existing.get(code)
+        if supplier is None:
+            gl = GLAccount.objects.filter(code=account.code).first()
+            if gl is None:
+                parent = GLAccount.objects.filter(code=SUPPLIER_PREFIX).first()
+                gl = GLAccount.objects.create(
+                    code=account.code, name=name, type="liability", account_class="4", subclass="40",
+                    level=(parent.level + 1) if parent else 3, parent_account=parent,
+                    allow_posting=True, is_active=True, description=origin)
+            Supplier.objects.create(code=code, legal_name=name, currency=xof, default_gl=gl,
+                                    payment_terms=30, is_active=True, category="Hypersoft")
+            created += 1
+            result.detail("Fournisseurs", [code, name, "nouveau"])
+        elif account.name and supplier.legal_name != name:
+            result.detail("Fournisseurs", [code, name, f"renomme (avant : {supplier.legal_name})"])
+            Supplier.objects.filter(pk=code).update(legal_name=name)
+            renamed += 1
+    result.counts["fournisseurs"] = {"lus": len(subs), "nouveaux": created, "renommes": renamed}
+
+
+def expense_accounts_used(entries):
+    """(Counter of purchase pieces per expense account, Counter of those with recoverable VAT)."""
+    pieces = defaultdict(list)
+    for e in entries:
+        pieces[(e.journal, e.piece, e.entry_date)].append(e)
+    used, with_vat = Counter(), Counter()
+    for lines in pieces.values():
+        if not any(is_supplier_account(l.account) and l.credit > 0 for l in lines):
+            continue
+        has_vat = any(is_vat_account(l.account) and l.debit > 0 for l in lines)
+        for account in {l.account for l in lines if l.account[:1] in "236" and l.debit > 0}:
+            used[account] += 1
+            with_vat[account] += has_vat
+    return used, with_vat
+
+
+def sync_articles(entries, names: Dict[str, str], result: SyncResult):
+    from invoicing.models import Article, Currency, GLAccount, VATRate
+    used, with_vat = expense_accounts_used(entries)
+    xof = Currency.objects.filter(code="XOF").first()
+    standard = VATRate.objects.filter(rate=STANDARD_VAT_RATE, is_active=True).first()
+    zero = VATRate.objects.filter(rate=0, is_active=True).first()
+    if not (xof and standard and zero):
+        raise SyncError("Devise XOF et taux de TVA 18 % et 0 % requis.")
+    existing = set(Article.objects.values_list("code", flat=True))
+    created = 0
+    for account, count in sorted(used.items()):
+        if account in existing:
+            continue
+        gl = GLAccount.objects.filter(code=account).first()
+        if gl is None:
+            result.anomalies.append(f"Article {account} non cree : compte absent du plan comptable")
+            continue
+        share = with_vat[account] / count
+        rate = standard if share >= 0.5 else zero
+        name = names.get(account, account)
+        Article.objects.create(
+            code=account, name=f"{name[:88]} ({account})", type="product" if account.startswith("60") else "service",
+            default_gl=gl, default_vat=rate, currency=xof, is_active=True,
+            description=f"Cree depuis Hypersoft : compte {account}, {count} facture(s), "
+                        f"{share:.0%} avec TVA recuperable")
+        created += 1
+        result.detail("Articles", [account, name, f"TVA {rate.rate} %", count])
+    result.counts["articles"] = {"comptes_utilises": len(used), "nouveaux": created}
+
+
+# ----------------------------------------------------------------------------- invoices and payments
+
+def _xof(amount, invoice) -> Decimal:
+    return (amount * invoice.fx_rate).quantize(Decimal("0.01"))
+
+
+def _is_takeover(invoice) -> bool:
+    return any(line.code_art == IMPORT_ARTICLE_CODE for line in invoice.lines.all())
+
+
+def _record_status(invoice, user) -> bool:
+    """
+    Update remaining amount and status after a payment found in Hypersoft, without the
+    notifications of Invoice.save() (one per invoice). A fully paid invoice goes straight to
+    payment_posted: its payment is already in Hypersoft, nothing is to be exported.
+    Returns True when the invoice is fully paid.
+    """
+    from django.contrib.contenttypes.models import ContentType
+    from invoicing.models import Invoice, StatusHistory
+
+    fresh = Invoice.objects.get(pk=invoice.pk)
+    remaining = fresh.recompute_remaining()
+    now = timezone.now()
+    content_type = ContentType.objects.get_for_model(Invoice)
+    changes = []
+    values = {"remaining_amount": remaining}
+    if remaining <= Decimal("0.01"):
+        values.update(remaining_amount=Decimal("0"), status="payment_posted", paid_full_at=now,
+                      paid_full_by=user, payment_posted_at=now, payment_posted_by=user)
+        changes = [(fresh.status, "paid_full"), ("paid_full", "payment_posted")]
+    elif fresh.status != "paid_partial":
+        values.update(status="paid_partial", paid_partial_at=now, paid_partial_by=user)
+        changes = [(fresh.status, "paid_partial")]
+    Invoice.objects.filter(pk=fresh.pk).update(**values)
+    for before, after in changes:
+        StatusHistory.objects.create(content_type=content_type, object_id=fresh.pk, from_status=before,
+                                     to_status=after, changed_by=user)
+    return remaining <= Decimal("0.01")
+
+
+def sync_invoices(rows, summary, user, result: SyncResult):
+    from invoicing.models import Invoice, PaymentRecord, Supplier
+
+    payable = Invoice.PAYABLE_STATUSES
+    suppliers = {s.code: s for s in Supplier.objects.all()}
+
+    def supplier_for(code):
+        code = parse_code(code)
+        return suppliers.get(code) or (suppliers.get(code.zfill(6)) if code.isdigit() else None)
+
+    invoices_by_supplier = defaultdict(list)
+    for inv in (Invoice.objects.exclude(status="draft").select_related("supplier")
+                .prefetch_related("lines")):
+        invoices_by_supplier[inv.supplier_id].append(inv)
+
+    matched = set()
+    new_rows = []
+    hypersoft_open = defaultdict(Decimal)       # per supplier, excluding invoices entered in JetControl
+    targets = defaultdict(dict)                 # supplier -> {invoice pk: Hypersoft amount still owed}
+    already = native = 0
+    for row in rows:
+        supplier = supplier_for(row["code_fournisseur"])
+        if supplier is None:
+            new_rows.append(row)          # import_rows reports the unknown supplier
+            continue
+        ttc, remaining = row["montant_ttc"], row["montant_ttc"] - row["deja_paye"]
+        candidates = [i for i in invoices_by_supplier[supplier.pk] if i.pk not in matched]
+        number = str(row["numero_facture"]).upper()
+        found = next((i for i in candidates if i.invoice_number.upper() == number), None)
+        if found is None:
+            found = next((i for i in candidates if abs(_xof(i.total_ttc, i) - ttc) <= TOLERANCE
+                          and i.status in payable + ("paid_full", "payment_posted")), None)
+        if found is None:
+            new_rows.append(row)
+            hypersoft_open[supplier.pk] += remaining
+            continue
+        matched.add(found.pk)
+        if _is_takeover(found):
+            already += 1
+            hypersoft_open[supplier.pk] += remaining
+            targets[supplier.pk][found.pk] = remaining
+        else:
+            native += 1
+            result.detail("Factures", [supplier.code, found.invoice_number, "saisie dans JetControl, ignoree"])
+
+    # new invoices
+    imported = import_rows(new_rows, user)
+    for line in imported.lines:
+        _, code, number, action, message = line
+        if action == "ERREUR":
+            result.anomalies.append(f"Facture {code} {number} non importee : {message}")
+        result.detail("Factures", [code, number, action, message])
+    result.counts["factures"] = {
+        "hypersoft": len(rows), "deja_presentes": already, "saisies_jetcontrol": native,
+        "nouvelles": imported.created, "dont_partiellement_payees": imported.partial,
+        "ignorees": imported.skipped, "erreurs": imported.errors,
+        "montant_nouveau": sum((r["montant_ttc"] - r["deja_paye"] for r in new_rows), Decimal("0")),
+    }
+
+    # payments recorded in Hypersoft on invoices taken over from Hypersoft
+    today = timezone.now().date()
+    note = (f"Regle dans Hypersoft : constate le {today:%d/%m/%Y} lors de la synchronisation "
+            f"du dossier {os.path.basename(result.folder)}.")
+    paid_invoices = settled = 0
+    paid_total = Decimal("0")
+    blocked = []
+    takeover = (Invoice.objects.filter(status__in=payable, lines__code_art=IMPORT_ARTICLE_CODE)
+                .distinct().select_related("supplier").order_by("invoice_date", "created_at"))
+    by_supplier = defaultdict(list)
+    for inv in takeover:
+        by_supplier[inv.supplier_id].append(inv)
+    for supplier_pk, invoices in by_supplier.items():
+        owed_jc = sum((_xof(i.remaining_amount, i) for i in invoices), Decimal("0"))
+        excess = owed_jc - hypersoft_open[supplier_pk]
+        if excess <= TOLERANCE:
+            continue
+        known = targets[supplier_pk]
+        # invoices Hypersoft still shows, reduced to its amount first; then the others, oldest first
+        plan = []
+        for inv in invoices:
+            if inv.pk in known:
+                plan.append((0, inv, max(Decimal("0"), _xof(inv.remaining_amount, inv) - known[inv.pk])))
+        for inv in invoices:
+            if inv.pk not in known:
+                plan.append((1, inv, _xof(inv.remaining_amount, inv)))
+        for _, inv, reducible in plan:
+            if excess <= TOLERANCE:
+                break
+            amount_xof = min(reducible, excess)
+            if amount_xof <= TOLERANCE:
+                continue
+            if inv.payments.filter(batch__isnull=False).exclude(batch__status__in=("paid", "posted")).exists():
+                blocked.append(inv.invoice_number)
+                continue
+            amount = (amount_xof / inv.fx_rate).quantize(Decimal("0.01"))
+            PaymentRecord.objects.bulk_create([PaymentRecord(
+                invoice=inv, payment_date=today, payment_method="other", reference_number=SYNC_PAYMENT_REFERENCE,
+                amount=amount, notes=note, created_by=user)])
+            full = _record_status(inv, user)
+            settled += full
+            excess -= amount_xof
+            paid_invoices += 1
+            paid_total += amount_xof
+            result.detail("Paiements", [inv.supplier_id, inv.invoice_number, float(amount_xof),
+                                        "soldee" if full else "partielle"])
+    for number in blocked:
+        result.anomalies.append(f"Facture {number} : payee dans Hypersoft mais dans un lot JetControl non paye, "
+                                "a verifier")
+    result.counts["paiements"] = {"factures": paid_invoices, "soldees": settled, "montant": paid_total}
+
+    for s in summary:
+        if s["remarque"].startswith("ECART") or s["solde"] < 0:
+            balance = f"{s['solde']:,.0f}".replace(",", " ")
+            result.anomalies.append(f"Fournisseur {s['code']} {s['nom']} : {s['remarque']} "
+                                    f"(solde Hypersoft {balance})")
+
+
+# ----------------------------------------------------------------------------- entry point
+
+def synchronise(folder: str, user, execute: bool, report_path: str = None) -> SyncResult:
+    from invoicing.models import Invoice
+    result = SyncResult(execute=execute, folder=folder)
+    invalid_before = hf.invalid_amount_count()
+    try:
+        journals = hf.read_journals(folder)
+        accounts = [a for a in hf.read_accounts(folder) if a.code]
+        third_parties = hf.read_third_parties(folder)
+        sites = hf.read_sites(folder)
+        entries = hf.read_entries(folder, journals, accounts, sites)
+    except (hf.HF55Error, OSError) as exc:
+        raise SyncError(f"Lecture Hypersoft impossible : {exc}") from exc
+    if not entries:
+        raise SyncError("Aucune ecriture lue dans MV.FIC : format de fichier non reconnu.")
+    invalid = hf.invalid_amount_count() - invalid_before
+    if invalid:
+        result.anomalies.append(f"{invalid} montants illisibles ignores dans MV.FIC")
+    names = {a.code: a.name for a in accounts}
+    rows, summary = extract_open_invoices(entries, names)
+    origin = f"Importe d'Hypersoft ({os.path.basename(folder)}) le {date.today():%d/%m/%Y}"
+    owed = sum((s["solde"] for s in summary if s["solde"] > 0), Decimal("0"))
+    result.counts["lecture"] = {"ecritures": len(entries), "comptes": len(accounts),
+                                "reports_a_nouveau": sum(1 for e in entries if e.journal == "AN")}
+
+    try:
+        with transaction.atomic():
+            sync_accounts(accounts, origin, result)
+            sync_suppliers(accounts, third_parties, origin, result)
+            sync_articles(entries, names, result)
+            sync_invoices(rows, summary, user, result)
+            open_jc = sum((i.remaining_amount * i.fx_rate for i in
+                           Invoice.objects.filter(status__in=Invoice.PAYABLE_STATUSES)), Decimal("0"))
+            result.counts["controle"] = {"du_hypersoft": owed, "reste_jetcontrol": open_jc.quantize(Decimal("1")),
+                                         "ecart": (open_jc - owed).quantize(Decimal("1"))}
+            if not execute:
+                raise _Rollback()
+    except _Rollback:
+        pass
+
+    if report_path:
+        write_report(report_path, rows, summary, result)
+    return result
+
+
+def write_report(path: str, rows, summary, result: SyncResult):
+    from openpyxl import load_workbook
+    write_workbook(path, rows, summary, source=result.folder)
+    wb = load_workbook(path)
+    sheet = wb.create_sheet("Synchronisation", 0)
+    sheet.append(["Import Hypersoft", "Analyse (rien n'est enregistre)" if not result.execute else "Import effectue"])
+    sheet.append(["Dossier", os.path.basename(result.folder)])
+    for group, values in result.counts.items():
+        for key, value in values.items():
+            sheet.append([f"{group} : {key.replace('_', ' ')}", float(value) if isinstance(value, Decimal) else value])
+    sheet.append([])
+    sheet.append(["Anomalies"])
+    for text in result.anomalies:
+        sheet.append([text])
+    sheet.column_dimensions["A"].width = 60
+    sheet.column_dimensions["B"].width = 40
+    headers = {"Comptes": ["Compte", "Nom", "Action"], "Fournisseurs": ["Code", "Nom", "Action"],
+               "Articles": ["Compte", "Nom", "TVA", "Factures"],
+               "Factures": ["Fournisseur", "Numero", "Action", "Detail"],
+               "Paiements": ["Fournisseur", "Facture", "Montant XOF", "Etat"]}
+    for name, header in headers.items():
+        ws = wb.create_sheet(f"Detail {name}")
+        ws.append(header)
+        for row in result.details.get(name, []):
+            ws.append(row)
+    wb.save(path)

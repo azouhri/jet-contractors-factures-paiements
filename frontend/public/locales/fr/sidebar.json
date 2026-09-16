@@ -21,7 +21,8 @@
     "double_entry": "Comptabilité générale",
     "accounting_export": "Comptabilité",
     "audit_trails": "Historique d'Audit",
-    "guide": "Guide Utilisateur"
+    "guide": "Guide Utilisateur",
+    "hypersoft_sync": "Import Hypersoft"
   },
   "footer": {
     "copyright": "© {{year}} Jet Contractors"

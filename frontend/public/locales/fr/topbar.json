@@ -28,6 +28,7 @@
     "documents": "Documents",
     "doubleEntry": "Transactions en Partie Double",
     "accountingExport": "Export Comptable",
-    "auditTrails": "Historique d'Audit"
+    "auditTrails": "Historique d'Audit",
+    "hypersoftSync": "Import Hypersoft"
   }
 }

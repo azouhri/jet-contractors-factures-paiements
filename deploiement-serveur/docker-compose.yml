@@ -40,8 +40,10 @@ services:
       - backend-static:/app/staticfiles
       # Fichiers d'écritures à importer dans Hypersoft (copie aussi dans Documents)
       - ${HYPERSOFT_EXPORT_DIR:-./hypersoft_export}:/app/hypersoft_export
-      # Dossier(s) comptables Hypersoft copiés ici (lecture seule) pour l'import des comptes et fournisseurs
-      - ./hypersoft_dossier:/hypersoft:ro
+      # Copie de travail du dossier Hypersoft : remplacee par la page Import Hypersoft
+      - ./hypersoft_dossier:/hypersoft
+      # Dossier Hypersoft du serveur, en LECTURE SEULE (HYPERSOFT_SOURCE_DIR dans .env)
+      - ${HYPERSOFT_SOURCE_DIR:-./hypersoft_source}:/hypersoft_source:ro
       # Extractions CSV et rapports d'import
       - ./hypersoft_extract:/app/hypersoft_extract
     healthcheck:

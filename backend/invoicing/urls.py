@@ -15,6 +15,8 @@ from .views import (
     get_audit_trails, dashboard_insights, invoice_insights, supplier_insights, export_invoices, overdue_amounts
 )
 
+from .views_hypersoft import HypersoftSyncViewSet
+
 
 router = DefaultRouter()
 # Core financial data
@@ -41,6 +43,9 @@ router.register(r'payments', PaymentBatchViewSet, basename='payment')
 router.register(r'payment-lines', PaymentLineViewSet, basename='payment-line')
 router.register(r'advances', AdvanceViewSet, basename='advance')
 router.register(r'payment-records', PaymentRecordViewSet, basename='payment-record')
+
+# Import Hypersoft page
+router.register(r'hypersoft-sync', HypersoftSyncViewSet, basename='hypersoft-sync')
 
 urlpatterns = [
     path('', include(router.urls)),

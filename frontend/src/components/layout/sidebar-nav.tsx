@@ -20,6 +20,7 @@ import {
   ArrowUpDown,
   History,
   HelpCircle,
+  FolderSync,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -114,6 +115,12 @@ export function SidebarNav() {
           href: '/accounting',
           label: t('items.double_entry'),
           icon: ArrowUpDown,
+          roles: ['isAccountant', 'isAdmin'],
+        },
+        {
+          href: '/hypersoft',
+          label: t('items.hypersoft_sync'),
+          icon: FolderSync,
           roles: ['isAccountant', 'isAdmin'],
         },
       ],

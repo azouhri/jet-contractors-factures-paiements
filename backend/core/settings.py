@@ -178,6 +178,16 @@ AUTHENTICATION_BACKENDS = (
 # ---------------------------------------------------------------------------
 HYPERSOFT_EXPORT_DIR = env('HYPERSOFT_EXPORT_DIR', default=os.path.join(MEDIA_ROOT, 'exports', 'hypersoft'))
 
+# "Import Hypersoft" page. The server folder holding the Hypersoft company folders is
+# mounted read-only on HYPERSOFT_SOURCE_MOUNT (docker-compose, HYPERSOFT_SOURCE_DIR in .env);
+# HYPERSOFT_SOURCE_DIR (Windows path) is only used to understand the paths typed by users.
+# The chosen company folder is copied to HYPERSOFT_WORK_DIR (hypersoft_dossier), read from
+# there, and the Excel reports go to HYPERSOFT_EXTRACT_DIR.
+HYPERSOFT_SOURCE_HOST_DIR = env('HYPERSOFT_SOURCE_DIR', default='')
+HYPERSOFT_SOURCE_MOUNT = env('HYPERSOFT_SOURCE_MOUNT', default='/hypersoft_source')
+HYPERSOFT_WORK_DIR = env('HYPERSOFT_WORK_DIR', default='/hypersoft')
+HYPERSOFT_EXTRACT_DIR = env('HYPERSOFT_EXTRACT_DIR', default='/app/hypersoft_extract')
+
 # Journal codes as defined in Hypersoft (Définitions / Journaux)
 HYPERSOFT_JOURNALS = {
     'purchase': env('HYPERSOFT_JOURNAL_PURCHASE', default='ACH'),

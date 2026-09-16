@@ -60,6 +60,9 @@ services:
       - backend-static:/app/staticfiles
       # Files to import into Hypersoft; map to a folder shared with the accountant's PC
       - ${HYPERSOFT_EXPORT_DIR:-./hypersoft_export}:/app/hypersoft_export
+      - ./hypersoft_dossier:/hypersoft
+      - ./hypersoft_extract:/app/hypersoft_extract
+      - ${HYPERSOFT_SOURCE_DIR:-./hypersoft_source}:/hypersoft_source:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://127.0.0.1:8000/api/health/ -o /dev/null || exit 1"]
       interval: 30s
