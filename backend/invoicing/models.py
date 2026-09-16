@@ -759,6 +759,17 @@ class Invoice(models.Model):
         self.paid_full_by = user
         self._user_id = str(user.id) if user else None
 
+    def recompute_remaining(self):
+        """
+        Set ``remaining_amount`` from every payment of the invoice: payment batch lines,
+        advance applications and manual payment records (including the payments made
+        before go-live, taken over from Hypersoft). Does not save.
+        """
+        from_lines = self.payments.aggregate(total=models.Sum('amount_applied'))['total'] or Decimal('0')
+        manual = self.manual_payments.aggregate(total=models.Sum('amount'))['total'] or Decimal('0')
+        self.remaining_amount = max(Decimal('0'), self.total_ttc - from_lines - manual)
+        return self.remaining_amount
+
     def apply_payment_status(self, user):
         """
         Move the invoice to paid_partial / paid_full according to ``remaining_amount``.
@@ -1255,8 +1266,7 @@ class PaymentLine(models.Model):
         super().save(*args, **kwargs)
 
         invoice = self.invoice
-        total_paid = invoice.payments.aggregate(total=models.Sum('amount_applied'))['total'] or Decimal('0')
-        invoice.remaining_amount = max(Decimal('0'), invoice.total_ttc - total_paid)
+        invoice.recompute_remaining()
         invoice.save(update_fields=['remaining_amount'])
 
 

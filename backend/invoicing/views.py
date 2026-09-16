@@ -634,122 +634,74 @@ class InvoiceViewSet(viewsets.ModelViewSet):
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
     
-    @action(detail=True, methods=['patch'])
-    def mark_paid_partial(self, request, pk=None):
+    def _record_manual_payment(self, request, full):
         """
-        Mark an invoice as partially paid.
-        Only treasury can perform this action.
-        
-        Requires payment information in the request body:
-        {
-            "payment_date": "YYYY-MM-DD",
-            "payment_method": "bank_transfer|credit_card|check|cash|other",
-            "reference_number": "Optional reference number",
-            "amount": 100.00,
-            "notes": "Optional notes"
-        }
+        Record a payment made outside a payment batch (cheque, cash, transfer already done)
+        and move the invoice to paid_partial / paid_full.
+
+        Body: {"payment_date": "YYYY-MM-DD", "payment_method": "bank_transfer|credit_card|check|cash|other",
+               "amount": 100.00, "reference_number": "...", "notes": "..."}
+        For a full payment the amount may be omitted; it must then equal the amount still due.
         """
         invoice = self.get_object()
-        
-        # Validate payment information
-        required_fields = ['payment_date', 'payment_method', 'amount']
-        for field in required_fields:
-            if field not in request.data:
-                return Response(
-                    {'error': f'Missing required field: {field}'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-        
-        try:
-            with transaction.atomic():
-                # Get payment amount
-                payment_amount = float(request.data['amount'])
-                
-                # Create payment record
-                payment_record = PaymentRecord.objects.create(
-                    invoice=invoice,
-                    payment_date=request.data['payment_date'],
-                    payment_method=request.data['payment_method'],
-                    reference_number=request.data.get('reference_number', ''),
-                    amount=payment_amount,
-                    notes=request.data.get('notes', ''),
-                    created_by=request.user
-                )
-                
-                # Update invoice status
-                invoice.mark_paid_partial(request.user)
-                
-                # Update remaining amount (deduct payment amount)
-                if invoice.remaining_amount > payment_amount:
-                    invoice.remaining_amount -= payment_amount
-                else:
-                    invoice.remaining_amount = 0
-                    # If nothing remains, mark as fully paid
-                    if invoice.status == 'paid_partial':
-                        invoice.mark_paid_full(request.user)
-                        
-                invoice.save()
-                
-                return Response({
-                    'status': 'invoice marked as partially paid',
-                    'payment_id': str(payment_record.id),
-                    'remaining_amount': invoice.remaining_amount
-                }, status=status.HTTP_200_OK)
-        except Exception as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-    
-    @action(detail=True, methods=['patch'])
-    def mark_paid_full(self, request, pk=None):
-        """
-        Mark an invoice as fully paid.
-        Only treasury can perform this action.
-        
-        Requires payment information in the request body:
-        {
-            "payment_date": "YYYY-MM-DD",
-            "payment_method": "bank_transfer|credit_card|check|cash|other", 
-            "reference_number": "Optional reference number",
-            "amount": 100.00,
-            "notes": "Optional notes"
-        }
-        """
-        invoice = self.get_object()
-        
-        # Validate payment information
-        required_fields = ['payment_date', 'payment_method', 'amount']
-        for field in required_fields:
-            if field not in request.data:
-                return Response(
-                    {'error': f'Missing required field: {field}'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-        
-        try:
-            # Create payment record
+        for field in ('payment_date', 'payment_method'):
+            if not request.data.get(field):
+                return Response({'error': _('Champ obligatoire manquant : %s') % field},
+                                status=status.HTTP_400_BAD_REQUEST)
+        if invoice.status not in Invoice.PAYABLE_STATUSES:
+            return Response({'error': _('Cette facture ne peut pas recevoir de paiement dans son statut actuel')},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        invoice.recompute_remaining()
+        raw_amount = request.data.get('amount')
+        if raw_amount in (None, '') and full:
+            amount = invoice.remaining_amount
+        else:
+            try:
+                amount = Decimal(str(raw_amount)).quantize(Decimal('0.01'))
+            except Exception:
+                return Response({'error': _('Montant invalide')}, status=status.HTTP_400_BAD_REQUEST)
+        tolerance = Decimal('0.01')
+        if amount <= 0:
+            return Response({'error': _('Le montant doit etre positif')}, status=status.HTTP_400_BAD_REQUEST)
+        if amount > invoice.remaining_amount + tolerance:
+            return Response({'error': _('Le montant depasse le reste a payer (%s)') % invoice.remaining_amount},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if full and abs(amount - invoice.remaining_amount) > tolerance:
+            return Response({'error': _('Un paiement total doit etre egal au reste a payer (%s)') % invoice.remaining_amount},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
             payment_record = PaymentRecord.objects.create(
                 invoice=invoice,
                 payment_date=request.data['payment_date'],
                 payment_method=request.data['payment_method'],
                 reference_number=request.data.get('reference_number', ''),
-                amount=request.data['amount'],
+                amount=amount,
                 notes=request.data.get('notes', ''),
-                created_by=request.user
+                created_by=request.user,
             )
-            
-            # Update invoice status
-            invoice.mark_paid_full(request.user)
-            
-            # Set remaining amount to zero since it's fully paid
-            invoice.remaining_amount = 0
+            if invoice.recompute_remaining() <= tolerance:
+                invoice.remaining_amount = Decimal('0')
+            invoice.apply_payment_status(request.user)
             invoice.save()
-            
-            return Response({
-                'status': 'invoice marked as fully paid',
-                'payment_id': str(payment_record.id)
-            }, status=status.HTTP_200_OK)
-        except Exception as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-    
+
+        return Response({
+            'status': invoice.status,
+            'payment_id': str(payment_record.id),
+            'remaining_amount': invoice.remaining_amount,
+        }, status=status.HTTP_200_OK)
+
+    @action(detail=True, methods=['patch'])
+    def mark_paid_partial(self, request, pk=None):
+        """Record a partial payment (treasury). See _record_manual_payment."""
+        return self._record_manual_payment(request, full=False)
+
+    @action(detail=True, methods=['patch'])
+    def mark_paid_full(self, request, pk=None):
+        """Record the payment of the whole amount still due (treasury). See _record_manual_payment."""
+        return self._record_manual_payment(request, full=True)
+
     @action(detail=True, methods=['patch'])
     def post(self, request, pk=None):
         """
@@ -1682,12 +1634,9 @@ class PaymentBatchViewSet(viewsets.ModelViewSet):
                 for payment_line in payment_batch.lines.all():
                     invoice = payment_line.invoice
                     
-                    # Calculate the total paid amount for this invoice
-                    total_paid = invoice.payments.aggregate(total=models.Sum('amount_applied'))['total'] or 0
-                    
-                    # Update remaining amount and move the invoice to paid_partial / paid_full
-                    # (raises TransitionNotAllowed if the invoice was never approved)
-                    invoice.remaining_amount = max(0, invoice.total_ttc - total_paid)
+                    # Update remaining amount (batches, advances and manual payments) and move the
+                    # invoice to paid_partial / paid_full (raises TransitionNotAllowed if never approved)
+                    invoice.recompute_remaining()
                     invoice.apply_payment_status(request.user)
                     invoice.save()
                     

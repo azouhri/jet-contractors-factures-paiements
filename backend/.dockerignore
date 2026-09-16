@@ -50,3 +50,6 @@ media/
 logs/
 hypersoft_extract/
 hypersoft_export/
+superuser.txt
+.pytest_cache/
+current_db_models.txt

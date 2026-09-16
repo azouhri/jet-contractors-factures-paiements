@@ -67,7 +67,8 @@
       "post": "Post to Accounting",
       "create_payment": "Create Payment",
       "open_menu": "Open menu",
-      "view": "View details"
+      "view": "View details",
+      "record_payment": "Record a payment"
     }
   },
   "new": {
@@ -197,7 +198,16 @@
         "batch_number": "Batch Number",
         "payment_date": "Payment Date",
         "amount": "Amount",
-        "status": "Status"
+        "status": "Status",
+        "manual_title": "Recorded payments (outside batches)",
+        "batch_title": "Bank batch payments",
+        "method": "Method",
+        "reference": "Reference",
+        "recorded_by": "Recorded by",
+        "notes": "Note",
+        "source": "Source",
+        "advance": "Advance",
+        "pending_batch": "batch not paid yet"
       },
       "actions": {
         "title": "Actions",

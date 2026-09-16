@@ -504,12 +504,23 @@ class ApplyAdvanceSerializer(serializers.Serializer):
 
 class PaymentLineSerializer(serializers.ModelSerializer):
     invoice_details = serializers.SerializerMethodField()
-    
+    batch_number = serializers.CharField(source='batch.batch_number', read_only=True, default=None)
+    batch_status = serializers.CharField(source='batch.status', read_only=True, default=None)
+    payment_date = serializers.DateField(source='batch.payment_date', read_only=True, default=None)
+    advance_number = serializers.SerializerMethodField()
+
     class Meta:
         model = PaymentLine
         fields = [
-            'id', 'invoice', 'invoice_details', 'amount_applied', 'inv_fx_rate', 'advance'
+            'id', 'invoice', 'invoice_details', 'amount_applied', 'inv_fx_rate', 'advance',
+            'batch', 'batch_number', 'batch_status', 'payment_date', 'advance_number'
         ]
+
+    def get_advance_number(self, obj):
+        advance = obj.advance
+        if advance is None:
+            return None
+        return advance.reference or str(advance.pk)
     
     def get_invoice_details(self, obj):
         return {
@@ -705,35 +716,20 @@ class PaymentRecordSerializer(serializers.ModelSerializer):
             **validated_data
         )
         
+        # Update remaining amount (every kind of payment) and status through the FSM
+        invoice = payment.invoice
+        invoice.recompute_remaining()
+        invoice.apply_payment_status(user)
+        invoice.save()
+
         # Send notification to roles
         try:
             from invoicing.utils.notifications import send_payment_role_notification
-            
-            # Send notifications to roles
-            send_payment_role_notification(
-                payment=payment,
-                created_by=user
-            )
-            
-            # Update invoice status if needed
-            if payment.invoice:
-                invoice = payment.invoice
-                
-                # Calculate total payments for this invoice
-                total_payments = PaymentRecord.objects.filter(invoice=invoice).aggregate(
-                    total=models.Sum('amount')
-                )['total'] or 0
-                
-                # Update remaining amount and status through the FSM
-                invoice.remaining_amount = max(0, invoice.total_ttc - total_payments)
-                invoice.apply_payment_status(user)
-                invoice.save()
-        
+            send_payment_role_notification(payment=payment, created_by=user)
         except Exception as e:
             import logging
-            logger = logging.getLogger(__name__)
-            logger.error(f"Failed to process payment notification: {str(e)}")
-        
+            logging.getLogger(__name__).error(f"Failed to process payment notification: {str(e)}")
+
         return payment
 
 

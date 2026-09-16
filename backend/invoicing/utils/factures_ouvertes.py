@@ -30,6 +30,9 @@ from typing import Dict, Iterable, List, Optional
 SHEET = "Factures"
 SUMMARY_SHEET = "Controle par fournisseur"
 IMPORT_ARTICLE_CODE = "REPRISE"
+PRIOR_PAYMENT_REFERENCE = "REPRISE-HYPERSOFT"
+PRIOR_PAYMENT_NOTE = ("Montant deja regle avant la mise en service de JetControl "
+                      "(repris du solde fournisseur Hypersoft).")
 DEFAULT_ACCOUNT_CANDIDATES = ("471", "4710", "471000", "4711", "604", "601")
 TOLERANCE = Decimal("1")          # XOF rounding tolerance between HT + TVA + autres and TTC
 STANDARD_VAT_RATE = Decimal("18")  # Benin; used to split invoices mixing taxed and exempt items
@@ -262,7 +265,7 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
     """Create the invoices. Call inside transaction.atomic(); raise to roll back a dry run."""
     from django.contrib.contenttypes.models import ContentType
     from django.utils import timezone
-    from invoicing.models import (Article, Currency, GLAccount, Invoice, InvoiceLine, PaymentLine,
+    from invoicing.models import (Article, Currency, GLAccount, Invoice, InvoiceLine, PaymentRecord,
                                   StatusHistory, Supplier, VATRate)
 
     result = ImportResult()
@@ -392,12 +395,15 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
                                          from_status="draft", to_status="liability_posted", changed_by=user)
             message = f"{ttc} {cur_code} a payer"
             if paid > 0:
-                # payment made before go-live: a line with neither batch nor advance keeps the
-                # remaining amount right when JetControl adds its own payments later
-                PaymentLine.objects.create(batch=None, advance=None, invoice=invoice,
-                                           amount_applied=paid, inv_fx_rate=fx)
+                # payment made before go-live: a manual payment record, counted in the remaining
+                # amount (Invoice.recompute_remaining) and shown with its note on the invoice
+                PaymentRecord.objects.bulk_create([PaymentRecord(
+                    invoice=invoice, payment_date=now.date(), payment_method="other",
+                    reference_number=PRIOR_PAYMENT_REFERENCE, amount=paid, notes=PRIOR_PAYMENT_NOTE,
+                    created_by=user,
+                )])
                 Invoice.objects.filter(pk=invoice.pk).update(status="paid_partial", paid_partial_at=now,
-                                                             paid_partial_by=user)
+                                                             paid_partial_by=user, remaining_amount=ttc - paid)
                 StatusHistory.objects.create(content_type=content_type, object_id=invoice.pk,
                                              from_status="liability_posted", to_status="paid_partial",
                                              changed_by=user)

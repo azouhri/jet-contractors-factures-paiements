@@ -219,6 +219,8 @@ import {
   FileOutput,
   MoreVertical,
   Trash2,
+  Banknote,
+  Receipt,
 } from 'lucide-react';
 import {
   Select,
@@ -382,6 +384,7 @@ export default function InvoicesPage() {
     canValidateInvoice,
     canApproveInvoice,
     canPostInvoice,
+    canCreatePayment,
   } = useRole();
 
   // Add a new state for export loading
@@ -621,17 +624,17 @@ export default function InvoicesPage() {
     });
   };
 
-  // Create payment for selected invoices
-  const handleCreatePayment = async () => {
-    if (selectedInvoices.length === 0) return;
+  // Create payment for selected invoices (or for the given ones, from a row menu)
+  const handleCreatePayment = async (ids: string[] = selectedInvoices) => {
+    if (ids.length === 0) return;
 
     try {
       // Log the selected invoices and their details
-      console.log('Selected invoice IDs:', selectedInvoices);
+      console.log('Selected invoice IDs:', ids);
 
       // Get details of the selected invoices to see what we're working with
       const invoiceDetails = invoices
-        .filter((inv) => selectedInvoices.includes(inv.id))
+        .filter((inv) => ids.includes(inv.id))
         .map((inv) => ({
           id: inv.id,
           invoice_number: inv.invoice_number,
@@ -1026,7 +1029,7 @@ export default function InvoicesPage() {
               <div className="flex items-center gap-2">
                 {selectedInvoices.length > 0 && (
                   <LoadingButton
-                    onClick={handleCreatePayment}
+                    onClick={() => handleCreatePayment()}
                     variant="default">
                     <PlusCircle className="h-4 w-4 mr-2" />
                     {t('action.create_payment', {
@@ -1295,6 +1298,32 @@ export default function InvoicesPage() {
                                   <FileText className="h-4 w-4 mr-2" />
                                   {t('list.action.view_details')}
                                 </DropdownMenuItem>
+
+                                {/* Pay this invoice: bank batch, or a payment already made (cheque, cash...) */}
+                                {canCreatePayment &&
+                                  (invoice.status === 'approved' ||
+                                    invoice.status === 'liability_posted' ||
+                                    invoice.status === 'paid_partial') &&
+                                  invoice.remaining_amount > 0 && (
+                                    <>
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          handleCreatePayment([invoice.id])
+                                        }>
+                                        <Banknote className="h-4 w-4 mr-2" />
+                                        {t('list.action.create_payment')}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem
+                                        onClick={() =>
+                                          router.push(
+                                            `/invoices/${invoice.id}?tab=payments`
+                                          )
+                                        }>
+                                        <Receipt className="h-4 w-4 mr-2" />
+                                        {t('list.action.record_payment')}
+                                      </DropdownMenuItem>
+                                    </>
+                                  )}
 
                                 {/* Delete invoice - only the roles that create invoices may delete drafts */}
                                 {invoice.status === 'draft' && canCreateInvoice && (

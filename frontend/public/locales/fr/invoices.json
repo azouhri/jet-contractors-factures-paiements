@@ -67,7 +67,8 @@
       "post": "Comptabiliser",
       "create_payment": "Créer un paiement",
       "open_menu": "Ouvrir menu",
-      "view": "Voir détails"
+      "view": "Voir détails",
+      "record_payment": "Enregistrer un règlement"
     }
   },
   "new": {
@@ -197,7 +198,16 @@
         "batch_number": "Numéro de lot",
         "payment_date": "Date de paiement",
         "amount": "Montant",
-        "status": "Statut"
+        "status": "Statut",
+        "manual_title": "Règlements enregistrés (hors lot)",
+        "batch_title": "Paiements par lot bancaire",
+        "method": "Mode",
+        "reference": "Référence",
+        "recorded_by": "Saisi par",
+        "notes": "Remarque",
+        "source": "Origine",
+        "advance": "Avance",
+        "pending_batch": "lot non encore payé"
       },
       "actions": {
         "title": "Actions",

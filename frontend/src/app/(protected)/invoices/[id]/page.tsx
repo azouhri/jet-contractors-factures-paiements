@@ -118,6 +118,13 @@ export default function InvoiceDetailPage() {
   const [currentAction, setCurrentAction] = useState<string>('');
   const [paymentHistory, setPaymentHistory] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<string>('details');
+
+  // Open the payments tab directly when asked (?tab=payments, from the invoice list menu)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('tab') === 'payments') {
+      setActiveTab('payments');
+    }
+  }, []);
   const [paymentModalOpen, setPaymentModalOpen] = useState<boolean>(false);
   const [paymentLoading, setPaymentLoading] = useState<boolean>(false);
   const [paymentType, setPaymentType] = useState<'full' | 'partial'>('full');
@@ -466,7 +473,7 @@ export default function InvoiceDetailPage() {
                   {paymentHistory.manual_payments.length > 0 && (
                     <div className="mb-6">
                       <h3 className="text-lg font-medium mb-2">
-                        Manual Payments
+                        {t('detail.sections.payments.manual_title')}
                       </h3>
                       <Table>
                         <TableHeader>
@@ -477,9 +484,18 @@ export default function InvoiceDetailPage() {
                             <TableHead>
                               {t('detail.sections.payments.amount')}
                             </TableHead>
-                            <TableHead>Method</TableHead>
-                            <TableHead>Reference</TableHead>
-                            <TableHead>Recorded By</TableHead>
+                            <TableHead>
+                              {t('detail.sections.payments.method')}
+                            </TableHead>
+                            <TableHead>
+                              {t('detail.sections.payments.reference')}
+                            </TableHead>
+                            <TableHead>
+                              {t('detail.sections.payments.recorded_by')}
+                            </TableHead>
+                            <TableHead>
+                              {t('detail.sections.payments.notes')}
+                            </TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -501,6 +517,9 @@ export default function InvoiceDetailPage() {
                                   {payment.reference_number || '-'}
                                 </TableCell>
                                 <TableCell>{payment.created_by_name}</TableCell>
+                                <TableCell className="max-w-xs text-sm text-muted-foreground">
+                                  {payment.notes || '-'}
+                                </TableCell>
                               </TableRow>
                             )
                           )}
@@ -512,7 +531,7 @@ export default function InvoiceDetailPage() {
                   {paymentHistory.automatic_payments.length > 0 && (
                     <div>
                       <h3 className="text-lg font-medium mb-2">
-                        Automatic Payments
+                        {t('detail.sections.payments.batch_title')}
                       </h3>
                       <Table>
                         <TableHeader>
@@ -526,14 +545,28 @@ export default function InvoiceDetailPage() {
                             <TableHead>
                               {t('detail.sections.amount.fx_rate')}
                             </TableHead>
-                            <TableHead>{t('list.created_at')}</TableHead>
+                            <TableHead>
+                              {t('detail.sections.payments.payment_date')}
+                            </TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
                           {paymentHistory.automatic_payments.map(
                             (payment: any) => (
                               <TableRow key={payment.id}>
-                                <TableCell>{payment.batch}</TableCell>
+                                <TableCell>
+                                  {payment.batch_number ||
+                                    (payment.advance_number
+                                      ? `${t('detail.sections.payments.advance')} ${payment.advance_number}`
+                                      : '-')}
+                                  {payment.batch_status &&
+                                    payment.batch_status !== 'paid' &&
+                                    payment.batch_status !== 'posted' && (
+                                      <span className="ml-2 text-xs text-muted-foreground">
+                                        ({t('detail.sections.payments.pending_batch')})
+                                      </span>
+                                    )}
+                                </TableCell>
                                 <TableCell>
                                   {formatAmount(payment.amount_applied, {
                                     currency: invoice?.currency,
@@ -545,8 +578,8 @@ export default function InvoiceDetailPage() {
                                   })}
                                 </TableCell>
                                 <TableCell>
-                                  {payment.created_at
-                                    ? formatDate(payment.created_at)
+                                  {payment.payment_date
+                                    ? formatDate(payment.payment_date)
                                     : '-'}
                                 </TableCell>
                               </TableRow>

@@ -8,7 +8,7 @@ cls
 echo ============================================================
 echo  JetControl - Reprise des donnees Hypersoft
 echo ============================================================
-echo  Ordre conseille : 1, 2, 5, 3, puis 4 apres verification par la comptable
+echo  Ordre conseille : 1, 2, 5, 7, 3, puis 4 apres verification par la comptable
 echo.
 echo   1  Verifier les noms des comptes importes
 echo   2  Creer les articles depuis Hypersoft
@@ -16,6 +16,7 @@ echo   3  Extraire les factures ouvertes d'Hypersoft vers Excel
 echo   4  Importer les factures ouvertes depuis Excel
 echo   5  Nettoyer les donnees de demonstration
 echo   6  Creer un modele Excel vide pour une saisie manuelle
+echo   7  Parametres reels : societe, TVA 18 et 0 pour cent, comptes bancaires
 echo   0  Quitter
 echo.
 set "choix="
@@ -26,6 +27,7 @@ if "%choix%"=="3" goto extraire
 if "%choix%"=="4" goto importer
 if "%choix%"=="5" goto nettoyer
 if "%choix%"=="6" goto modele
+if "%choix%"=="7" goto parametres
 if "%choix%"=="0" exit /b 0
 goto menu
 
@@ -101,6 +103,16 @@ goto pause_menu
 :modele
 docker compose exec backend python -W ignore manage.py import_factures_ouvertes --modele "/app/hypersoft_extract/modele_factures_ouvertes.xlsx"
 echo Modele : hypersoft_extract\modele_factures_ouvertes.xlsx
+goto pause_menu
+
+:parametres
+docker compose exec backend python -W ignore manage.py configurer_parametres
+if errorlevel 1 goto pause_menu
+echo.
+set "ok="
+set /p ok=Appliquer ces changements ? (o/n) :
+if /i not "%ok%"=="o" goto menu
+docker compose exec backend python -W ignore manage.py configurer_parametres --executer
 goto pause_menu
 
 :choisir_dossier
