@@ -130,8 +130,8 @@ export function TopBar() {
   };
 
   return (
-    <div className="sticky top-0 z-50 border-b bg-background w-full">
-      <div className="flex h-16 items-center justify-between px-4 w-full">
+    <div className="sticky top-0 z-50 w-full bg-sidebar text-white shadow-sm border-b-[3px] border-brand">
+      <div className="flex h-[61px] items-center justify-between px-4 w-full">
         <div className="flex items-center gap-4">
           {/* Mobile sidebar trigger */}
           <Sheet>
@@ -140,7 +140,8 @@ export function TopBar() {
               className="md:hidden">
               <Button
                 variant="ghost"
-                size="icon">
+                size="icon"
+                className="text-white hover:bg-white/10 hover:text-white">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
@@ -159,20 +160,26 @@ export function TopBar() {
           </Sheet>
 
           {/* Company name and sidebar toggle */}
-          <div className="flex items-center gap-2">
-            <div className="h-7 w-7 relative mr-2">
+          <div className="flex items-center gap-3">
+            <div className="relative h-9 w-[86px] rounded-md bg-white">
               <Image
                 src="/logo.png"
                 alt={t('title')}
                 fill
-                className="object-contain"
+                sizes="86px"
+                className="object-contain p-1"
+                priority
               />
             </div>
-            <h2 className="text-xl font-bold">Jet Contractors</h2>
+            <div className="hidden sm:block leading-tight">
+              <p className="text-base font-black tracking-tight">Jet Contractors</p>
+              <p className="text-[11px] text-white/60">{t('subtitle')}</p>
+            </div>
             <Button
               variant="ghost"
               size="icon"
-              className="ml-1"
+              className="ml-1 text-white/80 hover:bg-white/10 hover:text-white"
+              title={t('toggle_menu')}
               onClick={toggleSidebar}>
               {isExpanded ? (
                 <DoorClosed className="h-5 w-5" />
@@ -183,14 +190,14 @@ export function TopBar() {
           </div>
 
           {/* Page Title with Icon - Moved to the left, no background */}
-          <div className="hidden md:flex items-center ml-6">
-            <span>{getPageIcon()}</span>
-            <h1 className="text-xl font-semibold">{getPageTitle()}</h1>
+          <div className="hidden md:flex items-center ml-4 pl-5 border-l border-white/15">
+            <span className="text-brand">{getPageIcon()}</span>
+            <h1 className="text-lg font-bold">{getPageTitle()}</h1>
           </div>
         </div>
 
         {/* Right side items */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1 md:gap-2 [&_button]:text-white/85 [&_button:hover]:bg-white/10 [&_button:hover]:text-white">
           {/* Notifications */}
           <NotificationCenter />
 
@@ -226,14 +233,14 @@ export function TopBar() {
               <Button
                 variant="ghost"
                 className="relative h-9 px-2 flex items-center gap-2 rounded-full">
-                <Avatar className="h-8 w-8">
-                  <AvatarFallback>
+                <Avatar className="h-8 w-8 ring-2 ring-brand">
+                  <AvatarFallback className="bg-brand text-brand-foreground font-bold">
                     {user?.name?.charAt(0) || <User className="h-4 w-4" />}
                   </AvatarFallback>
                 </Avatar>
                 <div className="hidden md:block text-left">
                   <p className="text-sm font-medium leading-none">
-                    {user?.name || 'User'}
+                    {user?.name || user?.email}
                   </p>
                 </div>
               </Button>
@@ -245,10 +252,10 @@ export function TopBar() {
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col space-y-1">
                   <p className="text-sm font-medium leading-none">
-                    {user?.name || 'User'}
+                    {user?.name || user?.email}
                   </p>
                   <p className="text-xs leading-none text-muted-foreground">
-                    {user?.email || 'user@example.com'}
+                    {user?.email}
                   </p>
                 </div>
               </DropdownMenuLabel>

@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import '@/app/i18n';
@@ -32,7 +31,6 @@ import {
   useSidebar,
   SidebarFooter,
 } from '@/components/ui/sidebar';
-import { Separator } from '@/components/ui/separator';
 import { useRole } from '@/hooks/useRole';
 
 interface NavItem {
@@ -185,28 +183,18 @@ export function SidebarNav() {
     <>
       <SidebarRail />
       <Sidebar
-        variant="floating"
+        variant="sidebar"
         collapsible="icon">
-        <SidebarHeader className="pb-1">
-          <div className="p-4 flex items-center justify-center">
-            <div className="h-8 w-8 relative">
-              <Image
-                src="/logo.png"
-                alt="Jet Contractors"
-                fill
-                className="object-contain"
-              />
-            </div>
-          </div>
-        </SidebarHeader>
+        {/* Space under the top bar, which carries the logo */}
+        <SidebarHeader className="h-16 shrink-0 p-0" />
         <SidebarContent>
-          {visibleSections.map((section, index) => (
+          {visibleSections.map((section) => (
             <div
               key={section.title}
               className="mb-4">
               {isExpanded && (
-                <div className="pl-4 py-1">
-                  <p className="text-xs font-semibold text-muted-foreground">
+                <div className="pl-4 pt-3 pb-1">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-sidebar-foreground/50">
                     {section.title}
                   </p>
                 </div>
@@ -221,7 +209,7 @@ export function SidebarNav() {
                       isActive={isActive}
                       asChild
                       tooltip={item.label}
-                      className="my-1">
+                      className="my-0.5 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:font-bold">
                       <Link
                         href={item.href}
                         className="flex items-center justify-between">
@@ -240,18 +228,14 @@ export function SidebarNav() {
                 })}
               </SidebarMenu>
 
-              {isExpanded && index < visibleSections.length - 1 && (
-                <div className="px-4 py-1">
-                  <Separator />
-                </div>
-              )}
+
             </div>
           ))}
         </SidebarContent>
         <SidebarFooter>
           {isExpanded && (
             <div className="p-4">
-              <p className="text-xs text-muted-foreground text-center">
+              <p className="text-[11px] text-sidebar-foreground/50 text-center">
                 {t('footer.copyright', { year: new Date().getFullYear() })}
               </p>
             </div>

@@ -1,11 +1,11 @@
 {
-  "name": "JetControl - Invoice Management System",
-  "short_name": "JetControl",
-  "description": "Invoice and Payment Management System for Jet Contractors",
+  "name": "Jet Contractors | Factures et paiements",
+  "short_name": "Jet Contractors",
+  "description": "Suivi des factures fournisseurs, des avances et des paiements de Jet Contractors",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#f4f6f9",
+  "theme_color": "#0b1b2e",
   "orientation": "portrait-primary",
   "icons": [
     {
@@ -66,9 +66,8 @@
   "screenshots": [],
   "shortcuts": [
     {
-      "name": "New Invoice",
-      "short_name": "Invoice",
-      "description": "Create a new invoice",
+      "name": "Nouvelle facture",
+      "short_name": "Facture",
       "url": "/invoices/new",
       "icons": [
         {
@@ -78,10 +77,9 @@
       ]
     },
     {
-      "name": "Suppliers",
-      "short_name": "Suppliers",
-      "description": "View suppliers",
-      "url": "/suppliers",
+      "name": "Paiements",
+      "short_name": "Paiements",
+      "url": "/payments",
       "icons": [
         {
           "src": "/icons/icon-96x96.png",
@@ -89,5 +87,6 @@
         }
       ]
     }
-  ]
+  ],
+  "lang": "fr"
 }

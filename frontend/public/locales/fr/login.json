@@ -1,10 +1,10 @@
 {
   "title": "Connexion",
-  "email": "Email",
+  "email": "Adresse e-mail",
   "password": "Mot de passe",
-  "submit": "Connexion",
+  "submit": "Se connecter",
   "error": "Email ou mot de passe invalide",
-  "credentials": "Entrez vos identifiants ci-dessous",
+  "credentials": "Accédez à votre espace avec votre adresse professionnelle.",
   "loading": "Chargement...",
   "please_wait": "Veuillez patienter...",
   "errors": {
@@ -15,5 +15,16 @@
     "server_error": "Le serveur est injoignable ou a renvoyé une erreur. Réessayez dans un instant."
   },
   "force_reload": "Recharger la page",
-  "toggle_language": "Changer de langue"
+  "toggle_language": "Changer de langue",
+  "email_placeholder": "prenom.nom@jet-contractors.bj",
+  "help": "Mot de passe oublié ? Contactez l'administrateur de l'application.",
+  "brand": {
+    "headline": "Factures et paiements fournisseurs",
+    "tagline": "L'outil de suivi financier de Jet Contractors, relié à la comptabilité Hypersoft.",
+    "points": {
+      "invoices": "Saisie, validation et approbation des factures",
+      "payments": "Lots de virements bancaires et avances",
+      "accounting": "Écritures prêtes pour Hypersoft"
+    }
+  }
 }

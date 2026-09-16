@@ -26,5 +26,6 @@
   },
   "footer": {
     "copyright": "© {{year}} Jet Contractors"
-  }
+  },
+  "app_subtitle": "Invoices and payments"
 }

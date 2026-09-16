@@ -30,5 +30,7 @@
     "accountingExport": "Accounting Export",
     "auditTrails": "Audit Trails",
     "hypersoftSync": "Hypersoft import"
-  }
+  },
+  "subtitle": "Invoices and payments",
+  "toggle_menu": "Show or hide the menu"
 }

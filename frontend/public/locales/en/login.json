@@ -1,10 +1,10 @@
 {
-  "title": "Login",
-  "email": "Email",
+  "title": "Sign in",
+  "email": "Email address",
   "password": "Password",
-  "submit": "Login",
+  "submit": "Sign in",
   "error": "Invalid email or password",
-  "credentials": "Enter your credentials below",
+  "credentials": "Access your workspace with your work email.",
   "loading": "Loading...",
   "please_wait": "Please wait...",
   "errors": {
@@ -15,5 +15,16 @@
     "server_error": "The server is unreachable or returned an error. Please try again shortly."
   },
   "force_reload": "Reload the page",
-  "toggle_language": "Switch language"
+  "toggle_language": "Switch language",
+  "email_placeholder": "firstname.lastname@jet-contractors.bj",
+  "help": "Forgot your password? Contact the application administrator.",
+  "brand": {
+    "headline": "Supplier invoices and payments",
+    "tagline": "Jet Contractors' financial tracking tool, connected to Hypersoft accounting.",
+    "points": {
+      "invoices": "Invoice entry, validation and approval",
+      "payments": "Bank transfer batches and advances",
+      "accounting": "Entries ready for Hypersoft"
+    }
+  }
 }

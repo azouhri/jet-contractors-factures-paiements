@@ -36,7 +36,8 @@ i18next
     ],
     supportedLngs: ['fr', 'en'],
     detection: {
-      order: ['localStorage', 'navigator'],
+      // French unless the user picked English with the language button
+      order: ['localStorage'],
       caches: ['localStorage'],
     },
     interpolation: {

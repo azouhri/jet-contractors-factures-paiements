@@ -1,10 +1,10 @@
 {
   "sections": {
-    "main": "Principal",
-    "financial": "Financier",
+    "main": "Pilotage",
+    "financial": "Opérations",
     "accounting": "Comptabilité",
     "administration": "Administration",
-    "account": "Compte",
+    "account": "Mon compte",
     "help": "Aide"
   },
   "items": {
@@ -18,13 +18,14 @@
     "analytics": "Analytique",
     "users": "Utilisateurs",
     "settings": "Paramètres",
-    "double_entry": "Comptabilité générale",
+    "double_entry": "Écritures comptables",
     "accounting_export": "Comptabilité",
-    "audit_trails": "Historique d'Audit",
-    "guide": "Guide Utilisateur",
+    "audit_trails": "Journal d'audit",
+    "guide": "Guide d'utilisation",
     "hypersoft_sync": "Import Hypersoft"
   },
   "footer": {
     "copyright": "© {{year}} Jet Contractors"
-  }
+  },
+  "app_subtitle": "Factures et paiements"
 }
