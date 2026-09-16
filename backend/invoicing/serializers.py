@@ -15,6 +15,26 @@ class CurrencySerializer(serializers.ModelSerializer):
     class Meta:
         model = Currency
         fields = ['code', 'name', 'symbol', 'decimal_places', 'active']
+        extra_kwargs = {'code': {'validators': []}}   # duplicates are reported by validate_code
+
+    def validate_code(self, value):
+        code = (value or '').strip().upper()
+        if len(code) != 3 or not code.isalpha():
+            raise serializers.ValidationError("Le code doit comporter 3 lettres (norme ISO, ex. EUR, USD).")
+        existing = Currency.objects.filter(code=code).first()
+        if existing and (self.instance is None or self.instance.pk != code):
+            state = "active" if existing.active else "desactivee"
+            raise serializers.ValidationError(
+                f"La devise {code} existe deja ({existing.name}, {state}) : la modifier dans la liste.")
+        if self.instance is not None and self.instance.pk != code:
+            raise serializers.ValidationError("Le code d'une devise ne peut pas etre modifie.")
+        return code
+
+    def validate_symbol(self, value):
+        symbol = (value or '').strip()
+        if not symbol:
+            raise serializers.ValidationError("Le symbole est obligatoire.")
+        return symbol
 
 
 class InvoiceLineSerializer(serializers.ModelSerializer):

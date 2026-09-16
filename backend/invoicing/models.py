@@ -16,7 +16,7 @@ class Currency(models.Model):
     """Currency model for multi-currency support"""
     code = models.CharField(_('Code'), max_length=3, primary_key=True)  # XOF, USD, etc
     name = models.CharField(_('Name'), max_length=32)  # CFA Franc, US Dollar
-    symbol = models.CharField(_('Symbol'), max_length=4)  # FCFA, $
+    symbol = models.CharField(_('Symbol'), max_length=10)  # FCFA, $, CAD $
     decimal_places = models.PositiveSmallIntegerField(_('Decimal Places'), default=2)
     active = models.BooleanField(_('Active'), default=True)
     

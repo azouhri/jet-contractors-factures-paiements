@@ -89,6 +89,16 @@ class CurrencyViewSet(viewsets.ModelViewSet):
             return [IsAuthenticated(), IsAccountant()]
         return [IsAuthenticated()]
 
+    def destroy(self, request, *args, **kwargs):
+        currency = self.get_object()
+        try:
+            currency.delete()
+        except models.ProtectedError:
+            return Response({'error': f"La devise {currency.code} est utilisee (factures, fournisseurs, comptes) : "
+                                      "la desactiver au lieu de la supprimer."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
 
 class GLAccountViewSet(viewsets.ModelViewSet):
     """

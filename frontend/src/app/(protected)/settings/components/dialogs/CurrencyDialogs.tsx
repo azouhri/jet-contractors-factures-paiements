@@ -30,15 +30,16 @@ import {
 
 // API
 import { currenciesApi, Currency } from '../../../../../lib/invoicingApi';
+import { apiErrorText } from '@/lib/api';
 
 // Define form schema for currency (messages resolved through i18n)
 type TranslateFn = (key: string) => string;
 
 const createCurrencyFormSchema = (t: TranslateFn) =>
   z.object({
-    code: z.string().length(3, { message: t('form.code_length') }),
+    code: z.string().regex(/^[A-Za-z]{3}$/, { message: t('form.code_length') }),
     name: z.string().min(2, { message: t('form.name_min_length') }),
-    symbol: z.string().min(1, { message: t('form.symbol_required') }),
+    symbol: z.string().min(1, { message: t('form.symbol_required') }).max(10),
     decimal_places: z.coerce.number().int().min(0).max(4),
     active: z.boolean(),
   });
@@ -96,7 +97,7 @@ export function CreateCurrencyDialog({
       onOpenChange(false);
       form.reset();
     } catch (error) {
-      toast.error(t('messages.create_error'));
+      toast.error(apiErrorText(error, t('messages.create_error')));
       console.error('Error creating currency:', error);
     } finally {
       setSubmitting(false);
@@ -125,12 +126,13 @@ export function CreateCurrencyDialog({
                   <FormControl>
                     <Input
                       {...field}
+                      onChange={(e) => field.onChange(e.target.value.toUpperCase())}
                       placeholder={t('form.code_placeholder')}
                       maxLength={3}
                     />
                   </FormControl>
                   <FormDescription>
-                    Use the ISO 4217 three-letter code.
+                    {t('form.code_help', { defaultValue: 'Code ISO à 3 lettres (EUR, USD, GBP...).' })}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
@@ -285,7 +287,7 @@ export function EditCurrencyDialog({
       onCurrenciesChange();
       onOpenChange(false);
     } catch (error) {
-      toast.error(t('messages.update_error'));
+      toast.error(apiErrorText(error, t('messages.update_error')));
       console.error('Error updating currency:', error);
     } finally {
       setSubmitting(false);
@@ -440,7 +442,7 @@ export function DeleteCurrencyDialog({
       onCurrenciesChange();
       onOpenChange(false);
     } catch (error) {
-      toast.error(t('messages.delete_error'));
+      toast.error(apiErrorText(error, t('messages.delete_error')));
       console.error('Error deleting currency:', error);
     } finally {
       setSubmitting(false);

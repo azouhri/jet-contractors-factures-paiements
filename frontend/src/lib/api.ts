@@ -54,6 +54,23 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Readable text of an API error: the server's messages ({"error": ...}, {"detail": ...}
+ * or DRF field errors {"field": ["..."]}), else `fallback`.
+ */
+export function apiErrorText(error: any, fallback: string): string {
+  const details = error?.errorDetails;
+  if (details && typeof details === 'object') {
+    if (typeof details.error === 'string') return details.error;
+    if (typeof details.detail === 'string') return details.detail;
+    const messages = Object.values(details)
+      .flat()
+      .filter((m) => typeof m === 'string') as string[];
+    if (messages.length) return messages.join(' ');
+  }
+  return fallback;
+}
+
 // Helper function for making API requests
 async function fetchApi<T>(
   endpoint: string,
