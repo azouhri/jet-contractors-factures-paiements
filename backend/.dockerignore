@@ -41,3 +41,12 @@ ENV/
 .vscode/
 *.swp
 *.swo
+
+# Secrets et environnement local : jamais dans l image
+.env
+.env.*
+.venv/
+media/
+logs/
+hypersoft_extract/
+hypersoft_export/
