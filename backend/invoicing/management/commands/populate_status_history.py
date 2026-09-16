@@ -3,6 +3,8 @@ from datetime import timedelta
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from django.db import transaction
+
+from users.accounts import admin_user_or_fail
 from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
 
@@ -37,7 +39,7 @@ class Command(BaseCommand):
         
         # Load users of different roles for history records
         try:
-            self.admin_user = User.objects.get(email='admin@jetcontrol.com')
+            self.admin_user = admin_user_or_fail()
             self.accountants = list(User.objects.filter(email__startswith='accountant'))
             self.managers = list(User.objects.filter(email__startswith='manager'))
             self.treasury_users = list(User.objects.filter(email__startswith='treasury'))

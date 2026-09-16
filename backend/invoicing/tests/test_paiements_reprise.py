@@ -28,7 +28,7 @@ class TakeOverPaymentsTests(TestCase):
         call_command("seed_data", verbosity=0)
         GLAccount.objects.create(code="604000", name="Achats", type="expense", account_class="6")
         GLAccount.objects.create(code="445200", name="TVA recuperable", type="asset", account_class="4")
-        cls.admin = get_user_model().objects.get(email="admin@jetcontrol.com")
+        cls.admin = get_user_model().objects.get(email="admin@jet-contractors.bj")
 
     def setUp(self):
         self.client = APIClient()
@@ -108,7 +108,7 @@ class SettingsTests(TestCase):
         call_command("seed_data", verbosity=0)
         GLAccount.objects.create(code="604000", name="Achats", type="expense", account_class="6")
         GLAccount.objects.create(code="445200", name="TVA recuperable", type="asset", account_class="4")
-        cls.admin = get_user_model().objects.get(email="admin@jetcontrol.com")
+        cls.admin = get_user_model().objects.get(email="admin@jet-contractors.bj")
 
     def test_real_settings_replace_demo_ones_and_split_mixed_vat(self):
         # 100 VAT on 1000 excl. tax = 10 %: the import picks the fictitious 10 % rate

@@ -15,7 +15,7 @@ class CurrencyApiTests(TestCase):
 
     def setUp(self):
         self.client = APIClient()
-        self.client.force_authenticate(get_user_model().objects.get(email="admin@jetcontrol.com"))
+        self.client.force_authenticate(get_user_model().objects.get(email="admin@jet-contractors.bj"))
 
     def post(self, **body):
         data = {"name": "Devise", "symbol": "X", "decimal_places": 2, "active": True, **body}

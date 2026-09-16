@@ -5,8 +5,8 @@ Seed test users, one pair per role, and put them in their role group.
     python manage.py seed_users --password X   # choose the password
     python manage.py seed_users --reset        # also reset the password of existing seeded users
 
-The admin account (admin@jetcontrol.com) is created only if it does not exist; to change
-its password use `python manage.py changepassword admin@jetcontrol.com`.
+The admin account (admin@jet-contractors.bj, see users/accounts.py) is created only if no
+administrator exists; to change its password use `python manage.py changepassword <email>`.
 """
 
 from django.contrib.auth import get_user_model
@@ -14,9 +14,11 @@ from django.contrib.auth.models import Group
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from users.accounts import ADMIN_EMAIL, SEED_COUNT, SEED_ROLES, admin_user, seed_email
+
 User = get_user_model()
 
-ROLES = ['assistant', 'manager', 'accountant', 'treasury']
+ROLES = SEED_ROLES
 
 
 class Command(BaseCommand):
@@ -32,16 +34,16 @@ class Command(BaseCommand):
         self.stdout.write('Seeding users...')
 
         with transaction.atomic():
-            if User.objects.filter(email='admin@jetcontrol.com').exists():
+            if admin_user() is not None:
                 self.stdout.write(self.style.WARNING('Admin user already exists. Skipping (use changepassword to reset it).'))
             else:
-                admin = User.objects.create_superuser(email='admin@jetcontrol.com', name='Admin User', password=password)
+                admin = User.objects.create_superuser(email=ADMIN_EMAIL, name='Admin User', password=password)
                 self.stdout.write(self.style.SUCCESS(f'Created admin user: {admin.email}'))
 
             for role in ROLES:
                 group, _ = Group.objects.get_or_create(name=role)
-                for i in range(1, 3):
-                    email = f'{role}{i}@jetcontrol.com'
+                for i in range(1, SEED_COUNT + 1):
+                    email = seed_email(role, i)
                     user = User.objects.filter(email=email).first()
                     if user is None:
                         user = User.objects.create_user(email=email, name=f'{role.capitalize()} {i}', password=password)

@@ -50,15 +50,15 @@ Docker Desktop doit déjà être installé et démarré. Aucune connexion Intern
 
 | Compte | Rôle | Ce qu'il peut faire |
 |---|---|---|
-| `admin@jetcontrol.com` | administrateur | tout, y compris Utilisateurs / Paramètres / Historique d'audit |
-| `assistant1@jetcontrol.com` | assistant | saisit les factures et les avances |
-| `accountant1@jetcontrol.com` | comptable | valide, comptabilise, exporte vers Hypersoft, valide les lots |
-| `manager1@jetcontrol.com` | gestionnaire | approuve factures et avances, référentiels fournisseurs / société |
-| `treasury1@jetcontrol.com` | trésorerie | règlements, lots de paiement, envoi à la banque, avances |
+| `admin@jet-contractors.bj` | administrateur | tout, y compris Utilisateurs / Paramètres / Historique d'audit |
+| `assistant1@jet-contractors.bj` | assistant | saisit les factures et les avances |
+| `accountant1@jet-contractors.bj` | comptable | valide, comptabilise, exporte vers Hypersoft, valide les lots |
+| `manager1@jet-contractors.bj` | gestionnaire | approuve factures et avances, référentiels fournisseurs / société |
+| `treasury1@jet-contractors.bj` | trésorerie | règlements, lots de paiement, envoi à la banque, avances |
 
-(les comptes `…2@jetcontrol.com` existent aussi). Le rôle « lecture seule » existe mais aucun compte de test n'est créé pour lui. Détail des droits : `docs/ROLES_ET_ACCES.md`.
+(les comptes `…2@jet-contractors.bj` existent aussi). Le rôle « lecture seule » existe mais aucun compte de test n'est créé pour lui. Détail des droits : `docs/ROLES_ET_ACCES.md`.
 
-> **Avant toute ouverture sur Internet** (Tailscale Funnel ou autre) : changer le mot de passe de l'admin (`docker compose exec backend python manage.py changepassword admin@jetcontrol.com`) et désactiver les comptes de test, dont le mot de passe `test123` figure dans ce document.
+> **Avant toute ouverture sur Internet** (Tailscale Funnel ou autre) : changer le mot de passe de l'admin (`docker compose exec backend python manage.py changepassword admin@jet-contractors.bj`) et désactiver les comptes de test, dont le mot de passe `test123` figure dans ce document.
 
 ### Données de référence créées
 
@@ -91,7 +91,7 @@ Docker Desktop doit déjà être installé et démarré. Aucune connexion Intern
 
 ## 3. Démarrer les tests avec le client
 
-1. Changer le mot de passe de `admin@jetcontrol.com` (Profil), créer les vrais utilisateurs (page Utilisateurs)
+1. Changer le mot de passe de `admin@jet-contractors.bj` (Profil), créer les vrais utilisateurs (page Utilisateurs)
    et désactiver les comptes de test quand ils ne servent plus.
 2. Dérouler `docs/PLAN_DE_TESTS.md` (par rôle : assistant → comptable → gestionnaire → trésorerie → comptable)
    avec `docs/GUIDE_UTILISATEUR_JETCONTROL.md` sous la main.
@@ -175,7 +175,7 @@ Windows soit ouverte (Docker Desktop).
 | `backend` reste `unhealthy` | `journaux.bat` ; le plus souvent `.env` incomplet (`DATABASE_URL`, `SECRET_KEY`) |
 | Connexion impossible depuis un autre poste | lancer `acces-reseau.bat` (pare-feu Windows, URL) ; vérifier `ALLOWED_HOSTS` dans `.env` (`*` par défaut) ; même réseau / VLAN ; IP fixe pour le serveur |
 | Lenteur / manque de mémoire | Docker Desktop › Settings › Resources : 4 Go de RAM minimum pour la machine virtuelle |
-| Mot de passe oublié de l'admin | `docker compose exec backend python manage.py changepassword admin@jetcontrol.com` |
+| Mot de passe oublié de l'admin | `docker compose exec backend python manage.py changepassword admin@jet-contractors.bj` |
 
 ## 6. Docker Desktop : « Virtualization support not detected »
 

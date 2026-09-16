@@ -2,6 +2,8 @@ from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from django.db import transaction
 
+from users.accounts import seed_email
+
 User = get_user_model()
 
 class Command(BaseCommand):
@@ -12,7 +14,7 @@ class Command(BaseCommand):
         
         # Create treasury users
         for i in range(1, 3):
-            email = f'treasury{i}@jetcontrol.com'
+            email = seed_email('treasury', i)
             if User.objects.filter(email=email).exists():
                 self.stdout.write(self.style.WARNING(f'User {email} already exists. Skipping.'))
             else:

@@ -1,6 +1,8 @@
 # Mise a jour du 17/09/2026 :
 #   - paiements des factures reprises, actions de paiement, parametres reels (societe, TVA)
 #   - page "Import Hypersoft" (menu Comptabilite) : analyse et import d'un dossier Hypersoft
+#   - devises : messages clairs ; comptes renommes en @jet-contractors.bj (DG : admin@jet-contractors.bj)
+#   - nouvelle presentation aux couleurs de Jet Contractors
 #
 # A lancer sur le serveur, depuis C:\JetControl :
 #   .\mise-a-jour-2026-09-17\appliquer.ps1 -DossierHypersoft "C:\chemin\du\dossier\Hypersoft"
@@ -87,8 +89,12 @@ curl.exe -s -o NUL -w "   Accueil : HTTP %{http_code}`n" http://localhost/login
 docker compose exec -T backend python -W ignore manage.py shell -c "from django.db.models import Sum; from invoicing.models import Invoice, PaymentRecord, PaymentLine; print('   Factures :', Invoice.objects.count(), '| reglements repris :', PaymentRecord.objects.filter(reference_number='REPRISE-HYPERSOFT').count(), '| lignes sans lot ni avance :', PaymentLine.objects.filter(batch__isnull=True, advance__isnull=True).count()); print('   Reste du :', Invoice.objects.aggregate(s=Sum('remaining_amount'))['s'])"
 docker compose exec -T backend python -W ignore manage.py shell -c "from invoicing.utils import hypersoft_sync as s; print('   Dossier Hypersoft partage :', s.source_configured(), '| dossiers vus :', len(s.list_source_folders())); w = s.current_work_folder(); print('   Copie de travail :', w)"
 
-Write-Host "`n=== 7. Parametres : apercu (rien n'est modifie) ===" -ForegroundColor Cyan
+Write-Host "`n=== 7. Comptes : adresses @jetcontrol.com -> @jet-contractors.bj (mots de passe inchanges) ===" -ForegroundColor Cyan
+docker compose exec -T backend python -W ignore manage.py changer_domaine_emails --executer
+
+Write-Host "`n=== 8. Parametres : apercu (rien n'est modifie) ===" -ForegroundColor Cyan
 docker compose exec -T backend python -W ignore manage.py configurer_parametres
 
 Write-Host "`n[OK] Mise a jour installee. Sauvegarde : backups\avant_maj_$date.dump" -ForegroundColor Green
+Write-Host "Le DG se connecte desormais avec admin@jet-contractors.bj (meme mot de passe)." -ForegroundColor Yellow
 Write-Host "Envoyer tout l'affichage."

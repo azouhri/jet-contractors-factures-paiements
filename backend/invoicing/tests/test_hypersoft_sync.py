@@ -33,7 +33,7 @@ class Base(TestCase):
         call_command("seed_users", verbosity=0)
         call_command("seed_data", verbosity=0)
         GLAccount.objects.create(code="604000", name="Achats", type="expense", account_class="6")
-        cls.admin = get_user_model().objects.get(email="admin@jetcontrol.com")
+        cls.admin = get_user_model().objects.get(email="admin@jet-contractors.bj")
 
     def result(self, execute=True):
         return sync.SyncResult(execute=execute, folder="/hypersoft/CRJETC-26")
@@ -217,10 +217,10 @@ class ApiTests(Base):
             self.assertFalse(Invoice.objects.exists())
 
     def test_only_accountants_and_admins(self):
-        treasury = get_user_model().objects.get(email="treasury1@jetcontrol.com")
+        treasury = get_user_model().objects.get(email="treasury1@jet-contractors.bj")
         self.client.force_authenticate(treasury)
         self.assertEqual(self.client.get("/api/invoicing/hypersoft-sync/").status_code, 403)
-        self.client.force_authenticate(get_user_model().objects.get(email="accountant1@jetcontrol.com"))
+        self.client.force_authenticate(get_user_model().objects.get(email="accountant1@jet-contractors.bj"))
         self.assertEqual(self.client.get("/api/invoicing/hypersoft-sync/").status_code, 200)
 
 

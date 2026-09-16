@@ -9,7 +9,8 @@ in one transaction:
 * the demo suppliers created by seed_data (with their contacts and bank accounts);
 * the demo articles created by seed_data, only if other articles exist (otherwise nobody
   could enter an invoice any more);
-* the test accounts @jetcontrol.com (except admin), only with --supprimer-comptes-test.
+* the role test accounts created by seed_users (assistant1@, manager1@... on the old and the new
+  domain; never the administrator nor real staff), only with --supprimer-comptes-test.
 
 Entry files already written for Hypersoft (ACH_, RGLT_, AVANCE_) are moved to an archive
 sub-folder so they are never imported into Hypersoft by mistake.
@@ -36,14 +37,13 @@ from invoicing.models import (Advance, Article, CompanyBankAccount, Invoice, Pay
                               PaymentRecord, StatusHistory, Supplier)
 from invoicing.utils.factures_ouvertes import IMPORT_ARTICLE_CODE
 from notifications.models import Notification
+from users.accounts import LEGACY_EMAIL_DOMAIN, test_account_emails
 
 DEMO_SUPPLIERS = ["CIMBENIN", "QUINCAIL", "ELECTRICBJ", "SCHNEIDER", "HUAWEI"]
 DEMO_ARTICLES = ["CIM-50KG", "FER-8MM", "FER-10MM", "FER-12MM", "GRAV-M3", "SABL-M3", "BOIS-CHARP",
                  "PAR-BRIK", "CARR-30X30", "PEINT-INT", "PEINT-EXT", "CLIM-12000", "SOLAIRE-KIT",
                  "SERV-ARCHI", "SERV-TOPO", "SERV-TERR", "MAIN-OEUVRE", "MAINT-ELEC", "PLOMB-SERV"]
 DEMO_BANK_ACCOUNTS = ["BOA-XOF", "ECOBANK-XOF"]
-TEST_DOMAIN = "@jetcontrol.com"
-ADMIN_EMAIL = "admin@jetcontrol.com"
 EXPORT_PREFIXES = ("ACH_", "RGLT_", "AVANCE_")
 
 
@@ -53,7 +53,7 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--executer", action="store_true", help="Really remove (default: list only)")
         parser.add_argument("--supprimer-comptes-test", dest="delete_test_users", action="store_true",
-                            help="Also delete the test accounts @jetcontrol.com (admin kept)")
+                            help="Also delete the seed_users role test accounts (admin kept)")
 
     def handle(self, *args, **options):
         User = get_user_model()
@@ -66,7 +66,8 @@ class Command(BaseCommand):
         demo_suppliers = Supplier.objects.filter(code__in=DEMO_SUPPLIERS)
         demo_articles = Article.objects.filter(code__in=DEMO_ARTICLES)
         other_articles = Article.objects.exclude(code__in=DEMO_ARTICLES).count()
-        test_users = User.objects.filter(email__endswith=TEST_DOMAIN).exclude(email=ADMIN_EMAIL)
+        test_users = User.objects.filter(
+            email__in=test_account_emails() + test_account_emails(LEGACY_EMAIL_DOMAIN), is_superuser=False)
         export_dir = getattr(settings, "HYPERSOFT_EXPORT_DIR", "")
         export_files = sorted(f for f in (os.listdir(export_dir) if export_dir and os.path.isdir(export_dir) else [])
                               if f.startswith(EXPORT_PREFIXES) and os.path.isfile(os.path.join(export_dir, f)))

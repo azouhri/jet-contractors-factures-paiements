@@ -1,6 +1,8 @@
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
 from django.db import transaction
+
+from users.accounts import admin_user_or_fail
 from django.utils.translation import gettext_lazy as _
 
 from invoicing.models import (
@@ -20,7 +22,7 @@ class Command(BaseCommand):
         
         # Get admin user for created_by fields
         try:
-            admin_user = User.objects.get(email='admin@jetcontrol.com')
+            admin_user = admin_user_or_fail()
         except User.DoesNotExist:
             self.stdout.write(self.style.ERROR('Admin user not found. Please run seed_users command first.'))
             return

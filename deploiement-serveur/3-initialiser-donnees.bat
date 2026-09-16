@@ -7,8 +7,8 @@ echo ============================================================
 echo.
 echo Cree :
 echo   - les comptes utilisateurs de test (mot de passe : test123)
-echo       admin@jetcontrol.com (administrateur)
-echo       assistant1@ / accountant1@ / manager1@ / treasury1@jetcontrol.com (et ...2@)
+echo       admin@jet-contractors.bj (administrateur)
+echo       assistant1@ / accountant1@ / manager1@ / treasury1@jet-contractors.bj (et ...2@)
 echo   - les donnees de reference : devises, taux de TVA, plan comptable de base (4 chiffres),
 echo     societe Jet Contractors + 2 comptes bancaires XOF (numeros fictifs, a corriger dans Parametres),
 echo     5 fournisseurs et articles d'exemple.
@@ -26,7 +26,7 @@ echo.
 echo [OK] Donnees initiales creees.
 echo.
 echo Prochaines etapes :
-echo   1. Se connecter sur http://127.0.0.1/ avec admin@jetcontrol.com / test123 et CHANGER le mot de passe (Profil)
+echo   1. Se connecter sur http://127.0.0.1/ avec admin@jet-contractors.bj / test123 et CHANGER le mot de passe (Profil)
 echo   2. Utilisateurs : creer les vrais comptes, desactiver les comptes de test
 echo   3. Parametres > Entreprises : corriger les comptes bancaires (numeros, SWIFT, un compte par devise)
 echo   4. importer-hypersoft.bat : plan comptable et fournisseurs reels depuis Hypersoft
