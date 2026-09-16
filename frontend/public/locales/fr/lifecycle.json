@@ -1,0 +1,157 @@
+{
+  "page": {
+    "title": "Cycle de Vie des Documents",
+    "description": "Suivez le temps de traitement des documents à travers les différentes étapes"
+  },
+  "tabs": {
+    "invoices": "Factures",
+    "payments": "Paiements",
+    "advances": "Avances"
+  },
+  "invoice_stages": {
+    "draft_to_validated": {
+      "title": "Brouillon à Validé",
+      "description": "Jours moyen de la création à la validation"
+    },
+    "validated_to_approved": {
+      "title": "Validé à Approuvé",
+      "description": "Jours moyen de la validation à l'approbation"
+    },
+    "approved_to_paid": {
+      "title": "Approuvé à Payé",
+      "description": "Jours moyen de l'approbation au paiement"
+    },
+    "total_lifecycle": {
+      "title": "Cycle Complet",
+      "description": "Jours moyen de la création au paiement"
+    }
+  },
+  "payment_stages": {
+    "pending_to_validated": {
+      "title": "En Attente à Validé",
+      "description": "Jours moyen de la création à la validation"
+    },
+    "validated_to_sent": {
+      "title": "Validé à Envoyé",
+      "description": "Jours moyen de la validation à l'envoi"
+    },
+    "sent_to_paid": {
+      "title": "Envoyé à Payé",
+      "description": "Jours moyen de l'envoi à la finalisation du paiement"
+    },
+    "total_lifecycle": {
+      "title": "Cycle Complet",
+      "description": "Jours moyen de la création à la finalisation"
+    }
+  },
+  "advance_stages": {
+    "draft_to_validated": {
+      "title": "Brouillon à Validé",
+      "description": "Jours moyen du brouillon à la validation"
+    },
+    "validated_to_approved": {
+      "title": "Validé à Approuvé",
+      "description": "Jours moyen pour l'approbation"
+    },
+    "approved_to_posted": {
+      "title": "Approuvé à Comptabilisé",
+      "description": "Jours moyen pour la comptabilisation"
+    },
+    "total_lifecycle": {
+      "title": "Temps de Traitement Total",
+      "description": "Jours moyen de la création à la comptabilisation"
+    }
+  },
+  "table": {
+    "days": "jours",
+    "loading": "Chargement des données...",
+    "no_invoice_data": "Aucune donnée de facture disponible",
+    "no_payment_data": "Aucune donnée de paiement disponible",
+    "no_advance_data": "Aucune donnée d'avance disponible",
+    "invoice": {
+      "number": "Facture N°",
+      "supplier": "Fournisseur",
+      "amount": "Montant",
+      "status": "Statut",
+      "draft_to_validated": "Brouillon à Validé",
+      "validated_to_approved": "Validé à Approuvé",
+      "approved_to_paid": "Approuvé à Payé",
+      "total_lifecycle": "Cycle Complet",
+      "created": "Créé le"
+    },
+    "payment": {
+      "batch": "Lot N°",
+      "supplier": "Fournisseur",
+      "amount": "Montant",
+      "status": "Statut",
+      "pending_to_validated": "En Attente à Validé",
+      "validated_to_sent": "Validé à Envoyé",
+      "sent_to_paid": "Envoyé à Payé",
+      "total_lifecycle": "Cycle Complet",
+      "created": "Créé le"
+    },
+    "advance": {
+      "reference": "Référence",
+      "supplier": "Fournisseur",
+      "amount": "Montant",
+      "status": "Statut",
+      "draft_to_validated": "Brouillon → Validé",
+      "validated_to_approved": "Validé → Approuvé",
+      "approved_to_posted": "Approuvé → Comptabilisé",
+      "total_lifecycle": "Temps Total",
+      "created": "Créé le"
+    }
+  },
+  "status": {
+    "invoice": {
+      "draft": "Brouillon",
+      "validated": "Validé",
+      "approved": "Approuvé",
+      "payment_posted": "Paiement comptabilisé",
+      "liability_posted": "Comptabilisé",
+      "paid_partial": "Payé partiellement",
+      "paid_full": "Payé intégralement",
+      "cancelled": "Annulé",
+      "rejected": "Rejeté"
+    },
+    "payment": {
+      "pending": "En attente",
+      "validated": "Validé",
+      "approved": "Approuvé",
+      "sent": "Envoyé",
+      "processing": "En traitement",
+      "paid": "Payé",
+      "failed": "Échoué",
+      "cancelled": "Annulé",
+      "rejected": "Rejeté",
+      "payment_posted": "Paiement comptabilisé"
+    },
+    "advance": {
+      "draft": "Brouillon",
+      "validated": "Validé",
+      "approved": "Approuvé",
+      "posted": "Comptabilisé",
+      "payment_posted": "Paiement comptabilisé",
+      "paid_partial": "Payé partiellement",
+      "paid_full": "Payé intégralement",
+      "cancelled": "Annulé",
+      "rejected": "Rejeté"
+    }
+  },
+  "errors": {
+    "data_fetch": "Échec du chargement des données de cycle de vie",
+    "invoice_data": "Échec du chargement des données de cycle de vie des factures",
+    "payment_data": "Échec du chargement des données de cycle de vie des paiements",
+    "advance_data": "Échec du chargement des données de cycle de vie des avances"
+  },
+
+  "common_status": {
+    "payment_posted": "Paiement Comptabilisé",
+    "draft": "Brouillon",
+    "validated": "Validé",
+    "approved": "Approuvé",
+    "posted": "Comptabilisé",
+    "paid_full": "Payé Intégralement",
+    "paid_partial": "Payé Partiellement"
+  }
+}

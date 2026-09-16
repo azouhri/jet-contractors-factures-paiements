@@ -1,0 +1,43 @@
+{
+  "title": "Currency Management",
+  "add_currency": "Add Currency",
+  "edit_currency": "Edit Currency",
+  "delete_currency": "Delete Currency",
+  "no_currencies": "No currencies found",
+  "table": {
+    "code": "Code",
+    "name": "Name",
+    "symbol": "Symbol",
+    "decimal_places": "Decimal Places",
+    "status": "Status"
+  },
+  "form": {
+    "code": "Currency Code",
+    "code_placeholder": "Enter currency code (e.g. USD)",
+    "name": "Currency Name",
+    "name_placeholder": "Enter currency name",
+    "symbol": "Currency Symbol",
+    "symbol_placeholder": "Enter currency symbol (e.g. $)",
+    "decimal_places": "Decimal Places",
+    "decimal_places_placeholder": "Enter number of decimal places",
+    "is_active": "Active",
+    "code_required": "Currency code is required",
+    "name_required": "Currency name is required",
+    "symbol_required": "Currency symbol is required",
+    "code_exists": "Currency with this code already exists",
+    "code_immutable": "The code cannot be changed.",
+    "edit_description": "Enter the currency name",
+    "code_length": "Currency code must be exactly 3 characters",
+    "name_min_length": "Name must be at least 2 characters"
+  },
+  "messages": {
+    "created": "Currency created successfully",
+    "updated": "Currency updated successfully",
+    "deleted": "Currency deleted successfully",
+    "create_error": "Failed to create currency",
+    "update_error": "Failed to update currency",
+    "delete_error": "Failed to delete currency",
+    "load_error": "Failed to load currencies",
+    "confirm_delete": "Are you sure you want to delete the currency {{code}}? This action cannot be undone."
+  }
+}

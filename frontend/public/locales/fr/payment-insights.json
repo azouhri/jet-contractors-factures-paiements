@@ -1,0 +1,32 @@
+{
+  "metrics": {
+    "total_paid_month": "Total Payé ce Mois",
+    "total_paid_month_desc": "Somme des paiements effectués au cours du mois actuel",
+    "total_invoiced_month": "Total Facturé ce Mois",
+    "total_invoiced_month_desc": "Somme des factures créées au cours du mois actuel",
+    "avg_payment_time": "Délai Moyen de Paiement",
+    "avg_payment_time_desc": "Nombre moyen de jours entre la création du paiement et le statut payé"
+  },
+  "cards": {
+    "monthly_payment_trends": {
+      "title": "Tendance des Paiements Mensuels",
+      "description": "Montants et nombres de paiements sur les 12 derniers mois"
+    },
+    "top_payments": {
+      "title": "Top 5 Paiements ce Mois",
+      "description": "Les paiements les plus importants effectués ce mois-ci"
+    }
+  },
+  "table": {
+    "supplier": "Fournisseur",
+    "amount": "Montant",
+    "payment_date": "Date de Paiement",
+    "payment_method": "Méthode",
+    "reference": "Référence"
+  },
+  "common": {
+    "amount": "Montant",
+    "count": "Nombre",
+    "days": "Jours"
+  }
+}

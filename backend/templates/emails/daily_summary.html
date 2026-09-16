@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0" />
+    <title>Résumé journalier - {{ today|date:"d/m/Y" }}</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.5;
+        color: #333;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+      h1 {
+        color: #1a5276;
+        font-size: 22px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 10px;
+      }
+      h2 {
+        color: #2874a6;
+        font-size: 18px;
+        margin-top: 20px;
+        margin-bottom: 10px;
+      }
+      .section {
+        margin-bottom: 20px;
+        padding: 15px;
+        background-color: #f9f9f9;
+        border-radius: 5px;
+      }
+      .alert {
+        background-color: #fadbd8;
+        border-left: 4px solid #e74c3c;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 10px;
+      }
+      th {
+        background-color: #eaf2f8;
+        text-align: left;
+        padding: 8px;
+        border-bottom: 2px solid #ddd;
+      }
+      td {
+        padding: 8px;
+        border-bottom: 1px solid #ddd;
+      }
+      .footer {
+        margin-top: 30px;
+        font-size: 12px;
+        color: #777;
+        text-align: center;
+        border-top: 1px solid #ddd;
+        padding-top: 10px;
+      }
+      .count-badge {
+        display: inline-block;
+        background-color: #3498db;
+        color: white;
+        border-radius: 12px;
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      .no-data {
+        font-style: italic;
+        color: #777;
+      }
+      @media only screen and (max-width: 600px) {
+        body {
+          padding: 10px;
+        }
+        .section {
+          padding: 10px;
+        }
+        th,
+        td {
+          padding: 5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Résumé journalier – {{ today|date:"d/m/Y" }}</h1>
+
+    <div class="section">
+      <h2>
+        Utilisateurs connectés aujourd'hui
+        <span class="count-badge">{{ logins.count }}</span>
+      </h2>
+      {% if logins %}
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Dernière connexion</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in logins %}
+          <tr>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.last_login|date:"H:i:s" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="no-data">Aucun utilisateur connecté aujourd'hui.</p>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <h2>
+        Factures créées aujourd'hui
+        <span class="count-badge">{{ invoices_created.count }}</span>
+      </h2>
+      {% if invoices_created %}
+      <table>
+        <thead>
+          <tr>
+            <th>Numéro</th>
+            <th>Fournisseur</th>
+            <th>Date Facture</th>
+            <th>Montant TTC</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for invoice in invoices_created %}
+          <tr>
+            <td>{{ invoice.invoice_number }}</td>
+            <td>{{ invoice.supplier.legal_name }}</td>
+            <td>{{ invoice.invoice_date|date:"d/m/Y" }}</td>
+            <td>
+              {{ invoice.total_ttc|floatformat:2 }} {{ invoice.currency.code }}
+            </td>
+            <td>{{ invoice.get_status_display }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="no-data">Aucune facture créée aujourd'hui.</p>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <h2>
+        Transitions de statut
+        <span class="count-badge">{{ status_changes.count }}</span>
+      </h2>
+      {% if status_changes %}
+      <table>
+        <thead>
+          <tr>
+            <th>Numéro Facture</th>
+            <th>De Statut</th>
+            <th>À Statut</th>
+            <th>Modifié par</th>
+            <th>Heure</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for change in status_changes %}
+          <tr>
+            <td>{{ change.content_object.invoice_number }}</td>
+            <td>{{ change.from_status }}</td>
+            <td>{{ change.to_status }}</td>
+            <td>{{ change.changed_by.name }}</td>
+            <td>{{ change.changed_at|date:"H:i:s" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="no-data">Aucune transition de statut aujourd'hui.</p>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <h2>
+        Paiements créés aujourd'hui
+        <span class="count-badge">{{ payments_created.count }}</span>
+      </h2>
+      {% if payments_created %}
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Facture</th>
+            <th>Méthode</th>
+            <th>Montant</th>
+            <th>Créé par</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in payments_created %}
+          <tr>
+            <td>{{ payment.reference_number|default:"-" }}</td>
+            <td>{{ payment.invoice.invoice_number }}</td>
+            <td>{{ payment.get_payment_method_display }}</td>
+            <td>{{ payment.amount|floatformat:2 }}</td>
+            <td>{{ payment.created_by.name }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="no-data">Aucun paiement créé aujourd'hui.</p>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <h2>
+        Avances créées aujourd'hui
+        <span class="count-badge">{{ advances_created.count }}</span>
+      </h2>
+      {% if advances_created %}
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Fournisseur</th>
+            <th>Montant</th>
+            <th>Date Paiement</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for advance in advances_created %}
+          <tr>
+            <td>{{ advance.reference }}</td>
+            <td>{{ advance.supplier.legal_name }}</td>
+            <td>
+              {{ advance.amount|floatformat:2 }} {{ advance.currency.code }}
+            </td>
+            <td>{{ advance.payment_date|date:"d/m/Y" }}</td>
+            <td>{{ advance.get_status_display }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="no-data">Aucune avance créée aujourd'hui.</p>
+      {% endif %}
+    </div>
+
+    <div class="section alert">
+      <h2>
+        Factures en retard
+        <span class="count-badge">{{ delayed_invoices.count }}</span>
+      </h2>
+      {% if delayed_invoices %}
+      <table>
+        <thead>
+          <tr>
+            <th>Numéro</th>
+            <th>Fournisseur</th>
+            <th>Date Facture</th>
+            <th>Date Échéance</th>
+            <th>Jours de retard</th>
+            <th>Montant dû</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for invoice in delayed_invoices %}
+          <tr>
+            <td>{{ invoice.invoice_number }}</td>
+            <td>{{ invoice.supplier.legal_name }}</td>
+            <td>{{ invoice.invoice_date|date:"d/m/Y" }}</td>
+            <td>{{ invoice.due_date|date:"d/m/Y" }}</td>
+            <td>{{ invoice.days_overdue }}</td>
+            <td>
+              {{ invoice.remaining_amount|floatformat:2 }} {{
+              invoice.currency.code }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="no-data">Aucune facture en retard.</p>
+      {% endif %}
+    </div>
+
+    <div class="section alert">
+      <h2>
+        Paiements en attente
+        <span class="count-badge">{{ delayed_payments.count }}</span>
+      </h2>
+      {% if delayed_payments %}
+      <table>
+        <thead>
+          <tr>
+            <th>Numéro</th>
+            <th>Fournisseur</th>
+            <th>Date Paiement</th>
+            <th>Jours en attente</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for payment in delayed_payments %}
+          <tr>
+            <td>{{ payment.batch_number|default:"—" }}</td>
+            <td>{{ payment.supplier.legal_name }}</td>
+            <td>{{ payment.payment_date|date:"d/m/Y" }}</td>
+            <td>{{ payment.days_pending }}</td>
+            <td>
+              {{ payment.total_amount|floatformat:2 }} {{ payment.currency.code
+              }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="no-data">Aucun paiement en attente.</p>
+      {% endif %}
+    </div>
+
+    <div class="section">
+      <h2>Top 3 fournisseurs (solde impayé)</h2>
+      {% if top_suppliers %}
+      <table>
+        <thead>
+          <tr>
+            <th>Fournisseur</th>
+            <th>Nombre de factures</th>
+            <th>Montant total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for supplier in top_suppliers %}
+          <tr>
+            <td>{{ supplier.supplier__legal_name }}</td>
+            <td>{{ supplier.invoice_count }}</td>
+            <td>{{ supplier.total_remaining|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="no-data">Aucun solde fournisseur en attente.</p>
+      {% endif %}
+    </div>
+
+    <div class="footer">
+      <p>
+        Envoyé automatiquement à {{ sent_time|time:"H:i" }} depuis JEC Control
+      </p>
+    </div>
+  </body>
+</html>

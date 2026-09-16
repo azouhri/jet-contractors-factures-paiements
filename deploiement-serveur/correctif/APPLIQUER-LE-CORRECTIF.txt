@@ -1,0 +1,48 @@
+Correctif du 14/09/2026 (v2) - lecture des dossiers Hypersoft
+==============================================================
+Deux problemes corriges :
+
+1. "decimal.InvalidOperation" pendant l'etape [1/3] Extraction.
+   Cause : des emplacements d'enregistrement reserves mais jamais ecrits
+   contiennent des octets qui ne representent pas un montant. Ils sont
+   desormais ignores et comptes.
+
+2. Noms de comptes vides (comptes importes nommes "604", "445200"...).
+   Cause : la version d'Hypersoft installee chez Jet Contractors range les
+   champs autrement. Le champ "code compte" est passe de 12 a 15 caracteres,
+   ce qui decale de 3 octets tous les champs suivants (enregistrements CG.FIC
+   de 494 octets au lieu de 491). Le lecteur reconnait maintenant les deux
+   dispositions, et REFUSE de decoder une disposition inconnue au lieu de
+   produire des donnees fausses.
+
+   -> Apres application, relancer importer-hypersoft.bat : l'import met a jour
+      les comptes deja crees et corrige leurs noms. Rien a supprimer.
+
+A APPLIQUER SUR LE SERVEUR (les services doivent tourner) :
+-----------------------------------------------------------
+Ouvrir PowerShell dans le dossier JetControl, puis :
+
+  docker cp correctif\hypersoft_hf55.py backend:/app/invoicing/utils/hypersoft_hf55.py
+  docker cp correctif\hypersoft_extract.py backend:/app/invoicing/management/commands/hypersoft_extract.py
+  docker compose restart backend
+
+Relancer ensuite importer-hypersoft.bat.
+
+IMPORTANT : ce correctif est copie DANS le conteneur backend.
+  - Il est CONSERVE si Docker Desktop ou l'ordinateur redemarre
+    (les conteneurs sont relances, pas recrees).
+  - Il est PERDU apres arreter.bat (docker compose down), qui supprime les
+    conteneurs : 2-demarrer.bat en recree de neufs a partir de l'image.
+    Il faut alors refaire les trois commandes ci-dessus.
+  - Solution definitive : charger l'image jetcontrol-backend.tar livree
+    a partir du 14/09/2026 (mettre-a-jour.bat), qui contient deja le correctif.
+
+CONTROLE APRES EXTRACTION
+-------------------------
+L'extraction affiche desormais, le cas echeant :
+  "N montants illisibles ignores"        -> sans consequence, poursuivre.
+  "ATTENTION : ... % des montants"       -> la structure du dossier ne correspond
+                                            pas au lecteur : ne pas se fier aux
+                                            ecritures extraites et le signaler.
+Les comptes et les fournisseurs ne sont jamais concernes par ce message :
+ils proviennent de CG.FIC et TI.FIC, qui ne contiennent aucun montant.

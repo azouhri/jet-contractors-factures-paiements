@@ -1,0 +1,123 @@
+{
+  "metrics": {
+    "avg_days_overdue": "Jours Moyens de Retard",
+    "avg_days_overdue_desc": "Nombre moyen de jours de retard des factures",
+    "percent_overdue": "Factures en Retard",
+    "percent_overdue_desc": "Pourcentage de factures qui sont en retard de paiement",
+    "calculation_method": "Méthode de Calcul"
+  },
+  "cards": {
+    "invoice_aging": {
+      "title": "Analyse du Vieillissement des Factures",
+      "description": "Factures impayées regroupées par tranches d'âge (jours)"
+    },
+    "invoice_stats": {
+      "total": "Total des Factures",
+      "total_desc": "Nombre total de toutes les factures dans le système",
+      "paid": "Factures Entièrement Payées",
+      "paid_desc": "Nombre de factures qui ont été entièrement payées",
+      "comptabilised": "Factures Comptabilisées",
+      "comptabilised_desc": "Nombre de factures qui ont été enregistrées dans le système comptable",
+      "outstanding": "Factures en Cours",
+      "outstanding_desc": "Nombre de factures encore en traitement (du brouillon au paiement partiel)"
+    },
+    "monthly_invoice_trends": {
+      "title": "Tendances Mensuelles des Factures",
+      "description": "Nombre et valeur des factures sur les 12 derniers mois"
+    },
+    "top_outstanding": {
+      "title": "Principales Factures Impayées",
+      "description": "Factures avec les montants restants les plus élevés à payer"
+    },
+    "supplier_exposure": {
+      "title": "Principaux Fournisseurs par Exposition",
+      "description": "Fournisseurs avec les montants impayés totaux les plus élevés"
+    },
+    "gl_distribution": {
+      "title": "Top 10 Répartition des Comptes GL",
+      "description": "Distribution des dépenses des 10 premiers comptes GL incluant toutes les devises converties selon les taux de change des factures"
+    },
+    "invoice_status": {
+      "title": "Distribution par Statut de Facture",
+      "description": "Répartition des factures par statut montrant les montants totaux et à échéance",
+      "explanation": "Ce graphique montre la répartition des montants de factures par statut, divisés entre montants à échéance et montants non échus",
+      "due_amount_desc": "Portion des montants de factures qui sont actuellement à échéance selon les conditions de paiement",
+      "due_amount_formula": "Somme des montants des factures dont la date d'échéance ≤ aujourd'hui, regroupées par statut",
+      "remaining_amount_desc": "Portion des montants de factures qui ne sont pas encore à échéance selon les conditions de paiement",
+      "remaining_amount_formula": "Somme des montants des factures dont la date d'échéance > aujourd'hui, regroupées par statut",
+      "due_date_calculation": "Calcul de la Date d'Échéance",
+      "due_date_eom": "Pour les conditions de paiement Fin de Mois (EOM): date d'échéance = dernier jour du mois de facturation + jours de délai de paiement",
+      "due_date_standard": "Pour les conditions de paiement standard: date d'échéance = date de facture + jours de délai de paiement"
+    },
+    "invoice_count": {
+      "title": "Nombre de Factures par Statut",
+      "description": "Répartition du nombre de factures par statut montrant les factures à échéance et non échues",
+      "explanation": "Ce graphique montre le nombre de factures par statut, divisées entre factures à échéance et non échues",
+      "due_count_desc": "Nombre de factures qui sont actuellement à échéance selon les conditions de paiement",
+      "due_count_formula": "Nombre de factures dont la date d'échéance ≤ aujourd'hui, regroupées par statut",
+      "non_due_count_desc": "Nombre de factures qui ne sont pas encore à échéance selon les conditions de paiement",
+      "non_due_count_formula": "Nombre de factures dont la date d'échéance > aujourd'hui, regroupées par statut"
+    },
+    "outstanding_invoices": {
+      "title": "Liste des Factures Impayées",
+      "description": "Liste détaillée de toutes les factures impayées classées par jours de retard"
+    }
+  },
+  "table": {
+    "invoice_number": "Facture n°",
+    "supplier": "Fournisseur",
+    "amount": "Montant",
+    "days": "Jours de Retard",
+    "currency": "Devise",
+    "fx_rate": "Taux de Change",
+    "invoice_date": "Date de Facture",
+    "payment_term": "Délai de Paiement",
+    "eom": "Fin de Mois",
+    "remaining": "Restant",
+    "aging": "Ancienneté (jours)",
+    "status": "Statut",
+    "due_date": "Date d'échéance",
+    "days_overdue": "Jours de retard"
+  },
+  "common": {
+    "amount": "Montant",
+    "count": "Nombre",
+    "days": "Jours",
+    "all_invoices": "Toutes les Factures",
+    "due_invoices": "Factures à Échéance",
+    "remaining_amount": "Montant Non Échu",
+    "due_amount": "Montant à Échéance",
+    "due_count": "Factures à Échéance",
+    "non_due_count": "Factures Non Échues"
+  },
+  "statuses": {
+    "invoice": {
+      "draft": "Brouillon",
+      "validated": "Validée",
+      "approved": "Approuvée",
+      "liability_posted": "Comptabilisée",
+      "paid_partial": "Partiellement Payée",
+      "paid_full": "Entièrement Payée",
+      "payment_posted": "Paiement Enregistré"
+    }
+  },
+  "errors": {
+    "fetch_failed": "Échec de récupération des données",
+    "fetch_description": "Impossible de récupérer les données d'analyse des factures",
+    "due_invoices_fetch_failed": "Échec de récupération des données des factures à échéance",
+    "due_invoices_fetch_description": "Impossible de récupérer les données des factures à échéance"
+  },
+  "dashboard": {
+    "metrics_explanation": "Comment Ce Graphique Est Calculé"
+  },
+  "pagination": {
+    "showing": "Affichage de {{from}} à {{to}} sur {{total}}",
+    "per_page": "par page",
+    "page_of": "Page {{page}} sur {{total}}"
+  },
+  "search": {
+    "supplier_placeholder": "Rechercher un fournisseur..."
+  },
+  "no_matching_outstanding_invoices": "Aucune facture impayée correspondant à votre recherche.",
+  "no_outstanding_invoices": "Aucune facture impayée trouvée dans le système."
+}

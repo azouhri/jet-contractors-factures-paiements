@@ -1,0 +1,8 @@
+code,name,description,type,account_class,subclass,is_active,allow_posting,parent_account,level
+1000,Cash,Cash on hand,asset,1,10,TRUE,TRUE,,1
+1100,Bank Account,Main bank account,asset,1,10,TRUE,TRUE,,1
+2000,Accounts Payable,Money owed to suppliers,liability,2,20,TRUE,TRUE,,1
+3000,Capital,Owner's equity,equity,3,30,TRUE,FALSE,,1
+4000,Revenue,Income from sales,revenue,4,40,TRUE,TRUE,,1
+5000,Expenses,General expenses,expense,5,50,TRUE,TRUE,,1
+5100,Office Supplies,Office supplies expense,expense,5,51,TRUE,TRUE,5000,2 

@@ -1,0 +1,29 @@
+{
+  "sections": {
+    "main": "Main",
+    "financial": "Financial",
+    "accounting": "Accounting",
+    "administration": "Administration",
+    "account": "Account",
+    "help": "Help"
+  },
+  "items": {
+    "dashboard": "Dashboard",
+    "insights": "Insights",
+    "documents": "Documents",
+    "invoices": "Invoices",
+    "advances": "Advances",
+    "payments": "Payments",
+    "reports": "Reports",
+    "analytics": "Analytics",
+    "users": "Users",
+    "settings": "Settings",
+    "double_entry": "Double Entry",
+    "accounting_export": "Accounting",
+    "audit_trails": "Audit Trails",
+    "guide": "User Guide"
+  },
+  "footer": {
+    "copyright": "© {{year}} Jet Contractors"
+  }
+}

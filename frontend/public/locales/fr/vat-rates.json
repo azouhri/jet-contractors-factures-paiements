@@ -1,0 +1,62 @@
+{
+  "title": "Gestion des Taux de TVA",
+  "add_rate": "Ajouter un Taux de TVA",
+  "edit_rate": "Modifier le Taux de TVA",
+  "delete_rate": "Supprimer le Taux de TVA",
+  "no_rates": "Aucun taux de TVA trouvé",
+  "table": {
+    "code": "Code",
+    "name": "Nom",
+    "rate": "Taux (%)",
+    "gl_account": "Compte GL",
+    "default": "Par Défaut",
+    "status": "Statut"
+  },
+  "form": {
+    "code": "Code TVA",
+    "code_placeholder": "Entrez le code TVA",
+    "name": "Nom TVA",
+    "name_placeholder": "Entrez le nom TVA",
+    "rate": "Taux (%)",
+    "rate_placeholder": "Entrez le taux TVA (ex. 20)",
+    "gl_account": "Compte GL",
+    "gl_account_placeholder": "Sélectionnez un compte GL",
+    "is_default": "Taux de TVA par Défaut",
+    "is_active": "Actif",
+    "code_required": "Le code TVA est requis",
+    "name_required": "Le nom TVA est requis",
+    "rate_required": "Le taux TVA est requis",
+    "code_exists": "Une TVA avec ce code existe déjà",
+    "not_set": "Non défini",
+    "enter_details": "Entrez les détails du nouveau taux de TVA.",
+    "description": "Description",
+    "description_placeholder": "Description facultative",
+    "country": "Pays",
+    "country_placeholder": "Pays (facultatif)",
+    "effective_date": "Date d'effet",
+    "expiry_date": "Date d'expiration",
+    "pick_date": "Choisir une date",
+    "applicable_for_sales": "Applicable aux ventes",
+    "applicable_for_purchases": "Applicable aux achats",
+    "is_reduced": "Taux réduit",
+    "is_exempt": "Exonéré de TVA",
+    "is_zero_rated": "TVA à taux zéro"
+  },
+  "dialogs": {
+    "create_title": "Ajouter un Taux de TVA",
+    "create_description": "Entrez les détails du nouveau taux de TVA.",
+    "edit_title": "Modifier le Taux de TVA",
+    "edit_description": "Mettez à jour les détails de ce taux de TVA.",
+    "delete_title": "Supprimer le Taux de TVA",
+    "delete_description": "Êtes-vous sûr de vouloir supprimer le taux de TVA {{code}} ? Cette action ne peut pas être annulée."
+  },
+  "messages": {
+    "created": "Taux de TVA créé avec succès",
+    "updated": "Taux de TVA mis à jour avec succès",
+    "deleted": "Taux de TVA supprimé avec succès",
+    "create_error": "Échec de la création du taux de TVA",
+    "update_error": "Échec de la mise à jour du taux de TVA",
+    "delete_error": "Échec de la suppression du taux de TVA",
+    "load_error": "Échec du chargement des taux de TVA"
+  }
+}

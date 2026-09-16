@@ -1,0 +1,33 @@
+{
+  "title": "Jet Contractors",
+  "actions": {
+    "reload": "Force reload",
+    "language": "Toggle language",
+    "profile": "Profile",
+    "settings": "Settings",
+    "logout": "Log out"
+  },
+  "pages": {
+    "dashboard": "Dashboard",
+    "insights": "Insights",
+    "invoices": "Invoices",
+    "createInvoice": "Create Invoice",
+    "invoiceDetails": "Invoice Details",
+    "payments": "Payments",
+    "createPayment": "Create Payment",
+    "paymentDetails": "Payment Details",
+    "reports": "Reports",
+    "unpaidReports": "Unpaid Invoices Report",
+    "paymentsReport": "Payments Report",
+    "settings": "Settings",
+    "users": "Users",
+    "profile": "My Profile",
+    "advances": "Advances",
+    "createAdvance": "Create Advance",
+    "default": "Jet Contractors",
+    "documents": "Documents",
+    "doubleEntry": "Double Entry Transactions",
+    "accountingExport": "Accounting Export",
+    "auditTrails": "Audit Trails"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "sections": {
+    "main": "Principal",
+    "financial": "Financier",
+    "accounting": "Comptabilité",
+    "administration": "Administration",
+    "account": "Compte",
+    "help": "Aide"
+  },
+  "items": {
+    "dashboard": "Tableau de bord",
+    "insights": "Indicateurs",
+    "documents": "Documents",
+    "invoices": "Factures",
+    "advances": "Avances",
+    "payments": "Paiements",
+    "reports": "Rapports",
+    "analytics": "Analytique",
+    "users": "Utilisateurs",
+    "settings": "Paramètres",
+    "double_entry": "Comptabilité générale",
+    "accounting_export": "Comptabilité",
+    "audit_trails": "Historique d'Audit",
+    "guide": "Guide Utilisateur"
+  },
+  "footer": {
+    "copyright": "© {{year}} Jet Contractors"
+  }
+}

@@ -1,0 +1,171 @@
+{
+  "page": {
+    "title": "Insights Dashboard",
+    "description": "Key metrics and performance indicators for your business"
+  },
+  "tabs": {
+    "overview": "Overview",
+    "invoices": "Invoice Insights",
+    "payments": "Payment Insights",
+    "suppliers": "Supplier Insights"
+  },
+  "dashboard": {
+    "financial_summary": "Financial Summary",
+    "metrics_explanation": "How Metrics Are Calculated",
+    "metrics_explanation_description": "Detailed explanation of how each metric is calculated and which invoice states are considered.",
+    "invoices_metrics": "Invoice Metrics",
+    "advances_metrics": "Advance Metrics",
+    "invoice_metrics": "Invoice Metrics",
+    "advance_metrics": "Advance Metrics"
+  },
+  "cards": {
+    "invoice_status": {
+      "title": "Invoice Status Distribution",
+      "description": "Distribution of invoices by current status"
+    },
+    "payment_status": {
+      "title": "Payment Status Distribution",
+      "description": "Distribution of payments by current status"
+    },
+    "advance_status": {
+      "title": "Advance Status Distribution",
+      "description": "Distribution of advances by current status"
+    },
+    "monthly_invoices": {
+      "title": "Monthly Invoice Trend",
+      "description": "Number and value of invoices by month"
+    },
+    "monthly_payments": {
+      "title": "Monthly Payment Trend",
+      "description": "Number and value of payments by month"
+    },
+    "top_suppliers": {
+      "title": "Top Suppliers",
+      "description": "Suppliers with highest invoice value"
+    },
+    "currency_distribution": {
+      "title": "Currency Distribution",
+      "description": "Distribution of invoices by currency"
+    },
+    "invoice_processing": {
+      "title": "Invoice Processing Time",
+      "description": "Average days between invoice stages"
+    },
+    "payment_processing": {
+      "title": "Payment Processing Time",
+      "description": "Average days between payment stages"
+    },
+    "financial_metrics": {
+      "title": "Financial Metrics",
+      "description": "Key financial indicators"
+    }
+  },
+  "metrics": {
+    "total_outstanding": "Total Outstanding (XOF)",
+    "monthly_invoiced": "Monthly Invoiced",
+    "monthly_paid": "Monthly Paid",
+    "advance_utilization": "Advance Utilization",
+    "total_outstanding_desc": "Total amount of unpaid invoices converted to XOF",
+    "monthly_invoiced_desc": "Amount invoiced in current month",
+    "monthly_paid_desc": "Amount paid in current month",
+    "advance_utilization_desc": "Percentage of advances utilized",
+    "total_advance_issued": "Total Advances Issued",
+    "remaining_advances": "Remaining Advances",
+    "overdue_invoice_percent": "Overdue Invoices",
+    "total_advance_issued_desc": "Sum of all advance amounts",
+    "remaining_advances_desc": "Sum of all remaining advance amounts",
+    "overdue_invoice_percent_desc": "Percentage of unpaid invoices past due date",
+    "currency_breakdown": "Outstanding Amount by Currency",
+    "outstanding": "Outstanding",
+    "outstanding_in": "Outstanding amount in",
+    "calculation_method": "Calculation Method"
+  },
+  "total_outstanding": {
+    "formula": "Sum of remaining_amount for all invoices with statuses: draft, validated, approved, liability_posted, paid_partial, converted to XOF using each invoice's exchange rate"
+  },
+  "monthly_invoiced": {
+    "formula": "Sum of total_ttc for all invoices created in the current month"
+  },
+  "monthly_paid": {
+    "formula": "Sum of total_amount for all payment batches with status: paid, posted in the current month"
+  },
+  "overdue_invoice_percent": {
+    "formula": "(Number of invoices older than 30 days / Total number of active invoices) × 100",
+    "states": "Active invoice states: validated, approved, liability_posted, paid_partial"
+  },
+  "currency_breakdown": {
+    "description": "Breakdown of outstanding amounts by currency, showing native amounts without conversion to XOF",
+    "formula": "Sum of remaining_amount grouped by currency for all invoices with statuses: draft, validated, approved, liability_posted, paid_partial",
+    "note": "Note: These are native currency values without conversion to XOF"
+  },
+  "total_advance_issued": {
+    "formula": "Sum of amount for all advances with statuses: approved, posted, applied, cleared"
+  },
+  "remaining_advances": {
+    "formula": "Sum of remaining_amount for all advances with statuses: approved, posted, applied"
+  },
+  "advance_utilization": {
+    "formula": "(1 - (Sum of remaining_amount / Sum of total amount)) × 100"
+  },
+  "statuses": {
+    "invoice": {
+      "draft": "Draft",
+      "validated": "Validated",
+      "approved": "Approved",
+      "liability_posted": "Liability Posted",
+      "paid_partial": "Partially Paid",
+      "paid_full": "Fully Paid",
+      "payment_posted": "Payment Posted"
+    },
+    "payment": {
+      "pending": "Pending",
+      "validated": "Validated",
+      "sent": "Sent",
+      "processing": "Processing",
+      "paid": "Paid",
+      "posted": "Posted"
+    },
+    "advance": {
+      "draft": "Draft",
+      "validated": "Validated",
+      "approved": "Approved",
+      "posted": "Posted",
+      "applied": "Applied",
+      "cleared": "Cleared"
+    }
+  },
+  "time_periods": {
+    "days_7": "Last 7 days",
+    "days_30": "Last 30 days",
+    "month_current": "Current month",
+    "month_previous": "Previous month",
+    "quarter_current": "Current quarter",
+    "quarter_previous": "Previous quarter",
+    "year_current": "Current year",
+    "year_previous": "Previous year",
+    "custom": "Custom range"
+  },
+  "filters": {
+    "time_period": "Time Period",
+    "currency": "Currency",
+    "status": "Status",
+    "supplier": "Supplier"
+  },
+  "chart_labels": {
+    "amount": "Amount",
+    "count": "Count",
+    "days": "Days",
+    "month": "Month",
+    "supplier": "Supplier",
+    "status": "Status",
+    "currency": "Currency"
+  },
+  "errors": {
+    "fetch_failed": "Failed to load insights data",
+    "fetch_description": "There was a problem fetching dashboard data. Please try again."
+  },
+  "charts": {
+    "amount": "Amount",
+    "amount_millions": "Amount (millions)"
+  }
+}

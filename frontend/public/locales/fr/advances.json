@@ -1,0 +1,250 @@
+{
+  "title": "Avances",
+  "list": {
+    "title": "Toutes les Avances",
+    "description": "Gérer et afficher toutes les avances fournisseurs",
+    "search_placeholder": "Rechercher par référence ou fournisseur...",
+    "show_filters": "Afficher les filtres",
+    "hide_filters": "Masquer les filtres",
+    "new_advance": "Nouvelle Avance",
+    "no_advances": "Aucune avance trouvée correspondant à vos filtres.",
+    "create_new": "Créer une Nouvelle Avance",
+    "reference": "Référence",
+    "supplier": "Fournisseur",
+    "payment_date": "Date de Paiement",
+    "amount": "Montant",
+    "remaining": "Restant",
+    "progress": "Progression",
+    "status": "Statut",
+    "actions": "Actions",
+    "open_menu": "Ouvrir menu",
+    "view_details": "Voir Détails",
+    "select": "Sélectionner",
+    "create_payment": "Créer Paiement ({{count}})",
+    "filters": {
+      "title": "Filtres",
+      "supplier_placeholder": "Filtrer par fournisseur",
+      "all_suppliers": "Tous les Fournisseurs",
+      "currency_placeholder": "Filtrer par devise",
+      "all_currencies": "Toutes les Devises",
+      "reference_placeholder": "Filtrer par référence",
+      "clear": "Effacer les Filtres"
+    },
+    "tabs": {
+      "all": "Toutes",
+      "draft": "Brouillon",
+      "validated": "Validées",
+      "approved": "Approuvées",
+      "posted": "Comptabilisées",
+      "applied": "Appliquées",
+      "cleared": "Soldées"
+    },
+    "action": {
+      "validate": "Valider",
+      "validating": "Validation...",
+      "approve": "Approuver",
+      "approving": "Approbation...",
+      "send_back": "Renvoyer",
+      "sending_back": "Renvoi...",
+      "post": "Comptabiliser",
+      "posting": "Comptabilisation...",
+      "apply": "Appliquer à une Facture",
+      "mark_cleared": "Marquer comme Soldée",
+      "delete": "Supprimer"
+    }
+  },
+  "creation": {
+    "title": "Créer une Avance",
+    "description": "Créer un nouvel enregistrement d'avance fournisseur",
+    "modal_title": "Créer une Nouvelle Avance",
+    "success": "Avance créée avec succès",
+    "validation": {
+      "supplier_required": "Le fournisseur est requis",
+      "currency_required": "La devise est requise",
+      "fx_rate_positive": "Le taux de change doit être supérieur à 0",
+      "amount_positive": "Le montant doit être supérieur à 0",
+      "reference_required": "La référence est requise",
+      "notes_required": "Les notes sont requises"
+    }
+  },
+  "statuses": {
+    "draft": "Brouillon",
+    "validated": "Validée",
+    "approved": "Approuvée",
+    "posted": "Comptabilisée",
+    "applied": "Appliquée",
+    "cleared": "Soldée"
+  },
+  "steps": {
+    "draft": "Brouillon",
+    "validated": "Validée",
+    "approved": "Approuvée",
+    "posted": "Comptabilisée",
+    "applied": "Appliquée",
+    "cleared": "Soldée"
+  },
+  "dialogs": {
+    "clear": {
+      "title": "Solder l'Avance",
+      "description": "Êtes-vous sûr de vouloir marquer cette avance comme soldée ? Cette action ne peut pas être annulée.",
+      "cancel": "Annuler",
+      "confirm": "Solder l'Avance"
+    },
+    "delete": {
+      "title": "Supprimer l'Avance",
+      "description": "Êtes-vous sûr de vouloir supprimer cette avance ? Cette action ne peut pas être annulée.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer",
+      "processing": "Suppression en cours..."
+    }
+  },
+  "detail": {
+    "back": "Retour aux Avances",
+    "advance": "Avance",
+    "not_found": "Avance introuvable. L'avance a peut-être été supprimée ou vous n'avez pas l'autorisation de la consulter.",
+    "sections": {
+      "details": {
+        "title": "Détails de l'Avance",
+        "reference": "Référence",
+        "status": "Statut",
+        "payment_date": "Date de Paiement",
+        "created_by": "Créé par",
+        "created_at": "Créé le",
+        "supplier": "Fournisseur"
+      },
+      "amount": {
+        "title": "Détails du Montant",
+        "currency": "Devise",
+        "amount": "Montant",
+        "fx_rate": "Taux de Change",
+        "remaining_amount": "Montant Restant",
+        "applied_amount": "Montant Appliqué"
+      },
+      "applications": {
+        "title": "Applications aux Factures",
+        "description": "Suivre toutes les applications aux factures pour cette avance",
+        "no_applications": "Aucune application aux factures enregistrée pour cette avance",
+        "invoice_number": "Numéro de Facture",
+        "application_date": "Date d'Application",
+        "amount": "Montant",
+        "status": "Statut"
+      },
+      "actions": {
+        "title": "Actions",
+        "description": "Actions disponibles pour cette avance",
+        "validate": "Valider",
+        "approve": "Approuver",
+        "send_back": "Renvoyer",
+        "post": "Comptabiliser",
+        "apply_to_invoice": "Appliquer à une Facture",
+        "mark_cleared": "Marquer comme Soldée",
+        "no_actions": "Aucune Action Disponible",
+        "posted_message": "Cette avance a été comptabilisée et ne peut pas être modifiée.",
+        "applied_message": "Cette avance a été appliquée à des factures et ne peut pas être modifiée.",
+        "cleared_message": "Cette avance a été soldée et ne peut pas être modifiée.",
+        "no_permission": "Vous n'avez pas l'autorisation d'effectuer des actions sur cette avance dans son état actuel."
+      }
+    },
+    "confirm_dialog": {
+      "validate": {
+        "description": "Vous êtes sur le point de valider cette avance. Elle passera à l'étape de validation."
+      },
+      "approve": {
+        "description": "Vous êtes sur le point d'approuver cette avance. Elle passera à l'étape d'approbation."
+      },
+      "send_back": {
+        "description": "Vous êtes sur le point de renvoyer cette avance au stade de brouillon. Elle devra être validée à nouveau."
+      },
+      "post": {
+        "description": "Vous êtes sur le point de comptabiliser cette avance. Elle sera enregistrée dans le système comptable."
+      },
+      "mark_cleared": {
+        "description": "Vous êtes sur le point de marquer cette avance comme soldée. Cela indique que l'avance a été entièrement traitée."
+      },
+      "cannot_undo": "Cette action ne peut pas être annulée.",
+      "cancel": "Annuler",
+      "processing": "Traitement en cours..."
+    },
+    "not_found_message": "L'avance demandée est introuvable ou vous n'avez pas les droits pour la consulter."
+  },
+  "application": {
+    "title": "Appliquer l'Avance à une Facture",
+    "description": "Sélectionnez une facture pour appliquer cette avance",
+    "amount": "Montant d'Application",
+    "available": "Solde Disponible",
+    "invoice_number": "Numéro de Facture",
+    "invoice_date": "Date de Facture",
+    "invoice_amount": "Montant de la Facture",
+    "invoice_remaining": "Montant Restant de la Facture",
+    "supplier": "Fournisseur",
+    "currency": "Devise",
+    "apply": "Appliquer l'Avance",
+    "cancel": "Annuler",
+    "success": "Avance appliquée avec succès à la facture",
+    "error": "Échec de l'application de l'avance à la facture",
+    "notes": "Notes",
+    "notes_placeholder": "Informations complémentaires sur cette avance",
+    "remaining": "Solde après application",
+    "select_invoices": "Sélectionner les factures",
+    "no_invoices": "Aucune facture en attente de paiement pour ce fournisseur",
+    "select": "Sélection",
+    "due_date": "Date d'échéance",
+    "save": "Enregistrer l'application",
+    "error_loading": "Erreur lors du chargement des données",
+    "error_select": "Veuillez sélectionner au moins une facture",
+    "error_exceed": "Le montant appliqué dépasse le solde disponible de l'avance"
+  },
+  "common": {
+    "processing": "Traitement en cours...",
+    "cancel": "Annuler",
+    "apply": "Appliquer",
+    "create": "Créer l'Avance",
+    "access_denied": "Accès Refusé",
+    "no_permission": "Vous n'avez pas l'autorisation d'accéder à cette page"
+  },
+  "toast": {
+    "advances_load_failed": "Échec du chargement des avances",
+    "currencies_load_failed": "Échec du chargement des devises",
+    "advance_validated": "Avance validée avec succès",
+    "advance_approved": "Avance approuvée avec succès",
+    "advance_sent_back": "Avance renvoyée avec succès",
+    "advance_posted": "Avance comptabilisée avec succès",
+    "advance_cleared": "Avance marquée comme soldée avec succès",
+    "advance_deleted": "Avance supprimée avec succès",
+    "action_failed": "Échec de l'action {{action}} pour l'avance",
+    "payment_prepare_failed": "Échec de la préparation du paiement",
+    "payment_create_failed": "Échec de la création du paiement",
+    "payment_batches_created": "{{batches}} lots de paiement créés à partir de {{advances}} avances",
+    "suppliers_load_failed": "Échec du chargement des fournisseurs",
+    "load_details_failed": "Échec du chargement des détails de l'avance",
+    "delete_failed": "Échec de la suppression de l'avance",
+    "clear_failed": "Échec du marquage de l'avance comme soldée"
+  },
+  "payment_dialog": {
+    "title": "Créer un Paiement à partir des Avances Sélectionnées",
+    "supplier": "Fournisseur",
+    "reference": "Référence",
+    "status": "Statut",
+    "amount": "Montant",
+    "remaining": "Montant Restant",
+    "group_total": "Total du Groupe",
+    "create_payment_batches": "Créer des Lots de Paiement"
+  },
+  "details_dialog": {
+    "title": "Avance {{reference}}",
+    "supplier": "Fournisseur :",
+    "not_loaded": "Les détails de l'avance n'ont pas pu être chargés.",
+    "exchange_rate": "Taux de change",
+    "applications": "Applications",
+    "invoice": "Facture",
+    "create_payment": "Créer un paiement",
+    "action_title": "{{action}} l'avance",
+    "actions": {
+      "clear": "Solder"
+    },
+    "delete_title": "Êtes-vous sûr ?",
+    "delete_description": "Cette action supprimera définitivement cette avance. Cette action ne peut pas être annulée.",
+    "clear_title": "Marquer l'avance comme soldée ?",
+    "clear_description": "Cette action marquera l'avance comme entièrement soldée, quel que soit le montant restant. Utile lorsque vous souhaitez clôturer une avance qui ne sera pas entièrement appliquée."
+  }
+}

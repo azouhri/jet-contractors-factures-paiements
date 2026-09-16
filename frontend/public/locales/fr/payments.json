@@ -1,0 +1,329 @@
+{
+  "title": "Paiements",
+  "list": {
+    "title": "Paiements",
+    "batch_number": "Numéro de lot",
+    "payment_date": "Date de paiement",
+    "supplier_code": "Code fournisseur",
+    "type": "Type",
+    "currency": "Devise",
+    "total_amount": "Montant total",
+    "invoice_count": "Nombre de factures",
+    "created_at": "Créé le",
+    "status": "Statut",
+    "actions": "Actions",
+    "search_placeholder": "Rechercher par numéro de lot ou code fournisseur...",
+    "no_payments_found": "Aucun lot de paiement trouvé",
+    "create_new": "Créer un nouveau lot de paiement",
+    "show_filters": "Afficher les filtres",
+    "hide_filters": "Masquer les filtres",
+    "filters": {
+      "title": "Filtres avancés",
+      "supplier": "Fournisseur",
+      "any_supplier": "Tous les fournisseurs",
+      "currency": "Devise",
+      "any_currency": "Toutes les devises",
+      "month": "Mois",
+      "amount_greater_than": "Montant supérieur à",
+      "min_amount_placeholder": "Montant min...",
+      "clear_filters": "Effacer les filtres"
+    },
+    "items_per_page": "Éléments par page",
+    "showing": "Affichage",
+    "of": "sur",
+    "payment": "paiement",
+    "payments": "paiements",
+    "tabs": {
+      "all": "Tous",
+      "pending": "En attente",
+      "validated": "Validés",
+      "sent": "Envoyés à la banque",
+      "processing": "En traitement",
+      "paid": "Payés",
+      "posted": "Comptabilisés"
+    },
+    "action": {
+      "view_details": "Voir les détails",
+      "delete": "Supprimer",
+      "validate": "Valider",
+      "send": "Envoyer à la banque",
+      "mark_processing": "Marquer comme en traitement",
+      "mark_paid": "Marquer comme payé",
+      "post": "Comptabiliser",
+      "download_order": "Télécharger l'ordre de paiement"
+    },
+    "open_menu": "Ouvrir le menu"
+  },
+  "new": {
+    "title": "Créer un nouveau lot de paiement",
+    "back": "Retour",
+    "details_section": {
+      "title": "Détails du lot de paiement",
+      "description": "Description (Optionnel)",
+      "batch_number": "Numéro de lot",
+      "batch_number_description": "Identifiant unique pour ce lot de paiement",
+      "payment_date": "Date de paiement",
+      "payment_date_description": "Date à laquelle le paiement sera effectué",
+      "currency": "Devise",
+      "currency_description": "Devise pour tous les paiements de ce lot",
+      "description_placeholder": "Saisissez une description pour ce lot de paiement",
+      "payment_date_required": "La date de paiement est requise",
+      "batch_number_required": "Le numéro de lot est requis",
+      "currency_required": "La devise est requise",
+      "select_currency": "Sélectionnez une devise"
+    },
+    "summary_section": {
+      "title": "Résumé du paiement",
+      "description": "Vérifiez les détails du paiement avant soumission",
+      "overview": "Aperçu du paiement",
+      "currency": "Devise",
+      "total_amount": "Montant total",
+      "invoices_selected": "Factures sélectionnées",
+      "create_payment_batch": "Créer le lot de paiement",
+      "processing": "Traitement en cours...",
+      "select_currency": "Sélectionnez une devise",
+      "currency_required": "Vous devez sélectionner une devise avant de continuer"
+    },
+    "invoice_section": {
+      "title": "Sélectionner les factures à payer",
+      "no_currency": "Aucune devise sélectionnée",
+      "select_currency_message": "Veuillez sélectionner une devise pour voir les factures disponibles",
+      "no_invoices": "Aucune facture disponible",
+      "no_invoices_currency": "Il n'y a pas de factures approuvées dans la devise {{currency}}",
+      "invoice_number": "Numéro de facture",
+      "supplier": "Fournisseur",
+      "date": "Date",
+      "remaining_amount": "Montant restant",
+      "loading_invoices": "Chargement des factures...",
+      "select_at_least_one": "Sélectionnez au moins une facture"
+    },
+    "form_actions": {
+      "cancel": "Annuler",
+      "create": "Créer le lot de paiement",
+      "no_bank_account": "Aucun compte bancaire configuré pour cette devise",
+      "same_supplier_error": "Toutes les factures doivent appartenir au même fournisseur",
+      "processing": "Traitement en cours..."
+    }
+  },
+  "detail": {
+    "back": "Retour aux lots de paiement",
+    "payment_batch": "Lot de paiement",
+    "not_found": "Lot de paiement introuvable. Le lot a peut-être été supprimé ou vous n'avez pas l'autorisation de le consulter.",
+    "sections": {
+      "details": {
+        "title": "Détails du lot de paiement",
+        "batch_number": "Numéro de lot",
+        "status": "Statut",
+        "payment_date": "Date de paiement",
+        "payment_type": "Type de paiement",
+        "created_by": "Créé par",
+        "created_at": "Créé le",
+        "supplier": "Fournisseur"
+      },
+      "amount": {
+        "title": "Détails du montant",
+        "currency": "Devise",
+        "total_amount": "Montant total",
+        "fx_rate": "Taux de change",
+        "invoice_count": "Nombre de factures",
+        "export_date": "Date d'exportation",
+        "csv_file": "Fichier CSV",
+        "payment_order": "Ordre de paiement",
+        "download_csv": "Télécharger CSV",
+        "download_pdf": "Télécharger PDF"
+      },
+      "bank": {
+        "title": "Détails du compte bancaire",
+        "company": "Compte bancaire de l'entreprise",
+        "supplier": "Compte bancaire du fournisseur",
+        "no_company_bank": "Aucun détail de compte bancaire d'entreprise disponible",
+        "no_supplier_bank": "Aucun détail de compte bancaire fournisseur disponible",
+        "bank_name": "Nom de la banque",
+        "account_name": "Nom du compte",
+        "account_number": "Numéro de compte",
+        "swift": "SWIFT/BIC",
+        "iban": "IBAN",
+        "currency": "Devise"
+      },
+      "payment_lines": {
+        "title": "Lignes de paiement",
+        "invoice_number": "Numéro de facture",
+        "supplier_code": "Code fournisseur",
+        "invoice_date": "Date de facture",
+        "original_amount": "Montant d'origine",
+        "payment_amount": "Montant du paiement",
+        "advance_deductions": "Déductions d'avance",
+        "net_amount": "Montant net",
+        "total_amount": "Montant total",
+        "no_date_available": "Aucune date disponible"
+      },
+      "actions": {
+        "title": "Actions",
+        "description": "Actions disponibles pour ce lot de paiement",
+        "validate": "Valider",
+        "approve": "Approuver",
+        "export": "Exporter",
+        "download_csv": "Télécharger le fichier Hypersoft",
+        "download_pdf": "Télécharger l'ordre de paiement",
+        "post": "Comptabiliser",
+        "no_actions": "Aucune action disponible",
+        "posted_message": "Ce lot de paiement a été comptabilisé dans le système comptable et ne peut pas être modifié.",
+        "no_permission": "Vous n'avez pas l'autorisation d'effectuer des actions sur ce lot de paiement dans son état actuel.",
+        "send_from_list": "Envoyer à la banque (depuis la liste des paiements)",
+        "mark_processing": "Marquer en traitement",
+        "mark_paid": "Marquer comme payé",
+        "sent_message": "L'envoi à la banque (choix des comptes bancaires) se fait depuis la liste des paiements."
+      }
+    },
+    "confirm_dialog": {
+      "validate": {
+        "title": "Confirmer la validation",
+        "description": "Marquer ce lot de paiement comme validé"
+      },
+      "approve": {
+        "title": "Confirmer l'approbation",
+        "description": "Approuver ce lot de paiement pour l'exportation"
+      },
+      "export": {
+        "title": "Confirmer l'exportation",
+        "description": "Exporter ce lot de paiement en CSV"
+      },
+      "download_csv": {
+        "title": "Télécharger le fichier Hypersoft",
+        "description": "Télécharger le fichier d'écritures généré pour Hypersoft"
+      },
+      "download_pdf": {
+        "title": "Confirmer le téléchargement de l'ordre de paiement",
+        "description": "Télécharger le PDF de l'ordre de paiement"
+      },
+      "post": {
+        "title": "Confirmer la comptabilisation",
+        "description": "Comptabiliser ce lot de paiement dans le système comptable"
+      },
+      "cannot_undo": "Cette action ne peut pas être annulée.",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "processing": "Traitement en cours...",
+      "mark_processing": {
+        "title": "Marquer en traitement",
+        "description": "Confirmer que la banque traite ce paiement"
+      },
+      "mark_paid": {
+        "title": "Marquer comme payé",
+        "description": "Confirmer que ce paiement a été exécuté par la banque ; les factures liées seront marquées payées"
+      },
+      "title": "Confirmer l'action"
+    },
+    "loading": "Chargement des lots de paiement...",
+    "loading_bank_details": "Chargement des détails bancaires...",
+    "not_found_title": "Lot de paiement introuvable",
+    "fx_rate": "Taux de change",
+    "invoice_count": "Nombre de factures",
+    "export_date": "Date d'export",
+    "payment_order": "Ordre de paiement",
+    "download_pdf": "Télécharger le PDF"
+  },
+  "bank_details_dialog": {
+    "title": "Confirmer les détails du transfert",
+    "description": "Vérifiez les détails bancaires ci-dessous avant d'envoyer le paiement à la banque.",
+    "company_account": "Compte bancaire de l'entreprise",
+    "supplier_account": "Détails bancaires du fournisseur",
+    "select_account": "Sélectionner un compte:",
+    "select_bank_account": "Sélectionner un compte bancaire",
+    "bank_name": "Nom de la banque",
+    "account_number": "Numéro de compte",
+    "swift": "SWIFT/BIC",
+    "beneficiary": "Nom du bénéficiaire",
+    "iban": "IBAN",
+    "no_company_account": "Aucun détail de compte bancaire d'entreprise disponible. Veuillez ajouter un compte bancaire.",
+    "no_supplier_account": "Aucun détail bancaire fournisseur disponible. Veuillez ajouter les détails bancaires du fournisseur.",
+    "confirmation_note": "En confirmant, un ordre de paiement sera généré et le lot de paiement sera marqué comme envoyé à la banque. Vous devrez effectuer manuellement le processus de transfert bancaire réel.",
+    "confirm_and_send": "Confirmer et envoyer à la banque",
+    "no_account_for_currency": "Aucun compte bancaire de l'entreprise en {{currency}} : ajoutez-en un dans Paramètres > Entreprises",
+    "batch_currency": "Le lot est en {{currency}} : le virement part du compte de l'entreprise tenu dans cette devise.",
+    "supplier_currency_mismatch": "Le compte du fournisseur est en {{account_currency}} alors que le virement est en {{currency}} : vérifiez avec le fournisseur ou choisissez un autre compte."
+  },
+  "exchange_rate_dialog": {
+    "title": "Mettre à jour le taux de change",
+    "description": "Veuillez saisir le taux de change réel utilisé par la banque pour ce paiement en {{currency}}.",
+    "important_note": "Le taux de change doit correspondre exactement à celui appliqué par la banque. Cela affecte le montant final en XOF enregistré dans le système comptable.",
+    "rate_label": "Taux de change:",
+    "rate_placeholder": "ex. 655.957",
+    "conversion_formula": "1 {{currency}} = ? XOF",
+    "update_and_mark_paid": "Mettre à jour et marquer comme payé",
+    "rate_required": "Le taux de change est requis",
+    "valid_rate": "Veuillez saisir un taux de change valide"
+  },
+  "delete_dialog": {
+    "title": "Êtes-vous sûr de vouloir supprimer ce lot de paiement?",
+    "description": "Cette action ne peut pas être annulée. Le lot de paiement sera définitivement supprimé du système."
+  },
+  "statuses": {
+    "pending": "En attente",
+    "validated": "Validé",
+    "sent": "Envoyé à la banque",
+    "processing": "En traitement",
+    "paid": "Payé",
+    "posted": "Comptabilisé"
+  },
+  "types": {
+    "single": "Unique",
+    "batch": "Lot"
+  },
+  "toast": {
+    "payment_created": "Lot de paiement créé avec succès",
+    "payment_load_failed": "Échec du chargement des lots de paiement",
+    "currencies_load_failed": "Échec du chargement des devises",
+    "suppliers_load_failed": "Échec du chargement des fournisseurs",
+    "payment_validated": "Lot de paiement validé avec succès",
+    "payment_approved": "Lot de paiement approuvé avec succès",
+    "payment_exported": "Lot de paiement exporté avec succès",
+    "csv_downloaded": "CSV téléchargé avec succès",
+    "pdf_opened": "Ordre de paiement ouvert avec succès",
+    "pdf_failed": "Échec de l'ouverture du PDF de l'ordre de paiement. Veuillez réessayer.",
+    "payment_posted": "Lot de paiement comptabilisé avec succès",
+    "payment_processing": "Lot de paiement marqué comme en traitement avec succès",
+    "payment_paid": "Lot de paiement marqué comme payé avec succès",
+    "payment_deleted": "Lot de paiement supprimé avec succès",
+    "action_failed": "Échec de l'action {{action}} sur le lot de paiement",
+    "payment_detail_failed": "Échec du chargement des détails du lot de paiement",
+    "no_permission": "Vous n'avez pas l'autorisation de créer des lots de paiement",
+    "redirecting_to_documents": "Redirection vers la page Documents",
+    "payment_created_error": "Échec de la création du lot de paiement"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deleting": "Suppression en cours...",
+    "processing": "Traitement en cours...",
+    "important": "Important"
+  },
+  "pagination": {
+    "info": "Affichage {{start}}-{{end}} sur {{total}} paiements",
+    "next": "Suivant",
+    "previous": "Précédent"
+  },
+  "payment_confirmation_dialog": {
+    "title": "Confirmer les détails du paiement",
+    "supplier": "Fournisseur",
+    "invoice": "Facture",
+    "original_amount": "Montant original",
+    "remaining": "Restant",
+    "payment_type": "Type de paiement",
+    "full": "Complet",
+    "partial": "Partiel",
+    "payment_amount": "Montant du paiement",
+    "apply_advance": "Appliquer avance",
+    "none_available": "Aucune disponible",
+    "net_amount": "Montant net",
+    "group_total": "Total du groupe",
+    "net_total": "Total net",
+    "create_payment_batches": "Créer des lots de paiement",
+    "validation": {
+      "invalid_number": "Veuillez saisir un nombre valide",
+      "greater_than_zero": "Le montant doit être supérieur à zéro",
+      "exceeds_remaining": "Le montant ne peut pas dépasser le montant restant",
+      "full_payment_notice": "Ce montant sera considéré comme un paiement complet"
+    }
+  }
+}

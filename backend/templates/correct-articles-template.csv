@@ -1,0 +1,3 @@
+code,nom,description,type,compte_gl,taux_iva,prix_achat,devise,unite_mesure,actif
+PROD001,Produit Exemple,Description du produit,product,601,VAT-20,100.00,XOF,chaque,VRAI
+SERV001,Service Exemple,Description du service,service,601,VAT-18,200.00,XOF,heure,VRAI 

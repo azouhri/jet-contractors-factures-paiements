@@ -1,0 +1,364 @@
+{
+  "title": "Factures",
+  "list": {
+    "title": "Factures",
+    "invoice_number": "Numéro de facture",
+    "invoice_date": "Date de facture",
+    "supplier_code": "Code fournisseur",
+    "currency": "Devise",
+    "total_ht": "Total HT",
+    "total_ttc": "Total TTC",
+    "remaining_amount": "Montant restant",
+    "created_at": "Créé le",
+    "status": "Statut",
+    "actions": "Actions",
+    "search_placeholder": "Rechercher par numéro de facture ou code fournisseur...",
+    "no_invoices_found": "Aucune facture trouvée",
+    "create_new": "Créer une nouvelle facture",
+    "show_filters": "Afficher les filtres",
+    "hide_filters": "Masquer les filtres",
+    "add_new": "Nouvelle facture",
+    "select_all": "Sélectionner",
+    "no_invoices": "Aucune facture trouvée",
+    "progress": "Progression",
+    "export": "Exporter",
+    "filters": {
+      "title": "Filtres avancés",
+      "supplier": "Fournisseur",
+      "any_supplier": "Tous les fournisseurs",
+      "currency": "Devise",
+      "any_currency": "Toutes les devises",
+      "month": "Mois",
+      "amount_greater_than": "Montant supérieur à",
+      "min_amount_placeholder": "Montant min...",
+      "clear_filters": "Effacer les filtres"
+    },
+    "items_per_page": "Éléments par page",
+    "showing": "Affichage",
+    "of": "sur",
+    "invoice": "facture",
+    "invoices": "factures",
+    "header": {
+      "number": "Facture n°",
+      "supplier": "Fournisseur",
+      "date": "Date",
+      "due_date": "Échéance",
+      "status": "Statut",
+      "amount": "Montant",
+      "due": "Dû"
+    },
+    "tabs": {
+      "all": "Toutes",
+      "draft": "Brouillon",
+      "validated": "Validées",
+      "approved": "Approuvées",
+      "liability_posted": "Dette comptabilisée",
+      "paid_partial": "Partiellement payées",
+      "paid_full": "Entièrement payées",
+      "payment_posted": "Paiement comptabilisé"
+    },
+    "action": {
+      "view_details": "Voir les détails",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "validate": "Valider",
+      "approve": "Approuver",
+      "send_back": "Renvoyer",
+      "post": "Comptabiliser",
+      "create_payment": "Créer un paiement",
+      "open_menu": "Ouvrir menu",
+      "view": "Voir détails"
+    }
+  },
+  "new": {
+    "title": "Créer une nouvelle facture",
+    "description": "Saisissez les informations de la facture pour créer une nouvelle facture fournisseur",
+    "edit_title": "Modifier la facture",
+    "back": "Retour",
+    "details_section": {
+      "title": "Détails de la facture",
+      "description": "Description (Optionnel)",
+      "invoice_number": "Numéro de facture",
+      "invoice_number_description": "Identifiant unique pour cette facture",
+      "invoice_date": "Date de facture",
+      "invoice_date_description": "Date à laquelle la facture a été émise",
+      "supplier": "Fournisseur",
+      "supplier_name": "Nom du fournisseur",
+      "supplier_description": "Sélectionnez le fournisseur",
+      "currency": "Devise",
+      "currency_description": "Sélectionnez la devise",
+      "exchange_rate": "Taux de change",
+      "exchange_rate_description": "Taux de change vers XOF",
+      "description_placeholder": "Saisissez une description pour cette facture",
+      "due_date": "Date d'échéance",
+      "due_date_description": "Date à laquelle le paiement est dû"
+    },
+    "items_section": {
+      "title": "Articles de la facture",
+      "description": "Description",
+      "no_items": "Aucun article ajouté",
+      "add_item": "Ajouter un article",
+      "min_one_line": "Au moins une ligne de facture est requise",
+      "item": "Article",
+      "item_selection": "sélection d'article",
+      "line_number": "Ligne n°",
+      "quantity": "Quantité",
+      "unit_price": "Prix unitaire",
+      "total": "Total",
+      "gl_account": "Compte GL",
+      "vat_rate": "Taux de TVA",
+      "actions": "Actions",
+      "delete_item": "Supprimer l'article",
+      "select_article": "Sélectionner un article",
+      "select_gl": "Sélectionner un compte"
+    },
+    "summary_section": {
+      "title": "Résumé de la facture",
+      "description": "Vérifiez les détails de la facture avant soumission",
+      "subtotal": "Sous-total",
+      "vat_amount": "Montant TVA",
+      "total_amount": "Montant total",
+      "create_invoice": "Créer la facture",
+      "update_invoice": "Mettre à jour la facture",
+      "processing": "Traitement en cours..."
+    },
+    "form_actions": {
+      "cancel": "Annuler",
+      "create": "Créer la facture",
+      "update": "Mettre à jour la facture"
+    },
+    "validation": {
+      "article_code_required": "Le code article est requis",
+      "gl_account_required": "Le compte comptable est requis",
+      "qty_positive": "La quantité doit être positive",
+      "unit_price_positive": "Le prix unitaire doit être positif",
+      "vat_rate_non_negative": "Le taux de TVA doit être positif ou nul",
+      "amount_positive": "Le montant doit être positif",
+      "supplier_code_required": "Le code fournisseur est requis",
+      "currency_required": "La devise est requise",
+      "fx_rate_positive": "Le taux de change doit être positif",
+      "invoice_number_required": "Le numéro de facture est requis",
+      "document_type_required": "Le type de document est requis",
+      "document_upload_required": "Le téléversement du document est requis"
+    }
+  },
+  "detail": {
+    "back": "Retour aux factures",
+    "invoice": "Facture",
+    "not_found": "Facture introuvable. La facture a peut-être été supprimée ou vous n'avez pas l'autorisation de la consulter.",
+    "invoice_document": "Document",
+    "document_required": "Au moins un document justificatif est requis",
+    "document_type": "Type de document",
+    "purchase_order": "Bon de commande",
+    "delivery_note": "Bon de livraison",
+    "other_document": "Autre",
+    "upload_document": "Télécharger un document",
+    "upload_file": "Télécharger un fichier",
+    "drag_drop": "ou glisser-déposer",
+    "file_format": "PDF, JPEG, PNG, DOC jusqu'à 10 Mo",
+    "file_required": "Veuillez télécharger un document de facture",
+    "remove_file": "Supprimer",
+    "sections": {
+      "details": {
+        "title": "Détails de la facture",
+        "invoice_number": "Numéro de facture",
+        "status": "Statut",
+        "invoice_date": "Date de facture",
+        "due_date": "Date d'échéance",
+        "created_by": "Créé par",
+        "created_at": "Créé le",
+        "supplier": "Fournisseur"
+      },
+      "amount": {
+        "title": "Détails du montant",
+        "currency": "Devise",
+        "subtotal": "Sous-total",
+        "vat_amount": "Montant TVA",
+        "total_amount": "Montant total",
+        "fx_rate": "Taux de change",
+        "remaining_amount": "Montant restant",
+        "paid_amount": "Montant payé"
+      },
+      "invoice_lines": {
+        "title": "Lignes de facture",
+        "description": "Description",
+        "gl_account": "Compte GL",
+        "quantity": "Quantité",
+        "unit_price": "Prix unitaire",
+        "vat_rate": "Taux de TVA",
+        "subtotal": "Sous-total",
+        "vat_amount": "Montant TVA",
+        "total_amount": "Montant total"
+      },
+      "payments": {
+        "title": "Historique des paiements",
+        "description": "Suivre tous les paiements pour cette facture",
+        "no_payments": "Aucun paiement enregistré pour cette facture",
+        "batch_number": "Numéro de lot",
+        "payment_date": "Date de paiement",
+        "amount": "Montant",
+        "status": "Statut"
+      },
+      "actions": {
+        "title": "Actions",
+        "description": "Actions disponibles pour cette facture",
+        "validate": "Valider",
+        "approve": "Approuver",
+        "send_back": "Renvoyer",
+        "post": "Comptabiliser",
+        "create_payment": "Créer un paiement",
+        "no_actions": "Aucune action disponible",
+        "posted_message": "Cette facture a été comptabilisée dans le système comptable et ne peut pas être modifiée.",
+        "paid_message": "Cette facture a été payée et ne peut pas être modifiée.",
+        "no_permission": "Vous n'avez pas l'autorisation d'effectuer des actions sur cette facture dans son état actuel.",
+        "record_additional_payment": "Enregistrer un paiement complémentaire",
+        "record_payment": "Enregistrer un paiement",
+        "record_full_payment": "Enregistrer le paiement total",
+        "record_partial_payment": "Enregistrer un paiement partiel",
+        "post_payment": "Comptabiliser le règlement"
+      }
+    },
+    "confirm_dialog": {
+      "validate": {
+        "title": "Confirmer la validation",
+        "description": "Marquer cette facture comme validée"
+      },
+      "approve": {
+        "title": "Confirmer l'approbation",
+        "description": "Approuver cette facture pour paiement"
+      },
+      "send_back": {
+        "title": "Confirmer le renvoi",
+        "description": "Renvoyer cette facture pour correction"
+      },
+      "post": {
+        "title": "Confirmer la comptabilisation",
+        "description": "Comptabiliser cette facture dans le système comptable"
+      },
+      "cannot_undo": "Cette action ne peut pas être annulée.",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "processing": "Traitement en cours..."
+    },
+    "loading": "Chargement des détails de la facture...",
+    "download_document": "Télécharger le document",
+    "no_document": "Aucun document joint"
+  },
+  "delete_dialog": {
+    "title": "Supprimer la facture ?",
+    "description": "Êtes-vous sûr de vouloir supprimer cette facture ? Cette action ne peut pas être annulée."
+  },
+  "payment_dialog": {
+    "title": "Enregistrement de paiement",
+    "title_additional": "Enregistrement de paiement supplémentaire",
+    "description": "Saisissez les détails du paiement pour cette facture.",
+    "description_additional": "Saisissez les détails du paiement supplémentaire pour cette facture partiellement payée.",
+    "date": "Date de paiement",
+    "method": "Méthode de paiement",
+    "select_method": "Sélectionnez la méthode de paiement",
+    "reference": "Numéro de référence",
+    "reference_placeholder": "Référence de virement, numéro de chèque, etc.",
+    "amount": "Montant du paiement",
+    "notes": "Notes",
+    "notes_placeholder": "Informations supplémentaires sur ce paiement",
+    "record_payment": "Enregistrer le paiement",
+    "record_additional_payment": "Enregistrer le paiement supplémentaire",
+    "total_amount": "Montant total de la facture",
+    "remaining_amount": "Montant restant",
+    "create_payment": "Créer paiement",
+    "create_payment_single": "Créer paiement",
+    "create_payment_plural": "Créer paiement ({{count}})",
+    "validation": {
+      "greater_than_zero": "Le montant doit être supérieur à zéro",
+      "invalid_number": "Veuillez saisir un nombre valide",
+      "exceeds_remaining": "Le montant dépasse le montant restant de la facture",
+      "full_payment_notice": "Ce montant solde entièrement la facture"
+    }
+  },
+  "statuses": {
+    "draft": "Brouillon",
+    "validated": "Validée",
+    "approved": "Approuvée",
+    "liability_posted": "Dette comptabilisée",
+    "paid_partial": "Partiellement payée",
+    "paid_full": "Entièrement payée",
+    "payment_posted": "Paiement comptabilisé"
+  },
+  "toast": {
+    "invoice_created": "Facture créée avec succès",
+    "invoice_updated": "Facture mise à jour avec succès",
+    "invoice_deleted": "Facture supprimée avec succès",
+    "invoice_load_failed": "Erreur lors du chargement des factures",
+    "invoice_validated": "Facture validée avec succès",
+    "invoice_approved": "Facture approuvée avec succès",
+    "invoice_sent_back": "Facture renvoyée avec succès",
+    "invoice_posted": "Facture comptabilisée avec succès",
+    "payment_posted": "Paiement comptabilisé avec succès",
+    "currencies_load_failed": "Erreur lors du chargement des devises",
+    "load_failed": "Erreur lors du chargement des données",
+    "action_failed": "Erreur lors de l'action {{action}}",
+    "export_success": "Factures exportées avec succès",
+    "export_failed": "Erreur lors de l'exportation des factures",
+    "payment_exceeds_remaining": "Le montant du paiement ne peut pas dépasser le montant restant",
+    "payment_prepare_failed": "Échec de la préparation du paiement",
+    "payment_create_failed": "Échec de la création du paiement",
+    "no_payment_amounts": "Aucun montant de paiement spécifié",
+    "payment_failed": "Échec de l'enregistrement du paiement.",
+    "payment_recorded_full": "Paiement enregistré. La facture est marquée comme entièrement payée.",
+    "payment_recorded_partial": "Paiement complémentaire enregistré.",
+    "invoice_created_message": "La facture a été créée et enregistrée en brouillon.",
+    "batches_created_one": "{{count}} lot de paiement créé pour {{invoices}} facture(s)",
+    "batches_created_other": "{{count}} lots de paiement créés pour {{invoices}} facture(s)",
+    "validation_error": "Veuillez corriger les erreurs du formulaire",
+    "suppliers_load_failed": "Erreur lors du chargement des fournisseurs",
+    "no_permission": "Vous n'avez pas l'autorisation d'effectuer cette action",
+    "article_not_found": "Article introuvable",
+    "invoice_detail_failed": "Erreur lors du chargement de la facture"
+  },
+  "common": {
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "deleting": "Suppression en cours...",
+    "processing": "Création en cours...",
+    "important": "Important",
+    "error": "Erreur",
+    "access_denied": "Accès refusé"
+  },
+  "pagination": {
+    "info": "Affichage {{start}}-{{end}} sur {{total}} factures",
+    "showing": "Affichage de {{from}} à {{to}} sur {{total}} factures",
+    "next": "Suivant",
+    "previous": "Précédent"
+  },
+  "filter": {
+    "status": "Statut",
+    "all_statuses": "Tous les statuts"
+  },
+  "status": {
+    "draft": "Brouillon",
+    "validated": "Validée",
+    "approved": "Approuvée",
+    "paid_partial": "Partiellement payée",
+    "paid_full": "Entièrement payée",
+    "posted": "Comptabilisée",
+    "canceled": "Annulée"
+  },
+  "action": {
+    "create_payment": "Créer paiement ({{count}})"
+  },
+  "page": {
+    "title": "Factures"
+  },
+  "payment_confirmation_dialog": {
+    "validation": {
+      "exceeds_remaining": "Le montant ne peut pas dépasser le montant restant"
+    }
+  },
+  "payment_methods": {
+    "bank_transfer": "Virement bancaire",
+    "cash": "Espèces",
+    "check": "Chèque",
+    "credit_card": "Carte bancaire",
+    "other": "Autre"
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "page": {
+    "title": "Document Lifecycle",
+    "description": "Track processing time for documents across different stages"
+  },
+  "tabs": {
+    "invoices": "Invoices",
+    "payments": "Payments",
+    "advances": "Advances"
+  },
+  "invoice_stages": {
+    "draft_to_validated": {
+      "title": "Draft to Validated",
+      "description": "Average days from creation to validation"
+    },
+    "validated_to_approved": {
+      "title": "Validated to Approved",
+      "description": "Average days from validation to approval"
+    },
+    "approved_to_paid": {
+      "title": "Approved to Paid",
+      "description": "Average days from approval to payment"
+    },
+    "total_lifecycle": {
+      "title": "Total Lifecycle",
+      "description": "Average days from creation to payment"
+    }
+  },
+  "payment_stages": {
+    "pending_to_validated": {
+      "title": "Pending to Validated",
+      "description": "Average days from creation to validation"
+    },
+    "validated_to_sent": {
+      "title": "Validated to Sent",
+      "description": "Average days from validation to sending"
+    },
+    "sent_to_paid": {
+      "title": "Sent to Paid",
+      "description": "Average days from sending to payment finalization"
+    },
+    "total_lifecycle": {
+      "title": "Total Lifecycle",
+      "description": "Average days from creation to finalization"
+    }
+  },
+  "advance_stages": {
+    "draft_to_validated": {
+      "title": "Draft to Validated",
+      "description": "Average days from draft to validation"
+    },
+    "validated_to_approved": {
+      "title": "Validated to Approved",
+      "description": "Average days for approval"
+    },
+    "approved_to_posted": {
+      "title": "Approved to Posted",
+      "description": "Average days for posting"
+    },
+    "total_lifecycle": {
+      "title": "Total Processing Time",
+      "description": "Average days from creation to posting"
+    }
+  },
+  "table": {
+    "days": "days",
+    "loading": "Loading data...",
+    "no_invoice_data": "No invoice data available",
+    "no_payment_data": "No payment data available",
+    "no_advance_data": "No advance data available",
+    "invoice": {
+      "number": "Invoice #",
+      "supplier": "Supplier",
+      "amount": "Amount",
+      "status": "Status",
+      "draft_to_validated": "Draft to Validated",
+      "validated_to_approved": "Validated to Approved",
+      "approved_to_paid": "Approved to Paid",
+      "total_lifecycle": "Total Lifecycle",
+      "created": "Created"
+    },
+    "payment": {
+      "batch": "Batch #",
+      "supplier": "Supplier",
+      "amount": "Amount",
+      "status": "Status",
+      "pending_to_validated": "Pending to Validated",
+      "validated_to_sent": "Validated to Sent",
+      "sent_to_paid": "Sent to Paid",
+      "total_lifecycle": "Total Lifecycle",
+      "created": "Created"
+    },
+    "advance": {
+      "reference": "Reference",
+      "supplier": "Supplier",
+      "amount": "Amount",
+      "status": "Status",
+      "draft_to_validated": "Draft → Validated",
+      "validated_to_approved": "Validated → Approved",
+      "approved_to_posted": "Approved → Posted",
+      "total_lifecycle": "Total Time",
+      "created": "Created"
+    }
+  },
+  "status": {
+    "invoice": {
+      "draft": "Draft",
+      "validated": "Validated",
+      "approved": "Approved",
+      "payment_posted": "Payment Posted",
+      "liability_posted": "Liability Posted",
+      "paid_partial": "Partially Paid",
+      "paid_full": "Fully Paid",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    },
+    "payment": {
+      "pending": "Pending",
+      "validated": "Validated",
+      "approved": "Approved",
+      "sent": "Sent",
+      "processing": "Processing",
+      "paid": "Paid",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected",
+      "payment_posted": "Payment Posted"
+    },
+    "advance": {
+      "draft": "Draft",
+      "validated": "Validated",
+      "approved": "Approved",
+      "posted": "Posted",
+      "payment_posted": "Payment Posted",
+      "paid_partial": "Partially Paid",
+      "paid_full": "Fully Paid",
+      "cancelled": "Cancelled",
+      "rejected": "Rejected"
+    }
+  },
+  "errors": {
+    "data_fetch": "Failed to load lifecycle data",
+    "invoice_data": "Failed to load invoice lifecycle data",
+    "payment_data": "Failed to load payment lifecycle data",
+    "advance_data": "Failed to load advance lifecycle data"
+  }
+}

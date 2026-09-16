@@ -1,0 +1,78 @@
+{
+  "title": "Gestion des Comptes GL",
+  "add_account": "Ajouter un Compte GL",
+  "edit_account": "Modifier le Compte GL",
+  "view_details": "Voir les Détails",
+  "batch_import": "Import par Lot",
+  "download_template": "Télécharger le Modèle",
+  "no_accounts": "Aucun compte GL trouvé",
+  "table": {
+    "code": "Code",
+    "name": "Nom",
+    "type": "Type",
+    "class": "Classe",
+    "level": "Niveau",
+    "posting": "Imputation",
+    "status": "Statut"
+  },
+  "status": {
+    "active": "Actif",
+    "inactive": "Inactif",
+    "posting_allowed": "Autorisé",
+    "posting_not_allowed": "Non Autorisé"
+  },
+  "form": {
+    "code": "Code",
+    "code_placeholder": "ex. 101000",
+    "name": "Nom",
+    "name_placeholder": "ex. Caisse",
+    "description": "Description",
+    "description_placeholder": "Description du compte",
+    "type": "Type",
+    "type_placeholder": "Sélectionner un type",
+    "account_class": "Classe de Compte",
+    "account_class_placeholder": "ex. 1",
+    "subclass": "Sous-classe",
+    "subclass_placeholder": "ex. 10",
+    "level": "Niveau",
+    "level_placeholder": "ex. 3",
+    "parent_account": "Compte Parent (optionnel)",
+    "parent_account_placeholder": "Sélectionner un compte parent",
+    "none": "Aucun",
+    "is_active": "Actif",
+    "allow_posting": "Autoriser l'Imputation Directe",
+    "code_required": "Le code est requis",
+    "name_required": "Le nom est requis",
+    "account_class_required": "La classe de compte est requise"
+  },
+  "account_types": {
+    "asset": "Actif",
+    "liability": "Passif",
+    "equity": "Capitaux propres",
+    "revenue": "Revenu",
+    "expense": "Dépense"
+  },
+  "dialogs": {
+    "add_title": "Ajouter un Compte GL",
+    "add_description": "Saisissez les détails du nouveau compte GL. Cliquez sur enregistrer lorsque vous avez terminé.",
+    "edit_title": "Modifier le Compte GL",
+    "edit_description": "Mettez à jour les détails de ce compte GL. Cliquez sur enregistrer lorsque vous avez terminé.",
+    "delete_title": "Êtes-vous sûr?",
+    "delete_description": "Cela supprimera définitivement le compte GL {{code}} - {{name}}. Cette action ne peut pas être annulée.",
+    "view_title": "Détails du Compte GL"
+  },
+  "messages": {
+    "created": "Compte GL créé avec succès",
+    "updated": "Compte GL mis à jour avec succès",
+    "deleted": "Compte GL supprimé avec succès",
+    "create_error": "Échec de la création du compte GL: {{message}}",
+    "update_error": "Échec de la mise à jour du compte GL: {{message}}",
+    "delete_error": "Échec de la suppression du compte GL: {{message}}",
+    "load_error": "Échec du chargement des comptes GL",
+    "load_details_error": "Échec du chargement des détails du compte GL",
+    "load_edit_error": "Échec du chargement des détails du compte GL pour modification",
+    "create_failed": "Échec de la création du compte comptable",
+    "update_failed": "Échec de la mise à jour du compte comptable",
+    "delete_failed": "Échec de la suppression du compte comptable"
+  }
+}

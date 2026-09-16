@@ -1,0 +1,42 @@
+{
+  "metrics": {
+    "total_active_suppliers": "Total Active Suppliers",
+    "total_active_suppliers_desc": "Total number of suppliers currently marked as active",
+    "total_outstanding_amount": "Total Outstanding Amount",
+    "total_outstanding_amount_desc": "Total unpaid amount across all suppliers",
+    "credit_limit_usage": "Credit Limit Usage",
+    "credit_limit_usage_desc": "Average percentage of credit limit used across suppliers"
+  },
+  "cards": {
+    "top_suppliers_exposure": {
+      "title": "Top 5 Suppliers by Exposure",
+      "description": "Suppliers with highest outstanding amounts"
+    },
+    "credit_limit_exceeded": {
+      "title": "Suppliers Exceeding Credit Limit",
+      "description": "Suppliers whose current exposure exceeds their credit limit",
+      "empty": "No credit limit exceeded"
+    },
+    "payment_delay": {
+      "title": "Suppliers with High Payment Delay",
+      "description": "Suppliers with highest average payment delay (days)",
+      "empty": "No payment delays"
+    }
+  },
+  "table": {
+    "supplier": "Supplier",
+    "credit_limit": "Credit Limit",
+    "current_exposure": "Current Exposure",
+    "percentage_used": "% Used",
+    "avg_days_overdue": "Avg Days Overdue"
+  },
+  "common": {
+    "amount": "Amount",
+    "days": "Days",
+    "percentage": "Percentage"
+  },
+  "errors": {
+    "fetch_failed": "Failed to load supplier data",
+    "fetch_description": "Unable to load supplier statistics. Please try again."
+  }
+}

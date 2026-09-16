@@ -1,0 +1,19 @@
+{
+  "title": "Connexion",
+  "email": "Email",
+  "password": "Mot de passe",
+  "submit": "Connexion",
+  "error": "Email ou mot de passe invalide",
+  "credentials": "Entrez vos identifiants ci-dessous",
+  "loading": "Chargement...",
+  "please_wait": "Veuillez patienter...",
+  "errors": {
+    "invalid_email": "Adresse email invalide",
+    "password_required": "Le mot de passe est obligatoire",
+    "invalid_credentials": "Email ou mot de passe incorrect",
+    "account_disabled": "Ce compte est désactivé",
+    "server_error": "Le serveur est injoignable ou a renvoyé une erreur. Réessayez dans un instant."
+  },
+  "force_reload": "Recharger la page",
+  "toggle_language": "Changer de langue"
+}

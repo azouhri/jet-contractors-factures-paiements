@@ -1,0 +1,78 @@
+{
+  "title": "GL Account Management",
+  "add_account": "Add GL Account",
+  "edit_account": "Edit GL Account",
+  "view_details": "View Details",
+  "batch_import": "Batch Import",
+  "download_template": "Download Template",
+  "no_accounts": "No GL accounts found",
+  "table": {
+    "code": "Code",
+    "name": "Name",
+    "type": "Type",
+    "class": "Class",
+    "level": "Level",
+    "posting": "Posting",
+    "status": "Status"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "posting_allowed": "Allowed",
+    "posting_not_allowed": "Not Allowed"
+  },
+  "form": {
+    "code": "Code",
+    "code_placeholder": "e.g. 101000",
+    "name": "Name",
+    "name_placeholder": "e.g. Cash",
+    "description": "Description",
+    "description_placeholder": "Account description",
+    "type": "Type",
+    "type_placeholder": "Select a type",
+    "account_class": "Account Class",
+    "account_class_placeholder": "e.g. 1",
+    "subclass": "Subclass",
+    "subclass_placeholder": "e.g. 10",
+    "level": "Level",
+    "level_placeholder": "e.g. 3",
+    "parent_account": "Parent Account (optional)",
+    "parent_account_placeholder": "Select a parent account",
+    "none": "None",
+    "is_active": "Active",
+    "allow_posting": "Allow Direct Posting",
+    "code_required": "Code is required",
+    "name_required": "Name is required",
+    "account_class_required": "Account class is required"
+  },
+  "account_types": {
+    "asset": "Asset",
+    "liability": "Liability",
+    "equity": "Equity",
+    "revenue": "Revenue",
+    "expense": "Expense"
+  },
+  "dialogs": {
+    "add_title": "Add GL Account",
+    "add_description": "Enter the details for the new GL account. Click save when you're done.",
+    "edit_title": "Edit GL Account",
+    "edit_description": "Update the details for this GL account. Click save when you're done.",
+    "delete_title": "Are you sure?",
+    "delete_description": "This will permanently delete the GL account {{code}} - {{name}}. This action cannot be undone.",
+    "view_title": "GL Account Details"
+  },
+  "messages": {
+    "created": "GL account created successfully",
+    "updated": "GL account updated successfully",
+    "deleted": "GL account deleted successfully",
+    "create_error": "Failed to create GL account: {{message}}",
+    "update_error": "Failed to update GL account: {{message}}",
+    "delete_error": "Failed to delete GL account: {{message}}",
+    "load_error": "Failed to load GL accounts",
+    "load_details_error": "Failed to load GL account details",
+    "load_edit_error": "Failed to load GL account details for editing",
+    "create_failed": "Failed to create GL account",
+    "update_failed": "Failed to update GL account",
+    "delete_failed": "Failed to delete GL account"
+  }
+}

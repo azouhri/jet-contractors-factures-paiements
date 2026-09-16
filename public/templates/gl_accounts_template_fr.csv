@@ -1,0 +1,8 @@
+Code Compte,Nom Compte,Description,Type,Classe Comptable,Sous-classe,Actif,Permettre Écriture,Compte Parent,Niveau
+1000,Trésorerie,Espèces disponibles,asset,1,10,TRUE,TRUE,,1
+1100,Compte Bancaire,Compte bancaire principal,asset,1,10,TRUE,TRUE,,1
+2000,Comptes Fournisseurs,Dettes envers les fournisseurs,liability,2,20,TRUE,TRUE,,1
+3000,Capital,Capitaux propres,equity,3,30,TRUE,FALSE,,1
+4000,Revenus,Revenus des ventes,revenue,4,40,TRUE,TRUE,,1
+5000,Dépenses,Dépenses générales,expense,5,50,TRUE,TRUE,,1
+5100,Fournitures de Bureau,Dépenses en fournitures de bureau,expense,5,51,TRUE,TRUE,5000,2 

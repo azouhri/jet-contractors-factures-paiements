@@ -1,0 +1,32 @@
+{
+  "metrics": {
+    "total_paid_month": "Total Paid This Month",
+    "total_paid_month_desc": "Sum of payments made in the current month",
+    "total_invoiced_month": "Total Invoiced This Month",
+    "total_invoiced_month_desc": "Sum of invoices created in the current month",
+    "avg_payment_time": "Average Payment Time",
+    "avg_payment_time_desc": "Average days from payment creation to paid status"
+  },
+  "cards": {
+    "monthly_payment_trends": {
+      "title": "Monthly Payment Trends",
+      "description": "Payment amounts and counts over the last 12 months"
+    },
+    "top_payments": {
+      "title": "Top 5 Payments This Month",
+      "description": "Largest payments made in the current month"
+    }
+  },
+  "table": {
+    "supplier": "Supplier",
+    "amount": "Amount",
+    "payment_date": "Payment Date",
+    "payment_method": "Method",
+    "reference": "Reference"
+  },
+  "common": {
+    "amount": "Amount",
+    "count": "Count",
+    "days": "Days"
+  }
+}

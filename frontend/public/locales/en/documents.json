@@ -1,0 +1,49 @@
+{
+  "page": {
+    "title": "Documents",
+    "description": "View and download all documents"
+  },
+  "card": {
+    "title": "Document Management",
+    "description": "Browse and download documents by category"
+  },
+  "tabs": {
+    "all": "All Documents",
+    "invoices": "Invoice Documents",
+    "invoice_accounting": "Invoice Accounting",
+    "payment_accounting": "Payment Accounting",
+    "payment_orders": "Payment Orders",
+    "advance_accounting": "Advance Accounting",
+    "excel_exports": "Excel Exports"
+  },
+  "table": {
+    "document": "Document",
+    "type": "Type",
+    "uploaded_by": "Uploaded By",
+    "date": "Date",
+    "size": "Size",
+    "actions": "Actions",
+    "download": "Download"
+  },
+  "empty": {
+    "title": "No documents found",
+    "description": "There are no documents available in this category"
+  },
+  "document_types": {
+    "invoice": "Invoice",
+    "contract": "Contract",
+    "report": "Report",
+    "letter": "Letter",
+    "purchase_order": "Purchase Order",
+    "delivery_note": "Delivery Note",
+    "payment_order": "Payment Order (PDF)",
+    "payment_order_docx": "Payment Order (Word)",
+    "advance_accounting": "Advance Accounting",
+    "other": "Other"
+  },
+  "toast": {
+    "download_success": "Document download started.",
+    "download_error": "Failed to download document. Please try again.",
+    "load_error": "Failed to load documents. Please try again later."
+  }
+}

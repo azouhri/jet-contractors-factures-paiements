@@ -1,0 +1,42 @@
+{
+  "metrics": {
+    "total_active_suppliers": "Nombre Total de Fournisseurs Actifs",
+    "total_active_suppliers_desc": "Nombre total de fournisseurs actuellement marqués comme actifs",
+    "total_outstanding_amount": "Montant Total Impayé",
+    "total_outstanding_amount_desc": "Montant total impayé pour tous les fournisseurs",
+    "credit_limit_usage": "Utilisation des Plafonds de Crédit",
+    "credit_limit_usage_desc": "Pourcentage moyen d'utilisation du plafond de crédit des fournisseurs"
+  },
+  "cards": {
+    "top_suppliers_exposure": {
+      "title": "Top 5 Fournisseurs par Exposition",
+      "description": "Fournisseurs avec les montants impayés les plus élevés"
+    },
+    "credit_limit_exceeded": {
+      "title": "Fournisseurs avec Dépassement de Crédit",
+      "description": "Fournisseurs dont l'exposition actuelle dépasse leur limite de crédit",
+      "empty": "Aucun dépassement de plafond"
+    },
+    "payment_delay": {
+      "title": "Fournisseurs avec Retard Moyen Élevé",
+      "description": "Fournisseurs avec le retard de paiement moyen le plus élevé (jours)",
+      "empty": "Aucun retard de paiement"
+    }
+  },
+  "table": {
+    "supplier": "Fournisseur",
+    "credit_limit": "Plafond de Crédit",
+    "current_exposure": "Exposition Actuelle",
+    "percentage_used": "% Utilisé",
+    "avg_days_overdue": "Retard Moyen (jours)"
+  },
+  "common": {
+    "amount": "Montant",
+    "days": "Jours",
+    "percentage": "Pourcentage"
+  },
+  "errors": {
+    "fetch_failed": "Échec du chargement des données fournisseurs",
+    "fetch_description": "Impossible de charger les statistiques fournisseurs. Veuillez réessayer."
+  }
+}

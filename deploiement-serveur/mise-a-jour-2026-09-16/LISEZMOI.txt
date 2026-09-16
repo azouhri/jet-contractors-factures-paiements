@@ -1,0 +1,16 @@
+Mise a jour du 16/09/2026
+=========================
+
+Contenu :
+- lecture des dossiers Hypersoft des versions recentes (noms des comptes, ecritures)
+- creation des articles a partir des comptes de charge utilises dans Hypersoft
+- extraction des factures fournisseurs ouvertes vers Excel, puis import
+- nettoyage des donnees de demonstration avant la mise en service
+
+Installation (une fois) :
+1. Copier ce dossier dans C:\JetControl\ (a cote de docker-compose.yml)
+2. Copier aussi reprise-donnees.bat dans C:\JetControl\
+3. Double-cliquer appliquer.bat
+4. Double-cliquer ..\reprise-donnees.bat
+
+Remplace le dossier correctif\ du 14/09 (inutile de l'appliquer en plus).

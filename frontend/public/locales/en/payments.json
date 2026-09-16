@@ -1,0 +1,329 @@
+{
+  "title": "Payments",
+  "list": {
+    "title": "Payments",
+    "batch_number": "Batch Number",
+    "payment_date": "Payment Date",
+    "supplier_code": "Supplier Code",
+    "type": "Type",
+    "currency": "Currency",
+    "total_amount": "Total Amount",
+    "invoice_count": "Invoice Count",
+    "created_at": "Created At",
+    "status": "Status",
+    "actions": "Actions",
+    "search_placeholder": "Search by batch number or supplier code...",
+    "no_payments_found": "No payment batches found",
+    "create_new": "Create New Payment Batch",
+    "show_filters": "Show Filters",
+    "hide_filters": "Hide Filters",
+    "filters": {
+      "title": "Advanced Filters",
+      "supplier": "Supplier",
+      "any_supplier": "Any supplier",
+      "currency": "Currency",
+      "any_currency": "Any currency",
+      "month": "Month",
+      "amount_greater_than": "Amount greater than",
+      "min_amount_placeholder": "Min amount...",
+      "clear_filters": "Clear Filters"
+    },
+    "items_per_page": "Items per page",
+    "showing": "Showing",
+    "of": "of",
+    "payment": "payment",
+    "payments": "payments",
+    "tabs": {
+      "all": "All",
+      "pending": "Pending",
+      "validated": "Validated",
+      "sent": "Sent to Bank",
+      "processing": "Processing",
+      "paid": "Paid",
+      "posted": "Posted"
+    },
+    "action": {
+      "view_details": "View Details",
+      "delete": "Delete",
+      "validate": "Validate",
+      "send": "Send to Bank",
+      "mark_processing": "Mark as Processing",
+      "mark_paid": "Mark as Paid",
+      "post": "Post to Accounting",
+      "download_order": "Download Payment Order"
+    },
+    "open_menu": "Open menu"
+  },
+  "new": {
+    "title": "Create New Payment Batch",
+    "back": "Back",
+    "details_section": {
+      "title": "Payment Batch Details",
+      "description": "Description (Optional)",
+      "batch_number": "Batch Number",
+      "batch_number_description": "Unique identifier for this payment batch",
+      "payment_date": "Payment Date",
+      "payment_date_description": "The date when payment will be made",
+      "currency": "Currency",
+      "currency_description": "Currency for all payments in this batch",
+      "description_placeholder": "Enter a description for this payment batch",
+      "payment_date_required": "Payment date is required",
+      "batch_number_required": "Batch number is required",
+      "currency_required": "Currency is required",
+      "select_currency": "Select a currency"
+    },
+    "summary_section": {
+      "title": "Payment Summary",
+      "description": "Review payment details before submission",
+      "overview": "Payment Overview",
+      "currency": "Currency",
+      "total_amount": "Total Amount",
+      "invoices_selected": "Invoices Selected",
+      "create_payment_batch": "Create Payment Batch",
+      "processing": "Processing...",
+      "select_currency": "Select a currency",
+      "currency_required": "You must select a currency before you can proceed"
+    },
+    "invoice_section": {
+      "title": "Select Invoices to Pay",
+      "no_currency": "No currency selected",
+      "select_currency_message": "Please select a currency to view available invoices",
+      "no_invoices": "No invoices available",
+      "no_invoices_currency": "There are no approved invoices in {{currency}} currency",
+      "invoice_number": "Invoice Number",
+      "supplier": "Supplier",
+      "date": "Date",
+      "remaining_amount": "Remaining Amount",
+      "loading_invoices": "Loading invoices...",
+      "select_at_least_one": "Select at least one invoice"
+    },
+    "form_actions": {
+      "cancel": "Cancel",
+      "create": "Create Payment Batch",
+      "no_bank_account": "No bank account configured for this currency",
+      "same_supplier_error": "All invoices must belong to the same supplier",
+      "processing": "Processing..."
+    }
+  },
+  "detail": {
+    "back": "Back to Payment Batches",
+    "payment_batch": "Payment Batch",
+    "not_found": "Payment batch not found. The batch may have been deleted or you don't have permission to view it.",
+    "sections": {
+      "details": {
+        "title": "Payment Batch Details",
+        "batch_number": "Batch Number",
+        "status": "Status",
+        "payment_date": "Payment Date",
+        "payment_type": "Payment Type",
+        "created_by": "Created By",
+        "created_at": "Created At",
+        "supplier": "Supplier"
+      },
+      "amount": {
+        "title": "Amount Details",
+        "currency": "Currency",
+        "total_amount": "Total Amount",
+        "fx_rate": "FX Rate",
+        "invoice_count": "Invoice Count",
+        "export_date": "Export Date",
+        "csv_file": "CSV File",
+        "payment_order": "Payment Order",
+        "download_csv": "Download CSV",
+        "download_pdf": "Download PDF"
+      },
+      "bank": {
+        "title": "Bank Account Details",
+        "company": "Company Bank Account",
+        "supplier": "Supplier Bank Account",
+        "no_company_bank": "No company bank account details available",
+        "no_supplier_bank": "No supplier bank account details available",
+        "bank_name": "Bank Name",
+        "account_name": "Account Name",
+        "account_number": "Account Number",
+        "swift": "SWIFT/BIC",
+        "iban": "IBAN",
+        "currency": "Currency"
+      },
+      "payment_lines": {
+        "title": "Payment Lines",
+        "invoice_number": "Invoice Number",
+        "supplier_code": "Supplier Code",
+        "invoice_date": "Invoice Date",
+        "original_amount": "Original Amount",
+        "payment_amount": "Payment Amount",
+        "advance_deductions": "Advance Deductions",
+        "net_amount": "Net Amount",
+        "total_amount": "Total Amount",
+        "no_date_available": "No date available"
+      },
+      "actions": {
+        "title": "Actions",
+        "description": "Available actions for this payment batch",
+        "validate": "Validate",
+        "approve": "Approve",
+        "export": "Export",
+        "download_csv": "Download Hypersoft file",
+        "download_pdf": "Download Payment Order",
+        "post": "Post to Accounting",
+        "no_actions": "No Actions Available",
+        "posted_message": "This payment batch has been posted to the accounting system and cannot be modified.",
+        "no_permission": "You do not have permission to perform any actions on this payment batch in its current state.",
+        "send_from_list": "Send to bank (from the payments list)",
+        "mark_processing": "Mark as processing",
+        "mark_paid": "Mark as paid",
+        "sent_message": "Sending to the bank (bank account selection) is done from the payments list."
+      }
+    },
+    "confirm_dialog": {
+      "validate": {
+        "title": "Confirm Validate",
+        "description": "Mark this payment batch as validated"
+      },
+      "approve": {
+        "title": "Confirm Approve",
+        "description": "Approve this payment batch for export"
+      },
+      "export": {
+        "title": "Confirm Export",
+        "description": "Export this payment batch to CSV"
+      },
+      "download_csv": {
+        "title": "Download Hypersoft file",
+        "description": "Download the entries file generated for Hypersoft"
+      },
+      "download_pdf": {
+        "title": "Confirm Download Payment Order",
+        "description": "Download the payment order PDF"
+      },
+      "post": {
+        "title": "Confirm Post",
+        "description": "Post this payment batch to the accounting system"
+      },
+      "cannot_undo": "This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "processing": "Processing...",
+      "mark_processing": {
+        "title": "Mark as processing",
+        "description": "Confirm that the bank is processing this payment"
+      },
+      "mark_paid": {
+        "title": "Mark as paid",
+        "description": "Confirm that the bank executed this payment; linked invoices will be marked as paid"
+      },
+      "title": "Confirm action"
+    },
+    "loading": "Loading payment batches...",
+    "loading_bank_details": "Loading bank details...",
+    "not_found_title": "Payment batch not found",
+    "fx_rate": "Exchange rate",
+    "invoice_count": "Invoice count",
+    "export_date": "Export date",
+    "payment_order": "Payment order",
+    "download_pdf": "Download PDF"
+  },
+  "bank_details_dialog": {
+    "title": "Confirm Payment Transfer Details",
+    "description": "Review the bank details below before sending the payment to the bank.",
+    "company_account": "Company Bank Account",
+    "supplier_account": "Supplier Bank Details",
+    "select_account": "Select Account:",
+    "select_bank_account": "Select bank account",
+    "bank_name": "Bank Name",
+    "account_number": "Account Number",
+    "swift": "SWIFT/BIC",
+    "beneficiary": "Beneficiary Name",
+    "iban": "IBAN",
+    "no_company_account": "No company bank account details available. Please add a bank account.",
+    "no_supplier_account": "No supplier bank details available. Please add supplier bank details.",
+    "confirmation_note": "By confirming, a payment order will be generated and the payment batch will be marked as sent to the bank. You will need to manually complete the actual bank transfer process.",
+    "confirm_and_send": "Confirm and Send to Bank",
+    "no_account_for_currency": "No company bank account in {{currency}}: add one under Settings > Companies",
+    "batch_currency": "The batch is in {{currency}}: the transfer is issued from the company account held in that currency.",
+    "supplier_currency_mismatch": "The supplier account is in {{account_currency}} while the transfer is in {{currency}}: check with the supplier or pick another account."
+  },
+  "exchange_rate_dialog": {
+    "title": "Update Exchange Rate",
+    "description": "Please enter the actual exchange rate used by the bank for this {{currency}} payment.",
+    "important_note": "The exchange rate should match exactly what was applied by the bank. This affects the final XOF amount recorded in the accounting system.",
+    "rate_label": "Exchange Rate:",
+    "rate_placeholder": "e.g. 655.957",
+    "conversion_formula": "1 {{currency}} = ? XOF",
+    "update_and_mark_paid": "Update and Mark as Paid",
+    "rate_required": "Exchange rate is required",
+    "valid_rate": "Please enter a valid exchange rate"
+  },
+  "delete_dialog": {
+    "title": "Are you sure you want to delete this payment batch?",
+    "description": "This action cannot be undone. The payment batch will be permanently deleted from the system."
+  },
+  "statuses": {
+    "pending": "Pending",
+    "validated": "Validated",
+    "sent": "Sent to Bank",
+    "processing": "Processing",
+    "paid": "Paid",
+    "posted": "Posted"
+  },
+  "types": {
+    "single": "Single",
+    "batch": "Batch"
+  },
+  "toast": {
+    "payment_created": "Payment batch created successfully",
+    "payment_load_failed": "Failed to load payment batches",
+    "currencies_load_failed": "Failed to load currencies",
+    "suppliers_load_failed": "Failed to load suppliers",
+    "payment_validated": "Payment batch validated successfully",
+    "payment_approved": "Payment batch approved successfully",
+    "payment_exported": "Payment batch exported successfully",
+    "csv_downloaded": "CSV downloaded successfully",
+    "pdf_opened": "Payment order opened successfully",
+    "pdf_failed": "Failed to open payment order PDF. Please try again.",
+    "payment_posted": "Payment batch posted successfully",
+    "payment_processing": "Payment batch marked as processing successfully",
+    "payment_paid": "Payment batch marked as paid successfully",
+    "payment_deleted": "Payment batch deleted successfully",
+    "action_failed": "Failed to {{action}} payment batch",
+    "payment_detail_failed": "Failed to load payment batch details",
+    "no_permission": "You do not have permission to create payment batches",
+    "redirecting_to_documents": "Redirecting to Documents page",
+    "payment_created_error": "Failed to create the payment batch"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "processing": "Processing...",
+    "important": "Important"
+  },
+  "pagination": {
+    "info": "Showing {{start}}-{{end}} of {{total}} payments",
+    "next": "Next",
+    "previous": "Previous"
+  },
+  "payment_confirmation_dialog": {
+    "title": "Confirm Payment Details",
+    "supplier": "Supplier",
+    "invoice": "Invoice",
+    "original_amount": "Original Amount",
+    "remaining": "Remaining",
+    "payment_type": "Payment Type",
+    "full": "Full",
+    "partial": "Partial",
+    "payment_amount": "Payment Amount",
+    "apply_advance": "Apply Advance",
+    "none_available": "None available",
+    "net_amount": "Net Amount",
+    "group_total": "Group Total",
+    "net_total": "Net Total",
+    "create_payment_batches": "Create Payment Batches",
+    "validation": {
+      "invalid_number": "Please enter a valid number",
+      "greater_than_zero": "Amount must be greater than zero",
+      "exceeds_remaining": "Amount cannot exceed remaining amount",
+      "full_payment_notice": "This amount will be treated as a full payment"
+    }
+  }
+}

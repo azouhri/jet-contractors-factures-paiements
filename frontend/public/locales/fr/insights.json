@@ -1,0 +1,171 @@
+{
+  "page": {
+    "title": "Tableau de Bord",
+    "description": "Indicateurs clés de performance pour votre entreprise"
+  },
+  "tabs": {
+    "overview": "Aperçu",
+    "invoices": "Factures",
+    "payments": "Paiements",
+    "suppliers": "Fournisseurs"
+  },
+  "dashboard": {
+    "financial_summary": "Synthèse Financière",
+    "metrics_explanation": "Comment les Métriques Sont Calculées",
+    "metrics_explanation_description": "Explication détaillée de la méthode de calcul de chaque métrique et des états de facture pris en compte.",
+    "invoices_metrics": "Métriques des Factures",
+    "advances_metrics": "Métriques des Avances",
+    "invoice_metrics": "Métriques des Factures",
+    "advance_metrics": "Métriques des Avances"
+  },
+  "cards": {
+    "invoice_status": {
+      "title": "Distribution des Statuts de Factures",
+      "description": "Répartition des factures par statut actuel"
+    },
+    "payment_status": {
+      "title": "Distribution des Statuts de Paiements",
+      "description": "Répartition des paiements par statut actuel"
+    },
+    "advance_status": {
+      "title": "Distribution des Statuts d'Avances",
+      "description": "Répartition des avances par statut actuel"
+    },
+    "monthly_invoices": {
+      "title": "Tendance Mensuelle des Factures",
+      "description": "Nombre et valeur des factures par mois"
+    },
+    "monthly_payments": {
+      "title": "Tendance Mensuelle des Paiements",
+      "description": "Nombre et valeur des paiements par mois"
+    },
+    "top_suppliers": {
+      "title": "Principaux Fournisseurs",
+      "description": "Fournisseurs avec la valeur de facture la plus élevée"
+    },
+    "currency_distribution": {
+      "title": "Répartition par Devise",
+      "description": "Répartition des factures par devise"
+    },
+    "invoice_processing": {
+      "title": "Temps de Traitement des Factures",
+      "description": "Jours moyens entre les étapes de facturation"
+    },
+    "payment_processing": {
+      "title": "Temps de Traitement des Paiements",
+      "description": "Jours moyens entre les étapes de paiement"
+    },
+    "financial_metrics": {
+      "title": "Métriques Financières",
+      "description": "Indicateurs financiers clés"
+    }
+  },
+  "metrics": {
+    "total_outstanding": "Total à Payer (XOF)",
+    "monthly_invoiced": "Facturé ce Mois",
+    "monthly_paid": "Payé ce Mois",
+    "advance_utilization": "Utilisation des Avances",
+    "total_outstanding_desc": "Montant total des factures impayées converti en XOF",
+    "monthly_invoiced_desc": "Montant facturé dans le mois en cours",
+    "monthly_paid_desc": "Montant payé dans le mois en cours",
+    "advance_utilization_desc": "Pourcentage d'avances utilisées",
+    "total_advance_issued": "Total Avances Émises",
+    "remaining_advances": "Avances Restantes",
+    "overdue_invoice_percent": "Factures en Retard",
+    "total_advance_issued_desc": "Somme de tous les montants d'avance",
+    "remaining_advances_desc": "Somme de tous les montants d'avance restants",
+    "overdue_invoice_percent_desc": "Pourcentage de factures impayées après échéance",
+    "currency_breakdown": "Montants Impayés par Devise",
+    "outstanding": "Impayé",
+    "outstanding_in": "Montant impayé en",
+    "calculation_method": "Méthode de Calcul"
+  },
+  "total_outstanding": {
+    "formula": "Somme des montants restants pour toutes les factures avec statuts : brouillon, validé, approuvé, passif enregistré, partiellement payé, convertis en XOF en utilisant le taux de change de chaque facture"
+  },
+  "monthly_invoiced": {
+    "formula": "Somme des montants TTC pour toutes les factures créées dans le mois en cours"
+  },
+  "monthly_paid": {
+    "formula": "Somme des montants pour tous les lots de paiement avec statut : payé, enregistré dans le mois en cours"
+  },
+  "overdue_invoice_percent": {
+    "formula": "(Nombre de factures de plus de 30 jours / Nombre total de factures actives) × 100",
+    "states": "États de facture actifs : validé, approuvé, passif enregistré, partiellement payé"
+  },
+  "currency_breakdown": {
+    "description": "Répartition des montants impayés par devise, montrant les montants natifs sans conversion en XOF",
+    "formula": "Somme des montants restants regroupés par devise pour toutes les factures avec statuts : brouillon, validé, approuvé, passif enregistré, partiellement payé",
+    "note": "Note : Ce sont des valeurs en devise native sans conversion en XOF"
+  },
+  "total_advance_issued": {
+    "formula": "Somme des montants pour toutes les avances avec statuts : approuvé, enregistré, appliqué, soldé"
+  },
+  "remaining_advances": {
+    "formula": "Somme des montants restants pour toutes les avances avec statuts : approuvé, enregistré, appliqué"
+  },
+  "advance_utilization": {
+    "formula": "(1 - (Somme des montants restants / Somme des montants totaux)) × 100"
+  },
+  "statuses": {
+    "invoice": {
+      "draft": "Brouillon",
+      "validated": "Validé",
+      "approved": "Approuvé",
+      "liability_posted": "Comptabilisée",
+      "paid_partial": "Partiellement Payé",
+      "paid_full": "Entièrement Payé",
+      "payment_posted": "Paiement Enregistré"
+    },
+    "payment": {
+      "pending": "En Attente",
+      "validated": "Validé",
+      "sent": "Envoyé",
+      "processing": "En Traitement",
+      "paid": "Payé",
+      "posted": "Enregistré"
+    },
+    "advance": {
+      "draft": "Brouillon",
+      "validated": "Validé",
+      "approved": "Approuvé",
+      "posted": "Enregistré",
+      "applied": "Appliqué",
+      "cleared": "Soldé"
+    }
+  },
+  "time_periods": {
+    "days_7": "7 derniers jours",
+    "days_30": "30 derniers jours",
+    "month_current": "Mois en cours",
+    "month_previous": "Mois précédent",
+    "quarter_current": "Trimestre en cours",
+    "quarter_previous": "Trimestre précédent",
+    "year_current": "Année en cours",
+    "year_previous": "Année précédente",
+    "custom": "Période personnalisée"
+  },
+  "filters": {
+    "time_period": "Période",
+    "currency": "Devise",
+    "status": "Statut",
+    "supplier": "Fournisseur"
+  },
+  "chart_labels": {
+    "amount": "Montant",
+    "count": "Nombre",
+    "days": "Jours",
+    "month": "Mois",
+    "supplier": "Fournisseur",
+    "status": "Statut",
+    "currency": "Devise"
+  },
+  "errors": {
+    "fetch_failed": "Échec du chargement des données",
+    "fetch_description": "Un problème est survenu lors de la récupération des données du tableau de bord. Veuillez réessayer."
+  },
+  "charts": {
+    "amount": "Montant",
+    "amount_millions": "Montant (millions)"
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "title": "VAT Rate Management",
+  "add_rate": "Add VAT Rate",
+  "edit_rate": "Edit VAT Rate",
+  "delete_rate": "Delete VAT Rate",
+  "no_rates": "No VAT rates found",
+  "table": {
+    "code": "Code",
+    "name": "Name",
+    "rate": "Rate (%)",
+    "gl_account": "GL Account",
+    "default": "Default",
+    "status": "Status"
+  },
+  "form": {
+    "code": "VAT Code",
+    "code_placeholder": "Enter VAT code",
+    "name": "VAT Name",
+    "name_placeholder": "Enter VAT name",
+    "rate": "Rate (%)",
+    "rate_placeholder": "Enter VAT rate (e.g. 20)",
+    "gl_account": "GL Account",
+    "gl_account_placeholder": "Select GL account",
+    "is_default": "Default VAT Rate",
+    "is_active": "Active",
+    "code_required": "VAT code is required",
+    "name_required": "VAT name is required",
+    "rate_required": "VAT rate is required",
+    "code_exists": "VAT with this code already exists",
+    "not_set": "Not set",
+    "enter_details": "Enter the details for the new VAT rate.",
+    "description": "Description",
+    "description_placeholder": "Optional description",
+    "country": "Country",
+    "country_placeholder": "Country (optional)",
+    "effective_date": "Effective Date",
+    "expiry_date": "Expiry Date",
+    "pick_date": "Pick a date",
+    "applicable_for_sales": "Applicable for Sales",
+    "applicable_for_purchases": "Applicable for Purchases",
+    "is_reduced": "Reduced Rate",
+    "is_exempt": "Exempt from VAT",
+    "is_zero_rated": "Zero-rated VAT"
+  },
+  "dialogs": {
+    "create_title": "Add VAT Rate",
+    "create_description": "Enter the details for the new VAT rate.",
+    "edit_title": "Edit VAT Rate",
+    "edit_description": "Update the details for this VAT rate.",
+    "delete_title": "Delete VAT Rate",
+    "delete_description": "Are you sure you want to delete the VAT rate {{code}}? This action cannot be undone."
+  },
+  "messages": {
+    "created": "VAT rate created successfully",
+    "updated": "VAT rate updated successfully",
+    "deleted": "VAT rate deleted successfully",
+    "create_error": "Failed to create VAT rate",
+    "update_error": "Failed to update VAT rate",
+    "delete_error": "Failed to delete VAT rate",
+    "load_error": "Failed to load VAT rates"
+  }
+}

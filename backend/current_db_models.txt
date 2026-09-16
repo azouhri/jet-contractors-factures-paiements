@@ -1,0 +1,586 @@
+# This is an auto-generated Django model module.
+# You'll have to do the following manually to clean this up:
+#   * Rearrange models' order
+#   * Make sure each model has one field with primary_key=True
+#   * Make sure each ForeignKey and OneToOneField has `on_delete` set to the desired behavior
+#   * Remove `managed = False` lines if you wish to allow Django to create, modify, and delete the table
+# Feel free to rename the models, but don't rename db_table values or field names.
+from django.db import models
+
+
+class AuthGroup(models.Model):
+    name = models.CharField(unique=True, max_length=150)
+
+    class Meta:
+        managed = False
+        db_table = 'auth_group'
+
+
+class AuthGroupPermissions(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    group = models.ForeignKey(AuthGroup, models.DO_NOTHING)
+    permission = models.ForeignKey('AuthPermission', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'auth_group_permissions'
+        unique_together = (('group', 'permission'),)
+
+
+class AuthPermission(models.Model):
+    name = models.CharField(max_length=255)
+    content_type = models.ForeignKey('DjangoContentType', models.DO_NOTHING)
+    codename = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'auth_permission'
+        unique_together = (('content_type', 'codename'),)
+
+
+class DjangoAdminLog(models.Model):
+    action_time = models.DateTimeField()
+    object_id = models.TextField(blank=True, null=True)
+    object_repr = models.CharField(max_length=200)
+    action_flag = models.SmallIntegerField()
+    change_message = models.TextField()
+    content_type = models.ForeignKey('DjangoContentType', models.DO_NOTHING, blank=True, null=True)
+    user = models.ForeignKey('UsersUser', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'django_admin_log'
+
+
+class DjangoContentType(models.Model):
+    app_label = models.CharField(max_length=100)
+    model = models.CharField(max_length=100)
+
+    class Meta:
+        managed = False
+        db_table = 'django_content_type'
+        unique_together = (('app_label', 'model'),)
+
+
+class DjangoMigrations(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    app = models.CharField(max_length=255)
+    name = models.CharField(max_length=255)
+    applied = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'django_migrations'
+
+
+class DjangoSession(models.Model):
+    session_key = models.CharField(primary_key=True, max_length=40)
+    session_data = models.TextField()
+    expire_date = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'django_session'
+
+
+class DocumentsDocument(models.Model):
+    id = models.UUIDField(primary_key=True)
+    title = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    document_type = models.CharField(max_length=20)
+    file = models.CharField(max_length=100)
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+    uploaded_by = models.ForeignKey('UsersUser', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'documents_document'
+
+
+class GuardianGroupobjectpermission(models.Model):
+    object_pk = models.CharField(max_length=255)
+    content_type = models.ForeignKey(DjangoContentType, models.DO_NOTHING)
+    group = models.ForeignKey(AuthGroup, models.DO_NOTHING)
+    permission = models.ForeignKey(AuthPermission, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'guardian_groupobjectpermission'
+        unique_together = (('group', 'permission', 'object_pk'),)
+
+
+class GuardianUserobjectpermission(models.Model):
+    object_pk = models.CharField(max_length=255)
+    content_type = models.ForeignKey(DjangoContentType, models.DO_NOTHING)
+    permission = models.ForeignKey(AuthPermission, models.DO_NOTHING)
+    user = models.ForeignKey('UsersUser', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'guardian_userobjectpermission'
+        unique_together = (('user', 'permission', 'object_pk'),)
+
+
+class InvoicingAdvance(models.Model):
+    id = models.UUIDField(primary_key=True)
+    code_tiers = models.CharField(max_length=20)
+    fx_rate = models.DecimalField(max_digits=12, decimal_places=6)
+    amount = models.DecimalField(max_digits=18, decimal_places=2)
+    remaining_amount = models.DecimalField(max_digits=18, decimal_places=2)
+    status = models.CharField(max_length=50)
+    created_at = models.DateTimeField()
+    reference = models.CharField(max_length=50)
+    created_by = models.ForeignKey('UsersUser', models.DO_NOTHING)
+    currency = models.ForeignKey('InvoicingCurrency', models.DO_NOTHING)
+    supplier = models.ForeignKey('InvoicingSupplier', models.DO_NOTHING)
+    notes = models.TextField(blank=True, null=True)
+    payment_date = models.DateField()
+    approved_at = models.DateTimeField(blank=True, null=True)
+    approved_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingadvance_approved_by_set', blank=True, null=True)
+    posted_at = models.DateTimeField(blank=True, null=True)
+    posted_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingadvance_posted_by_set', blank=True, null=True)
+    validated_at = models.DateTimeField(blank=True, null=True)
+    validated_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingadvance_validated_by_set', blank=True, null=True)
+    applied_at = models.DateTimeField(blank=True, null=True)
+    applied_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingadvance_applied_by_set', blank=True, null=True)
+    cleared_at = models.DateTimeField(blank=True, null=True)
+    cleared_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingadvance_cleared_by_set', blank=True, null=True)
+    sent_back_at = models.DateTimeField(blank=True, null=True)
+    sent_back_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingadvance_sent_back_by_set', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_advance'
+
+
+class InvoicingArticle(models.Model):
+    code = models.CharField(primary_key=True, max_length=20)
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True, null=True)
+    type = models.CharField(max_length=10)
+    purchase_price = models.DecimalField(max_digits=12, decimal_places=2)
+    unit_of_measure = models.CharField(max_length=20)
+    is_active = models.BooleanField()
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+    currency = models.ForeignKey('InvoicingCurrency', models.DO_NOTHING)
+    default_gl = models.ForeignKey('InvoicingGlaccount', models.DO_NOTHING)
+    default_vat = models.ForeignKey('InvoicingVatrate', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_article'
+
+
+class InvoicingCompany(models.Model):
+    code = models.CharField(primary_key=True, max_length=10)
+    name = models.CharField(max_length=100)
+    legal_name = models.CharField(max_length=100)
+    tax_id = models.CharField(max_length=50)
+    vat_number = models.CharField(max_length=50, blank=True, null=True)
+    address_street = models.CharField(max_length=100, blank=True, null=True)
+    address_city = models.CharField(max_length=50, blank=True, null=True)
+    address_postal_code = models.CharField(max_length=20, blank=True, null=True)
+    address_country = models.CharField(max_length=50, blank=True, null=True)
+    website = models.CharField(max_length=200, blank=True, null=True)
+    industry = models.CharField(max_length=50, blank=True, null=True)
+    company_size = models.CharField(max_length=20, blank=True, null=True)
+    year_founded = models.IntegerField(blank=True, null=True)
+    default_bank_account_code = models.CharField(max_length=20, blank=True, null=True)
+    default_contact_id = models.CharField(max_length=50, blank=True, null=True)
+    is_active = models.BooleanField()
+    default_currency = models.ForeignKey('InvoicingCurrency', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_company'
+
+
+class InvoicingCompanybankaccount(models.Model):
+    code = models.CharField(primary_key=True, max_length=20)
+    name = models.CharField(max_length=100)
+    account_number = models.CharField(max_length=50)
+    bank_name = models.CharField(max_length=100)
+    branch = models.CharField(max_length=100, blank=True, null=True)
+    swift_code = models.CharField(max_length=20, blank=True, null=True)
+    bank_address_street = models.CharField(max_length=100, blank=True, null=True)
+    bank_address_city = models.CharField(max_length=50, blank=True, null=True)
+    bank_address_postal_code = models.CharField(max_length=20, blank=True, null=True)
+    bank_address_country = models.CharField(max_length=50, blank=True, null=True)
+    is_default_account = models.BooleanField()
+    is_active = models.BooleanField()
+    account_type = models.CharField(max_length=20)
+    contact_person = models.CharField(max_length=100, blank=True, null=True)
+    contact_phone = models.CharField(max_length=20, blank=True, null=True)
+    online_banking = models.BooleanField()
+    notes = models.TextField(blank=True, null=True)
+    opening_date = models.DateField(blank=True, null=True)
+    opening_balance = models.DecimalField(max_digits=18, decimal_places=2)
+    last_reconciled = models.DateField(blank=True, null=True)
+    company = models.ForeignKey(InvoicingCompany, models.DO_NOTHING)
+    currency = models.ForeignKey('InvoicingCurrency', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_companybankaccount'
+
+
+class InvoicingCompanycontact(models.Model):
+    id = models.UUIDField(primary_key=True)
+    is_primary = models.BooleanField()
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    position = models.CharField(max_length=50, blank=True, null=True)
+    department = models.CharField(max_length=50, blank=True, null=True)
+    email = models.CharField(max_length=254, blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    mobile = models.CharField(max_length=20, blank=True, null=True)
+    is_active = models.BooleanField()
+    notes = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+    company = models.ForeignKey(InvoicingCompany, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_companycontact'
+
+
+class InvoicingCurrency(models.Model):
+    code = models.CharField(primary_key=True, max_length=3)
+    name = models.CharField(max_length=32)
+    symbol = models.CharField(max_length=4)
+    decimal_places = models.SmallIntegerField()
+    active = models.BooleanField()
+    is_base_currency = models.BooleanField()
+    symbol_position = models.CharField(max_length=6)
+    thousands_separator = models.CharField(max_length=1)
+    decimal_separator = models.CharField(max_length=1)
+    country = models.CharField(max_length=50, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_currency'
+
+
+class InvoicingGlaccount(models.Model):
+    code = models.CharField(primary_key=True, max_length=10)
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True, null=True)
+    type = models.CharField(max_length=10)
+    account_class = models.CharField(max_length=2)
+    subclass = models.CharField(max_length=4, blank=True, null=True)
+    is_active = models.BooleanField()
+    allow_posting = models.BooleanField()
+    level = models.SmallIntegerField()
+    parent_account = models.ForeignKey('self', models.DO_NOTHING, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_glaccount'
+
+
+class InvoicingInvoice(models.Model):
+    id = models.UUIDField(primary_key=True)
+    code_tiers = models.CharField(max_length=20)
+    fx_rate = models.DecimalField(max_digits=12, decimal_places=6)
+    total_ht = models.DecimalField(max_digits=18, decimal_places=2)
+    total_ttc = models.DecimalField(max_digits=18, decimal_places=2)
+    status = models.CharField(max_length=50)
+    created_at = models.DateTimeField()
+    invoice_date = models.DateField()
+    invoice_number = models.CharField(max_length=50)
+    remaining_amount = models.DecimalField(max_digits=18, decimal_places=2)
+    document_type = models.CharField(max_length=20, blank=True, null=True)
+    document_url = models.CharField(max_length=100, blank=True, null=True)
+    created_by = models.ForeignKey('UsersUser', models.DO_NOTHING)
+    currency = models.ForeignKey(InvoicingCurrency, models.DO_NOTHING)
+    supplier = models.ForeignKey('InvoicingSupplier', models.DO_NOTHING)
+    approved_at = models.DateTimeField(blank=True, null=True)
+    approved_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicinginvoice_approved_by_set', blank=True, null=True)
+    validated_at = models.DateTimeField(blank=True, null=True)
+    validated_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicinginvoice_validated_by_set', blank=True, null=True)
+    liability_posted_at = models.DateTimeField(blank=True, null=True)
+    liability_posted_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicinginvoice_liability_posted_by_set', blank=True, null=True)
+    paid_full_at = models.DateTimeField(blank=True, null=True)
+    paid_full_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicinginvoice_paid_full_by_set', blank=True, null=True)
+    paid_partial_at = models.DateTimeField(blank=True, null=True)
+    paid_partial_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicinginvoice_paid_partial_by_set', blank=True, null=True)
+    payment_posted_at = models.DateTimeField(blank=True, null=True)
+    payment_posted_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicinginvoice_payment_posted_by_set', blank=True, null=True)
+    sent_back_at = models.DateTimeField(blank=True, null=True)
+    sent_back_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicinginvoice_sent_back_by_set', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_invoice'
+        unique_together = (('invoice_number', 'supplier'),)
+
+
+class InvoicingInvoiceline(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    line_no = models.IntegerField()
+    code_art = models.CharField(max_length=20)
+    qty = models.DecimalField(max_digits=12, decimal_places=3)
+    unit_price = models.DecimalField(max_digits=12, decimal_places=2)
+    tva = models.DecimalField(max_digits=5, decimal_places=2)
+    amount_ht = models.DecimalField(max_digits=18, decimal_places=2)
+    article = models.ForeignKey(InvoicingArticle, models.DO_NOTHING)
+    gl_account = models.ForeignKey(InvoicingGlaccount, models.DO_NOTHING)
+    invoice = models.ForeignKey(InvoicingInvoice, models.DO_NOTHING)
+    vat_rate = models.ForeignKey('InvoicingVatrate', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_invoiceline'
+
+
+class InvoicingPaymentbatch(models.Model):
+    id = models.UUIDField(primary_key=True)
+    batch_number = models.CharField(max_length=50, blank=True, null=True)
+    code_tiers = models.CharField(max_length=20)
+    fx_rate = models.DecimalField(max_digits=12, decimal_places=6)
+    total_amount = models.DecimalField(max_digits=18, decimal_places=2)
+    bank_account = models.CharField(max_length=20, blank=True, null=True)
+    payment_date = models.DateField()
+    status = models.CharField(max_length=50)
+    type = models.CharField(max_length=6)
+    invoice_count = models.IntegerField()
+    created_at = models.DateTimeField()
+    company_bank_account = models.ForeignKey(InvoicingCompanybankaccount, models.DO_NOTHING, blank=True, null=True)
+    created_by = models.ForeignKey('UsersUser', models.DO_NOTHING)
+    currency = models.ForeignKey(InvoicingCurrency, models.DO_NOTHING)
+    supplier = models.ForeignKey('InvoicingSupplier', models.DO_NOTHING)
+    supplier_bank_account = models.ForeignKey('InvoicingSupplierbankaccount', models.DO_NOTHING, blank=True, null=True)
+    posted_at = models.DateTimeField(blank=True, null=True)
+    posted_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingpaymentbatch_posted_by_set', blank=True, null=True)
+    validated_at = models.DateTimeField(blank=True, null=True)
+    validated_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingpaymentbatch_validated_by_set', blank=True, null=True)
+    paid_at = models.DateTimeField(blank=True, null=True)
+    paid_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingpaymentbatch_paid_by_set', blank=True, null=True)
+    processing_at = models.DateTimeField(blank=True, null=True)
+    processing_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingpaymentbatch_processing_by_set', blank=True, null=True)
+    sent_at = models.DateTimeField(blank=True, null=True)
+    sent_by = models.ForeignKey('UsersUser', models.DO_NOTHING, related_name='invoicingpaymentbatch_sent_by_set', blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_paymentbatch'
+
+
+class InvoicingPaymentline(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    amount_applied = models.DecimalField(max_digits=18, decimal_places=2)
+    inv_fx_rate = models.DecimalField(max_digits=12, decimal_places=6)
+    advance = models.ForeignKey(InvoicingAdvance, models.DO_NOTHING, blank=True, null=True)
+    batch = models.ForeignKey(InvoicingPaymentbatch, models.DO_NOTHING)
+    invoice = models.ForeignKey(InvoicingInvoice, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_paymentline'
+
+
+class InvoicingPaymentrecord(models.Model):
+    id = models.UUIDField(primary_key=True)
+    payment_date = models.DateField()
+    payment_method = models.CharField(max_length=20)
+    reference_number = models.CharField(max_length=100, blank=True, null=True)
+    amount = models.DecimalField(max_digits=18, decimal_places=2)
+    notes = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField()
+    created_by = models.ForeignKey('UsersUser', models.DO_NOTHING)
+    invoice = models.ForeignKey(InvoicingInvoice, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_paymentrecord'
+
+
+class InvoicingStatushistory(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    object_id = models.UUIDField()
+    from_status = models.CharField(max_length=50)
+    to_status = models.CharField(max_length=50)
+    changed_at = models.DateTimeField()
+    changed_by = models.ForeignKey('UsersUser', models.DO_NOTHING, blank=True, null=True)
+    content_type = models.ForeignKey(DjangoContentType, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_statushistory'
+
+
+class InvoicingSupplier(models.Model):
+    code = models.CharField(primary_key=True, max_length=20)
+    legal_name = models.CharField(max_length=100)
+    vat_number = models.CharField(max_length=50, blank=True, null=True)
+    address_street = models.CharField(max_length=100, blank=True, null=True)
+    address_city = models.CharField(max_length=50, blank=True, null=True)
+    address_postal_code = models.CharField(max_length=20, blank=True, null=True)
+    address_country = models.CharField(max_length=50, blank=True, null=True)
+    payment_terms = models.IntegerField()
+    credit_limit = models.DecimalField(max_digits=18, decimal_places=2, blank=True, null=True)
+    default_bank_account_id = models.CharField(max_length=50, blank=True, null=True)
+    default_contact_id = models.CharField(max_length=50, blank=True, null=True)
+    category = models.CharField(max_length=50, blank=True, null=True)
+    industry = models.CharField(max_length=50, blank=True, null=True)
+    website = models.CharField(max_length=200, blank=True, null=True)
+    is_active = models.BooleanField()
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+    currency = models.ForeignKey(InvoicingCurrency, models.DO_NOTHING)
+    default_gl = models.ForeignKey(InvoicingGlaccount, models.DO_NOTHING, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_supplier'
+
+
+class InvoicingSupplierbankaccount(models.Model):
+    id = models.UUIDField(primary_key=True)
+    is_default = models.BooleanField()
+    account_name = models.CharField(max_length=100)
+    account_number = models.CharField(max_length=50)
+    bank_name = models.CharField(max_length=100)
+    branch = models.CharField(max_length=100, blank=True, null=True)
+    swift_code = models.CharField(max_length=20, blank=True, null=True)
+    iban = models.CharField(max_length=50, blank=True, null=True)
+    routing_number = models.CharField(max_length=50, blank=True, null=True)
+    bank_address = models.TextField(blank=True, null=True)
+    is_active = models.BooleanField()
+    notes = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+    currency = models.ForeignKey(InvoicingCurrency, models.DO_NOTHING)
+    supplier = models.ForeignKey(InvoicingSupplier, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_supplierbankaccount'
+
+
+class InvoicingSuppliercontact(models.Model):
+    id = models.UUIDField(primary_key=True)
+    is_primary = models.BooleanField()
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+    position = models.CharField(max_length=50, blank=True, null=True)
+    department = models.CharField(max_length=50, blank=True, null=True)
+    email = models.CharField(max_length=254, blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    mobile = models.CharField(max_length=20, blank=True, null=True)
+    preferred_language = models.CharField(max_length=10)
+    preferred_contact_method = models.CharField(max_length=10)
+    is_active = models.BooleanField()
+    notes = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+    supplier = models.ForeignKey(InvoicingSupplier, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_suppliercontact'
+
+
+class InvoicingVatrate(models.Model):
+    code = models.CharField(primary_key=True, max_length=10)
+    name = models.CharField(max_length=50)
+    description = models.TextField(blank=True, null=True)
+    rate = models.DecimalField(max_digits=5, decimal_places=2)
+    is_active = models.BooleanField()
+    country = models.CharField(max_length=50, blank=True, null=True)
+    applicable_for_sales = models.BooleanField()
+    applicable_for_purchases = models.BooleanField()
+    is_default = models.BooleanField()
+    is_reduced = models.BooleanField()
+    is_exempt = models.BooleanField()
+    is_zero_rated = models.BooleanField()
+    effective_date = models.DateField(blank=True, null=True)
+    expiry_date = models.DateField(blank=True, null=True)
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+    gl_account = models.ForeignKey(InvoicingGlaccount, models.DO_NOTHING, blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = 'invoicing_vatrate'
+
+
+class NotificationsNotification(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    content = models.TextField()
+    created_at = models.DateTimeField()
+    read = models.BooleanField()
+    notification_type = models.CharField(max_length=20)
+    reference_id = models.CharField(max_length=255, blank=True, null=True)
+    payload = models.JSONField()
+    user = models.ForeignKey('UsersUser', models.DO_NOTHING)
+    action = models.CharField(max_length=20)
+
+    class Meta:
+        managed = False
+        db_table = 'notifications_notification'
+
+
+class TokenBlacklistBlacklistedtoken(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    blacklisted_at = models.DateTimeField()
+    token = models.OneToOneField('TokenBlacklistOutstandingtoken', models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'token_blacklist_blacklistedtoken'
+
+
+class TokenBlacklistOutstandingtoken(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    token = models.TextField()
+    created_at = models.DateTimeField(blank=True, null=True)
+    expires_at = models.DateTimeField()
+    user = models.ForeignKey('UsersUser', models.DO_NOTHING, blank=True, null=True)
+    jti = models.CharField(unique=True, max_length=255)
+
+    class Meta:
+        managed = False
+        db_table = 'token_blacklist_outstandingtoken'
+
+
+class UsersUser(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    password = models.CharField(max_length=128)
+    last_login = models.DateTimeField(blank=True, null=True)
+    is_superuser = models.BooleanField()
+    email = models.CharField(unique=True, max_length=255)
+    name = models.CharField(max_length=255)
+    is_active = models.BooleanField()
+    is_staff = models.BooleanField()
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+
+    class Meta:
+        managed = False
+        db_table = 'users_user'
+
+
+class UsersUserGroups(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(UsersUser, models.DO_NOTHING)
+    group = models.ForeignKey(AuthGroup, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'users_user_groups'
+        unique_together = (('user', 'group'),)
+
+
+class UsersUserUserPermissions(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    user = models.ForeignKey(UsersUser, models.DO_NOTHING)
+    permission = models.ForeignKey(AuthPermission, models.DO_NOTHING)
+
+    class Meta:
+        managed = False
+        db_table = 'users_user_user_permissions'
+        unique_together = (('user', 'permission'),)

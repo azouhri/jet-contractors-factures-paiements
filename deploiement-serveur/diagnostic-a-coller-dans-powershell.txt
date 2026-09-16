@@ -1,0 +1,57 @@
+JetControl - diagnostic virtualisation
+=====================================================================
+A faire sur le SERVEUR (via AnyDesk) : menu Demarrer > taper "powershell"
+> clic droit sur "Windows PowerShell" > "Executer en tant qu'administrateur"
+> coller TOUT le bloc ci-dessous > Entree > envoyer la capture du resultat.
+=====================================================================
+
+$cs=Get-CimInstance Win32_ComputerSystem;$cpu=Get-CimInstance Win32_Processor|Select-Object -First 1;$os=Get-CimInstance Win32_OperatingSystem
+"OS ............... $($os.Caption) build $($os.BuildNumber)"
+"Materiel ......... $($cs.Manufacturer) $($cs.Model)"
+"Machine virtuelle  $(if($cs.Manufacturer -match 'VMware|innotek|QEMU|Xen|Parallels|Amazon|Google' -or $cs.Model -match 'Virtual|VMware|KVM'){'OUI  --> CAS B'}else{'non (serveur physique)'})"
+"Hyperviseur actif  $($cs.HypervisorPresent)"
+"VT-x/AMD-V BIOS .. $($cpu.VirtualizationFirmwareEnabled)"
+"SLAT ............. $($cpu.SecondLevelAddressTranslationExtensions)"
+"hypervisorlaunch . " + (((bcdedit /enum '{current}'|Select-String hypervisorlaunchtype) -join ' ') -replace '\s+',' ')
+foreach($f in 'VirtualMachinePlatform','Microsoft-Windows-Subsystem-Linux','Microsoft-Hyper-V-All'){try{"$f = $((Get-WindowsOptionalFeature -Online -FeatureName $f -EA Stop).State)"}catch{"$f = inconnu"}}
+"WSL .............. " + (((wsl --status 2>&1|Out-String) -replace [char]0,'') -replace '\r?\n',' ')
+"AnyDesk service .. $((Get-Service AnyDesk -EA SilentlyContinue).Status)"
+
+=====================================================================
+LECTURE DU RESULTAT
+=====================================================================
+
+"Hyperviseur actif  True"
+    -> la virtualisation fonctionne. Le probleme vient d'ailleurs
+       (WSL absent, fonctionnalite Windows desactivee : voir CAS C).
+
+"Machine virtuelle  OUI"
+    -> CAS B : virtualisation imbriquee a activer sur l'hyperviseur.
+       Impossible depuis l'interieur de la VM, meme en administrateur.
+
+"Hyperviseur actif  False" + "VT-x/AMD-V BIOS .. False" + serveur physique
+    -> CAS A : VT-x / AMD-V desactive dans le BIOS.
+       IMPOSSIBLE a corriger par AnyDesk (le BIOS n'affiche pas Windows).
+       Il faut quelqu'un devant le serveur, ou la console distante
+       iLO (HP) / iDRAC (Dell) / IPMI.
+
+"hypervisorlaunch . hypervisorlaunchtype Off"
+   ou "VirtualMachinePlatform = Disabled"
+   ou "Microsoft-Windows-Subsystem-Linux = Disabled"
+    -> CAS C : corrigeable entierement a distance (voir DEPLOIEMENT_PAS_A_PAS.md section 6).
+
+"AnyDesk service .. Running"
+    -> bon signe : AnyDesk revient tout seul apres un redemarrage.
+       Si la ligne est vide, NE PAS redemarrer le serveur avant d'avoir
+       active l'acces sans surveillance (voir ci-dessous).
+
+=====================================================================
+AVANT TOUT REDEMARRAGE, securiser l'acces AnyDesk
+=====================================================================
+Sur le serveur, dans AnyDesk :
+  1. Parametres > Securite > "Autoriser l'acces sans surveillance"
+     et definir un mot de passe.
+  2. Verifier qu'AnyDesk est INSTALLE (pas la version portable lancee a la main) :
+     bouton "Installer AnyDesk sur cet ordinateur".
+  3. Verifier que le service demarre avec Windows.
+Sans cela, un redemarrage peut couper definitivement votre acces au serveur.

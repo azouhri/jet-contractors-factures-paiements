@@ -1,0 +1,3 @@
+Email: admin@admin.com
+Name: admin
+Password: <removed - reset it with: python manage.py changepassword admin@jetcontrol.com>

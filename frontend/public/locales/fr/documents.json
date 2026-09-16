@@ -1,0 +1,49 @@
+{
+  "page": {
+    "title": "Documents",
+    "description": "Voir et télécharger tous les documents"
+  },
+  "card": {
+    "title": "Gestion des Documents",
+    "description": "Parcourir et télécharger des documents par catégorie"
+  },
+  "tabs": {
+    "all": "Tous les Documents",
+    "invoices": "Documents de Facturation",
+    "invoice_accounting": "Comptabilité des Factures",
+    "payment_accounting": "Comptabilité des Paiements",
+    "payment_orders": "Ordres de Paiement",
+    "advance_accounting": "Comptabilité des Avances",
+    "excel_exports": "Exports Excel"
+  },
+  "table": {
+    "document": "Document",
+    "type": "Type",
+    "uploaded_by": "Téléchargé Par",
+    "date": "Date",
+    "size": "Taille",
+    "actions": "Actions",
+    "download": "Télécharger"
+  },
+  "empty": {
+    "title": "Aucun document trouvé",
+    "description": "Il n'y a pas de documents disponibles dans cette catégorie"
+  },
+  "document_types": {
+    "invoice": "Facture",
+    "contract": "Contrat",
+    "report": "Rapport",
+    "letter": "Lettre",
+    "purchase_order": "Bon de Commande",
+    "delivery_note": "Bon de Livraison",
+    "payment_order": "Ordre de Paiement (PDF)",
+    "payment_order_docx": "Ordre de Paiement (Word)",
+    "advance_accounting": "Comptabilité des Avances",
+    "other": "Autre"
+  },
+  "toast": {
+    "download_success": "Téléchargement du document commencé.",
+    "download_error": "Échec du téléchargement du document. Veuillez réessayer.",
+    "load_error": "Échec du chargement des documents. Veuillez réessayer plus tard."
+  }
+}

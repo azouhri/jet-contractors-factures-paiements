@@ -1,0 +1,29 @@
+# 1. (Optional) Make venvs live in the project folder
+poetry config virtualenvs.in-project true
+
+# 2. Create a new project scaffold
+poetry new my‑project
+cd my‑project
+
+# 3. (Or) Adopt Poetry in an existing folder
+poetry init               # interactive
+poetry init --no-interaction   # skips prompts
+
+# 4. Set your Python version (edit pyproject.toml)
+#    under [tool.poetry.dependencies] e.g. python = "^3.10"
+
+# 5. Add runtime dependencies
+poetry add django djangorestframework
+
+# 6. Add dev dependencies
+poetry add --dev pytest black flake8
+
+# 7. Install everything & generate poetry.lock
+poetry install
+
+# 8. (Optional) Build your package for distribution
+poetry build
+
+# 9. (Optional) Publish to PyPI or private repo
+poetry publish --dry-run     # test
+poetry publish               # push

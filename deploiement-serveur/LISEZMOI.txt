@@ -1,0 +1,11 @@
+JetControl - dossier de deploiement client (12/09/2026)
+
+Lire DEPLOIEMENT_PAS_A_PAS.md puis lancer, dans l ordre :
+  0-verifier-prerequis.bat (en administrateur)
+  1-charger-images.bat
+  2-demarrer.bat
+  3-initialiser-donnees.bat
+  acces-reseau.bat (en administrateur : acces depuis les portables)
+  importer-hypersoft.bat (comptes et fournisseurs reels)
+
+Guides : dossier docs\r

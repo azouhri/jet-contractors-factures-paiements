@@ -1,0 +1,123 @@
+{
+  "metrics": {
+    "avg_days_overdue": "Average Days Overdue",
+    "avg_days_overdue_desc": "Average number of days invoices are past due date",
+    "percent_overdue": "Overdue Invoices",
+    "percent_overdue_desc": "Percentage of invoices that are past due date",
+    "calculation_method": "Calculation Method"
+  },
+  "cards": {
+    "invoice_aging": {
+      "title": "Invoice Aging Analysis",
+      "description": "Outstanding invoices grouped by aging buckets (days)"
+    },
+    "invoice_stats": {
+      "total": "Total Invoices",
+      "total_desc": "Total count of all invoices in the system",
+      "paid": "Fully Paid Invoices",
+      "paid_desc": "Count of invoices that have been fully paid",
+      "comptabilised": "Comptabilised Invoices",
+      "comptabilised_desc": "Count of invoices that have been posted to the accounting system",
+      "outstanding": "Outstanding Invoices",
+      "outstanding_desc": "Count of invoices still in process (from draft to partially paid)"
+    },
+    "monthly_invoice_trends": {
+      "title": "Monthly Invoice Trends",
+      "description": "Number and value of invoices over the last 12 months"
+    },
+    "top_outstanding": {
+      "title": "Top Outstanding Invoices",
+      "description": "Invoices with highest remaining amounts to be paid"
+    },
+    "supplier_exposure": {
+      "title": "Top Suppliers by Exposure",
+      "description": "Suppliers with highest total outstanding amounts"
+    },
+    "gl_distribution": {
+      "title": "Top 10 GL Account Distribution",
+      "description": "Spending distribution across top 10 GL accounts including all currencies converted using invoice exchange rates"
+    },
+    "invoice_status": {
+      "title": "Invoice Status Distribution",
+      "description": "Distribution of invoices by status showing total and due amounts",
+      "explanation": "This chart shows the distribution of invoice amounts across different statuses, split between due and non-due amounts",
+      "due_amount_desc": "Portion of invoice amounts that are currently due based on payment terms",
+      "due_amount_formula": "Sum of amounts for invoices where due date ≤ today, grouped by status",
+      "remaining_amount_desc": "Portion of invoice amounts that are not yet due based on payment terms",
+      "remaining_amount_formula": "Sum of amounts for invoices where due date > today, grouped by status",
+      "due_date_calculation": "Due Date Calculation",
+      "due_date_eom": "For End of Month (EOM) payment terms: due date = last day of invoice month + payment term days",
+      "due_date_standard": "For standard payment terms: due date = invoice date + payment term days"
+    },
+    "invoice_count": {
+      "title": "Invoice Count by Status",
+      "description": "Distribution of invoice count by status showing due and non-due invoices",
+      "explanation": "This chart shows the number of invoices across different statuses, split between due and non-due invoices",
+      "due_count_desc": "Number of invoices that are currently due based on payment terms",
+      "due_count_formula": "Count of invoices where due date ≤ today, grouped by status",
+      "non_due_count_desc": "Number of invoices that are not yet due based on payment terms",
+      "non_due_count_formula": "Count of invoices where due date > today, grouped by status"
+    },
+    "outstanding_invoices": {
+      "title": "Outstanding Invoices List",
+      "description": "Detailed list of all outstanding invoices ordered by days outstanding"
+    }
+  },
+  "table": {
+    "invoice_number": "Invoice #",
+    "supplier": "Supplier",
+    "amount": "Amount",
+    "days": "Days Outstanding",
+    "currency": "Currency",
+    "fx_rate": "Exchange Rate",
+    "invoice_date": "Invoice Date",
+    "payment_term": "Payment Term",
+    "eom": "EOM",
+    "remaining": "Remaining",
+    "aging": "Aging (days)",
+    "status": "Status",
+    "due_date": "Due date",
+    "days_overdue": "Days overdue"
+  },
+  "common": {
+    "amount": "Amount",
+    "count": "Count",
+    "days": "Days",
+    "all_invoices": "All Invoices",
+    "due_invoices": "Due Invoices",
+    "remaining_amount": "Not Due Amount",
+    "due_amount": "Due Amount",
+    "due_count": "Due Invoices",
+    "non_due_count": "Non-Due Invoices"
+  },
+  "statuses": {
+    "invoice": {
+      "draft": "Draft",
+      "validated": "Validated",
+      "approved": "Approved",
+      "liability_posted": "Liability Posted",
+      "paid_partial": "Partially Paid",
+      "paid_full": "Fully Paid",
+      "payment_posted": "Payment Posted"
+    }
+  },
+  "errors": {
+    "fetch_failed": "Failed to fetch data",
+    "fetch_description": "Could not retrieve invoice insights data",
+    "due_invoices_fetch_failed": "Failed to fetch due invoices data",
+    "due_invoices_fetch_description": "Could not retrieve due invoices data"
+  },
+  "dashboard": {
+    "metrics_explanation": "How This Chart Is Calculated"
+  },
+  "pagination": {
+    "showing": "Showing {{from}} to {{to}} of {{total}}",
+    "per_page": "per page",
+    "page_of": "Page {{page}} of {{total}}"
+  },
+  "search": {
+    "supplier_placeholder": "Search supplier..."
+  },
+  "no_matching_outstanding_invoices": "No outstanding invoices found matching your search.",
+  "no_outstanding_invoices": "No outstanding invoices found in the system."
+}

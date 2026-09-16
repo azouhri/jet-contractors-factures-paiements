@@ -1,0 +1,122 @@
+# JetControl - déploiement client (images pré-construites, aucun build)
+name: jetcontrol
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres-db
+    restart: always
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+      - POSTGRES_USER=${DB_USER:-postgres}
+      - POSTGRES_DB=${DB_NAME:-jetcontrol}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - jetcontrol-network
+
+  backend:
+    image: jetcontrol-backend:latest
+    container_name: backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - HYPERSOFT_EXPORT_DIR=/app/hypersoft_export
+      - STATIC_ROOT=/app/staticfiles
+    volumes:
+      # Fichiers téléversés et documents générés (PDF, DOCX, fichiers Hypersoft) : à sauvegarder
+      - ./media:/app/media
+      - backend-static:/app/staticfiles
+      # Fichiers d'écritures à importer dans Hypersoft (copie aussi dans Documents)
+      - ${HYPERSOFT_EXPORT_DIR:-./hypersoft_export}:/app/hypersoft_export
+      # Dossier(s) comptables Hypersoft copiés ici (lecture seule) pour l'import des comptes et fournisseurs
+      - ./hypersoft_dossier:/hypersoft:ro
+      # Extractions CSV et rapports d'import
+      - ./hypersoft_extract:/app/hypersoft_extract
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1:8000/api/health/ -o /dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    networks:
+      - jetcontrol-network
+
+  scheduler:
+    image: jetcontrol-backend:latest
+    container_name: scheduler
+    restart: always
+    depends_on:
+      backend:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+    command: python manage.py run_email_scheduler
+    # Pas de serveur web dans ce conteneur : pas de controle de sante
+    healthcheck:
+      disable: true
+    networks:
+      - jetcontrol-network
+
+  frontend:
+    image: jetcontrol-frontend:latest
+    container_name: frontend
+    restart: always
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - NEXT_PUBLIC_API_URL=
+      - API_PROXY_TARGET=http://backend:8000
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000/login || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+    networks:
+      - jetcontrol-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx
+    restart: always
+    depends_on:
+      - backend
+      - frontend
+    ports:
+      # Seul point d'entrée : http://<IP du serveur>/
+      - '${HTTP_PORT:-80}:80'
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - backend-static:/usr/share/nginx/html/static:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - jetcontrol-network
+
+volumes:
+  pgdata:
+  backend-static:
+
+networks:
+  jetcontrol-network:
+    driver: bridge

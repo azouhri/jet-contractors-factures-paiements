@@ -1,0 +1,250 @@
+{
+  "title": "Advances",
+  "list": {
+    "title": "All Advances",
+    "description": "Manage and view all supplier advances",
+    "search_placeholder": "Search by reference or supplier...",
+    "show_filters": "Show Filters",
+    "hide_filters": "Hide Filters",
+    "new_advance": "New Advance",
+    "no_advances": "No advances found matching your filters.",
+    "create_new": "Create New Advance",
+    "reference": "Reference",
+    "supplier": "Supplier",
+    "payment_date": "Payment Date",
+    "amount": "Amount",
+    "remaining": "Remaining",
+    "progress": "Progress",
+    "status": "Status",
+    "actions": "Actions",
+    "open_menu": "Open menu",
+    "view_details": "View Details",
+    "select": "Select",
+    "create_payment": "Create Payment ({{count}})",
+    "filters": {
+      "title": "Filters",
+      "supplier_placeholder": "Filter by supplier",
+      "all_suppliers": "All Suppliers",
+      "currency_placeholder": "Filter by currency",
+      "all_currencies": "All Currencies",
+      "reference_placeholder": "Filter by reference",
+      "clear": "Clear Filters"
+    },
+    "tabs": {
+      "all": "All",
+      "draft": "Draft",
+      "validated": "Validated",
+      "approved": "Approved",
+      "posted": "Posted",
+      "applied": "Applied",
+      "cleared": "Cleared"
+    },
+    "action": {
+      "validate": "Validate",
+      "validating": "Validating...",
+      "approve": "Approve",
+      "approving": "Approving...",
+      "send_back": "Send Back",
+      "sending_back": "Sending back...",
+      "post": "Post",
+      "posting": "Posting...",
+      "apply": "Apply to Invoice",
+      "mark_cleared": "Mark as Cleared",
+      "delete": "Delete"
+    }
+  },
+  "creation": {
+    "title": "Create Advance",
+    "description": "Create a new supplier advance payment record",
+    "modal_title": "Create New Advance",
+    "success": "Advance created successfully",
+    "validation": {
+      "supplier_required": "Supplier is required",
+      "currency_required": "Currency is required",
+      "fx_rate_positive": "Exchange rate must be greater than 0",
+      "amount_positive": "Amount must be greater than 0",
+      "reference_required": "Reference is required",
+      "notes_required": "Notes are required"
+    }
+  },
+  "statuses": {
+    "draft": "Draft",
+    "validated": "Validated",
+    "approved": "Approved",
+    "posted": "Posted",
+    "applied": "Applied",
+    "cleared": "Cleared"
+  },
+  "steps": {
+    "draft": "Draft",
+    "validated": "Validated",
+    "approved": "Approved",
+    "posted": "Posted",
+    "applied": "Applied",
+    "cleared": "Cleared"
+  },
+  "dialogs": {
+    "clear": {
+      "title": "Clear Advance",
+      "description": "Are you sure you want to mark this advance as cleared? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Clear Advance"
+    },
+    "delete": {
+      "title": "Delete Advance",
+      "description": "Are you sure you want to delete this advance? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete",
+      "processing": "Deleting..."
+    }
+  },
+  "detail": {
+    "back": "Back to Advances",
+    "advance": "Advance",
+    "not_found": "Advance not found. The advance may have been deleted or you don't have permission to view it.",
+    "sections": {
+      "details": {
+        "title": "Advance Details",
+        "reference": "Reference",
+        "status": "Status",
+        "payment_date": "Payment Date",
+        "created_by": "Created By",
+        "created_at": "Created At",
+        "supplier": "Supplier"
+      },
+      "amount": {
+        "title": "Amount Details",
+        "currency": "Currency",
+        "amount": "Amount",
+        "fx_rate": "FX Rate",
+        "remaining_amount": "Remaining Amount",
+        "applied_amount": "Applied Amount"
+      },
+      "applications": {
+        "title": "Invoice Applications",
+        "description": "Track all invoice applications for this advance",
+        "no_applications": "No invoice applications recorded for this advance",
+        "invoice_number": "Invoice Number",
+        "application_date": "Application Date",
+        "amount": "Amount",
+        "status": "Status"
+      },
+      "actions": {
+        "title": "Actions",
+        "description": "Available actions for this advance",
+        "validate": "Validate",
+        "approve": "Approve",
+        "send_back": "Send Back",
+        "post": "Post",
+        "apply_to_invoice": "Apply to Invoice",
+        "mark_cleared": "Mark as Cleared",
+        "no_actions": "No Actions Available",
+        "posted_message": "This advance has been posted and cannot be modified.",
+        "applied_message": "This advance has been applied to invoices and cannot be modified.",
+        "cleared_message": "This advance has been cleared and cannot be modified.",
+        "no_permission": "You do not have permission to perform any actions on this advance in its current state."
+      }
+    },
+    "confirm_dialog": {
+      "validate": {
+        "description": "You are about to validate this advance. This will move it to the validation stage."
+      },
+      "approve": {
+        "description": "You are about to approve this advance. This will move it to the approved stage."
+      },
+      "send_back": {
+        "description": "You are about to send this advance back to draft. This will require it to be validated again."
+      },
+      "post": {
+        "description": "You are about to post this advance. This will record it in the accounting system."
+      },
+      "mark_cleared": {
+        "description": "You are about to mark this advance as cleared. This indicates that the advance has been fully processed."
+      },
+      "cannot_undo": "This action cannot be undone.",
+      "cancel": "Cancel",
+      "processing": "Processing..."
+    },
+    "not_found_message": "The requested advance could not be found or you do not have access to it."
+  },
+  "application": {
+    "title": "Apply Advance to Invoice",
+    "description": "Select an invoice to apply this advance to",
+    "amount": "Application Amount",
+    "available": "Available Balance",
+    "invoice_number": "Invoice Number",
+    "invoice_date": "Invoice Date",
+    "invoice_amount": "Invoice Amount",
+    "invoice_remaining": "Invoice Remaining",
+    "supplier": "Supplier",
+    "currency": "Currency",
+    "apply": "Apply Advance",
+    "cancel": "Cancel",
+    "success": "Advance applied successfully to invoice",
+    "error": "Failed to apply advance to invoice",
+    "notes": "Notes",
+    "notes_placeholder": "Additional information about this advance payment",
+    "remaining": "Balance after application",
+    "select_invoices": "Select invoices",
+    "no_invoices": "No invoice awaiting payment for this supplier",
+    "select": "Select",
+    "due_date": "Due date",
+    "save": "Save application",
+    "error_loading": "Error loading data",
+    "error_select": "Please select at least one invoice",
+    "error_exceed": "Applied amount exceeds the advance's available balance"
+  },
+  "common": {
+    "processing": "Processing...",
+    "cancel": "Cancel",
+    "apply": "Apply",
+    "create": "Create Advance",
+    "access_denied": "Access Denied",
+    "no_permission": "You do not have permission to access this page"
+  },
+  "toast": {
+    "advances_load_failed": "Failed to load advances",
+    "currencies_load_failed": "Failed to load currencies",
+    "advance_validated": "Advance validated successfully",
+    "advance_approved": "Advance approved successfully",
+    "advance_sent_back": "Advance sent back successfully",
+    "advance_posted": "Advance posted successfully",
+    "advance_cleared": "Advance marked as cleared successfully",
+    "advance_deleted": "Advance deleted successfully",
+    "action_failed": "Failed to {{action}} advance",
+    "payment_prepare_failed": "Failed to prepare payment",
+    "payment_create_failed": "Failed to create payment",
+    "payment_batches_created": "Created {{batches}} payment batch(es) from {{advances}} advances",
+    "suppliers_load_failed": "Failed to load suppliers",
+    "load_details_failed": "Failed to load advance details",
+    "delete_failed": "Failed to delete advance",
+    "clear_failed": "Failed to mark advance as cleared"
+  },
+  "payment_dialog": {
+    "title": "Create Payment from Selected Advances",
+    "supplier": "Supplier",
+    "reference": "Reference",
+    "status": "Status",
+    "amount": "Amount",
+    "remaining": "Remaining Amount",
+    "group_total": "Group Total",
+    "create_payment_batches": "Create Payment Batches"
+  },
+  "details_dialog": {
+    "title": "Advance {{reference}}",
+    "supplier": "Supplier:",
+    "not_loaded": "The advance details could not be loaded.",
+    "exchange_rate": "Exchange Rate",
+    "applications": "Applications",
+    "invoice": "Invoice",
+    "create_payment": "Create Payment",
+    "action_title": "{{action}} Advance",
+    "actions": {
+      "clear": "Clear"
+    },
+    "delete_title": "Are you sure?",
+    "delete_description": "This will permanently delete this advance. This action cannot be undone.",
+    "clear_title": "Mark Advance as Cleared?",
+    "clear_description": "This will mark the advance as fully cleared, regardless of the remaining amount. This is useful when you want to close an advance that won't be fully applied."
+  }
+}

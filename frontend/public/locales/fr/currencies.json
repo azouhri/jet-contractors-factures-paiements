@@ -1,0 +1,43 @@
+{
+  "title": "Gestion des Devises",
+  "add_currency": "Ajouter une Devise",
+  "edit_currency": "Modifier la Devise",
+  "delete_currency": "Supprimer la Devise",
+  "no_currencies": "Aucune devise trouvée",
+  "table": {
+    "code": "Code",
+    "name": "Nom",
+    "symbol": "Symbole",
+    "decimal_places": "Décimales",
+    "status": "Statut"
+  },
+  "form": {
+    "code": "Code de la Devise",
+    "code_placeholder": "Entrez le code de la devise (ex. EUR)",
+    "name": "Nom de la Devise",
+    "name_placeholder": "Entrez le nom de la devise",
+    "symbol": "Symbole de la Devise",
+    "symbol_placeholder": "Entrez le symbole de la devise (ex. €)",
+    "decimal_places": "Décimales",
+    "decimal_places_placeholder": "Entrez le nombre de décimales",
+    "is_active": "Actif",
+    "code_required": "Le code de la devise est requis",
+    "name_required": "Le nom de la devise est requis",
+    "symbol_required": "Le symbole de la devise est requis",
+    "code_exists": "Une devise avec ce code existe déjà",
+    "code_immutable": "Le code ne peut pas être modifié.",
+    "edit_description": "Entrez le nom de la devise",
+    "code_length": "Le code devise doit contenir exactement 3 caractères",
+    "name_min_length": "Le nom doit contenir au moins 2 caractères"
+  },
+  "messages": {
+    "created": "Devise créée avec succès",
+    "updated": "Devise mise à jour avec succès",
+    "deleted": "Devise supprimée avec succès",
+    "create_error": "Échec de la création de la devise",
+    "update_error": "Échec de la mise à jour de la devise",
+    "delete_error": "Échec de la suppression de la devise",
+    "load_error": "Échec du chargement des devises",
+    "confirm_delete": "Êtes-vous sûr de vouloir supprimer la devise {{code}} ? Cette action ne peut pas être annulée."
+  }
+}
