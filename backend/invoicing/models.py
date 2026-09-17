@@ -1382,5 +1382,5 @@ models.signals.class_prepared.connect(
 
 # Accounting data read from Hypersoft (entries, balances, sites, customers)
 from .models_accounting import (  # noqa: E402,F401
-    Customer, HypersoftAccountBalance, HypersoftEntry, HypersoftFolder, HypersoftSite,
+    Customer, HypersoftAccountBalance, HypersoftEntry, HypersoftFolder, HypersoftSite, TaxObligation,
 )

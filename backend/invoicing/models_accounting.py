@@ -113,3 +113,31 @@ class Customer(models.Model):
 
     def __str__(self):
         return f"{self.code} - {self.name}"
+
+
+class TaxObligation(models.Model):
+    """
+    A tax to declare and pay, with the ledger accounts holding it and its legal deadline
+    (day of the month following the period). Defaults from Benin's Code général des
+    impôts 2025; editable by administrators.
+    """
+    code = models.CharField(_('Code'), max_length=20, primary_key=True)
+    label = models.CharField(_('Label'), max_length=100)
+    account_prefixes = models.CharField(_('Account Prefixes'), max_length=200,
+                                        help_text=_('Comma-separated account prefixes, e.g. 443,444,445'))
+    deadline_day = models.PositiveSmallIntegerField(_('Deadline Day'), default=10)
+    legal_reference = models.CharField(_('Legal Reference'), max_length=200, blank=True, default='')
+    sort_order = models.PositiveSmallIntegerField(_('Order'), default=0)
+    is_active = models.BooleanField(_('Active'), default=True)
+
+    class Meta:
+        verbose_name = _('Tax Obligation')
+        verbose_name_plural = _('Tax Obligations')
+        ordering = ['sort_order', 'code']
+
+    def __str__(self):
+        return self.label
+
+    @property
+    def prefixes(self):
+        return [p.strip() for p in self.account_prefixes.split(',') if p.strip()]
