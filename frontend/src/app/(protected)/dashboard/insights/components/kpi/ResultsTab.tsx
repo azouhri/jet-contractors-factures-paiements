@@ -16,6 +16,7 @@ import {
   monthName,
   percent,
   useKpi,
+  YearFilter,
 } from '@/components/dashboard/kpi/common';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -32,6 +33,7 @@ type Amounts = Record<string, number>;
 
 interface Results {
   asOf: AsOf;
+  byYear?: boolean;
   families?: Array<{ key: string; label: string }>;
   months?: Array<{ month: string } & Amounts>;
   ytd?: Amounts;
@@ -47,9 +49,9 @@ interface Results {
 const change = (current: number, previous: number) =>
   previous ? ((current - previous) / Math.abs(previous)) * 100 : null;
 
-export default function ResultsTab() {
+export default function ResultsTab({ year }: { year: YearFilter }) {
   const { t } = useTranslation('kpi');
-  const { data, loading, failed } = useKpi<Results>('resultats');
+  const { data, loading, failed } = useKpi<Results>('resultats', year);
 
   if (loading) return <LoadingBlock />;
   if (failed || !data) return <LoadFailed />;
@@ -105,7 +107,9 @@ export default function ResultsTab() {
         />
       </div>
 
-      <KpiCard title={t('results.monthly')} info={t('results.monthly_info')}>
+      <KpiCard
+        title={data.byYear ? t('results.yearly') : t('results.monthly')}
+        info={data.byYear ? t('results.yearly_info') : t('results.monthly_info')}>
         <KpiLines
           data={months}
           xKey="month"
@@ -118,7 +122,7 @@ export default function ResultsTab() {
         />
       </KpiCard>
 
-      <KpiCard title={t('results.table')} info={t('results.table_info')}>
+      <KpiCard title={data.byYear ? t('results.table_yearly') : t('results.table')} info={t('results.table_info')}>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
@@ -129,7 +133,9 @@ export default function ResultsTab() {
                     {m.month}
                   </TableHead>
                 ))}
-                <TableHead className="text-right whitespace-nowrap">{t('results.ytd')}</TableHead>
+                <TableHead className="text-right whitespace-nowrap">
+                  {data.byYear ? t('results.total') : t('results.ytd')}
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>

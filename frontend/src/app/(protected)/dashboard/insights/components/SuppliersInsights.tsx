@@ -65,7 +65,7 @@ interface SupplierInsightsData {
   };
 }
 
-export default function SuppliersInsights() {
+export default function SuppliersInsights({ year = 'all' }: { year?: string }) {
   const { t } = useTranslation('supplier-insights');
   const [loading, setLoading] = useState(true);
 
@@ -90,6 +90,7 @@ export default function SuppliersInsights() {
           `${API_BASE}/api/invoicing/dashboard/supplier-insights/`,
           {
             withCredentials: true,
+            params: { year },
           }
         );
 
@@ -105,7 +106,7 @@ export default function SuppliersInsights() {
     };
 
     fetchInsights();
-  }, [t]);
+  }, [t, year]);
 
   // Chart configuration with smaller text
   const chartConfig = {

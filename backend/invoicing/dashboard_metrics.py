@@ -11,13 +11,15 @@ Shared rules of the management dashboard.
   nouveau") carry the opening date, not their real date: their age is unknown.
 * Periods are calendar months, based on the invoice date (imported invoices were all
   created on the import day, so created_at means nothing for them).
+* Year filter: one calendar year of invoice date (or fiscal year of the Hypersoft folder),
+  or all years.
 """
 
 import calendar
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import Decimal
-from typing import Iterable, List
+from typing import Iterable, List, Optional
 
 from django.db.models import DecimalField, ExpressionWrapper, F, Q
 
@@ -142,11 +144,32 @@ def analyse_invoices(invoices: Iterable, today: date) -> List[OpenInvoice]:
     return result
 
 
-def open_invoices(today: date, statuses=OPEN_STATUSES) -> List[OpenInvoice]:
+def open_invoices(today: date, statuses=OPEN_STATUSES, year: Optional[int] = None) -> List[OpenInvoice]:
+    """Open invoices; with `year`, only those dated that year."""
     from invoicing.models import Invoice
     queryset = (Invoice.objects.filter(status__in=statuses, remaining_amount__gt=0)
                 .select_related('supplier', 'currency'))
+    if year:
+        queryset = queryset.filter(invoice_date__year=year)
     return analyse_invoices(queryset, today)
+
+
+def parse_year(value) -> Optional[int]:
+    """Year of the `year` query parameter; None means all years."""
+    try:
+        year = int(value)
+    except (TypeError, ValueError):
+        return None
+    return year if 1900 <= year <= 2999 else None
+
+
+def available_years() -> List[int]:
+    """Years with invoices or with an imported Hypersoft folder, most recent first."""
+    from django.db.models.functions import ExtractYear
+    from invoicing.models import HypersoftFolder, Invoice
+    years = set(Invoice.objects.annotate(y=ExtractYear('invoice_date')).values_list('y', flat=True).distinct())
+    years |= set(HypersoftFolder.objects.exclude(fiscal_year=None).values_list('fiscal_year', flat=True))
+    return sorted((y for y in years if y), reverse=True)
 
 
 def payments_between(start: date, end: date) -> dict:

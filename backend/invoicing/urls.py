@@ -15,7 +15,7 @@ from .views import (
     get_audit_trails, export_invoices
 )
 from .views_dashboard import dashboard_insights, invoice_insights, overdue_amounts, supplier_insights
-from .views_kpi import kpi_section, kpi_site_detail, kpi_tax_deadline
+from .views_kpi import kpi_section, kpi_site_detail, kpi_tax_deadline, kpi_years
 
 from .views_hypersoft import HypersoftSyncViewSet
 
@@ -82,6 +82,7 @@ urlpatterns = [
     path('dashboard/invoice-insights/', invoice_insights, name='invoice-insights'),
     path('dashboard/supplier-insights/', supplier_insights, name='supplier-insights'),
     path('dashboard/overdue-amounts/', overdue_amounts, name='overdue-amounts'),
+    path('kpi/annees/', kpi_years, name='kpi-years'),
     path('kpi/chantiers/<str:code>/', kpi_site_detail, name='kpi-site-detail'),
     path('kpi/fiscalite/<str:code>/', kpi_tax_deadline, name='kpi-tax-deadline'),
     path('kpi/<slug:section>/', kpi_section, name='kpi-section'),

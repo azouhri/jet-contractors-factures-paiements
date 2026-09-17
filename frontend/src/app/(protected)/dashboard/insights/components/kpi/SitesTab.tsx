@@ -16,6 +16,8 @@ import {
   fcfa,
   percent,
   useKpi,
+  YearFilter,
+  yearParams,
 } from '@/components/dashboard/kpi/common';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -43,9 +45,9 @@ interface SiteDetail {
   accounts: Array<{ code: string; name: string; kind: 'charge' | 'produit'; amount: number }>;
 }
 
-export default function SitesTab() {
+export default function SitesTab({ year }: { year: YearFilter }) {
   const { t } = useTranslation('kpi');
-  const { data, loading, failed } = useKpi<Sites>('chantiers');
+  const { data, loading, failed } = useKpi<Sites>('chantiers', year);
   const [selected, setSelected] = useState<Site | null>(null);
   const [detail, setDetail] = useState<SiteDetail | null>(null);
   const [detailFailed, setDetailFailed] = useState(false);
@@ -57,6 +59,7 @@ export default function SitesTab() {
     axios
       .get(`${API_BASE}/api/invoicing/kpi/chantiers/${encodeURIComponent(site.code || '-')}/`, {
         withCredentials: true,
+        params: yearParams(year),
       })
       .then((response) => setDetail(response.data))
       .catch(() => setDetailFailed(true));

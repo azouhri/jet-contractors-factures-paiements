@@ -138,6 +138,30 @@ class DashboardApiTests(TestCase):
         top = {r["supplier"]: r["amount"] for r in self.get("insights", months=1)["topSuppliersData"]}
         self.assertEqual(list(top.values()), [6560])               # period by invoice date, drafts excluded
 
+    def test_year_filter(self):
+        data = self.get("insights", year=2026)
+        months = [r["monthKey"] for r in data["monthlyInvoiceData"]]
+        self.assertEqual((len(months), months[0], months[-1]), (12, "2026-01", "2026-12"))
+        self.assertEqual((data["year"], data["years"]), (2026, [2026]))
+        self.assertEqual(data["metrics"]["outstandingAmount"], 1000 + 6560 + 500 + 2000)
+        self.assertEqual([r["amount"] for r in data["topSuppliersData"]], [1000 + 6560 + 500 + 2000, 300])
+
+        other = self.get("insights", year=2025)
+        self.assertEqual((other["metrics"]["outstandingAmount"], other["metrics"]["draftCount"]), (0, 0))
+        self.assertEqual((other["topSuppliersData"], other["invoiceStatusData"]), ([], []))
+        self.assertEqual(sum(r["count"] for r in other["monthlyInvoiceData"]), 0)
+        self.assertEqual(self.get("overdue-amounts", year=2025)["totalOverdueAmount"], 0)
+        self.assertEqual(self.get("supplier-insights", year=2025)["topSuppliersByExposure"], [])
+        invoices = self.get("invoice-insights", year=2025)
+        self.assertEqual((sum(b["count"] for b in invoices["agingBuckets"]), invoices["invoiceStatusData"]), (0, []))
+
+        # all years: every month from the first to the last invoice, nothing filtered
+        every = self.get("insights", year="all")
+        self.assertEqual([r["monthKey"] for r in every["monthlyInvoiceData"]], ["2026-01", "2026-02", "2026-03"])
+        self.assertIsNone(every["year"])
+        self.assertEqual(every["metrics"]["outstandingAmount"], data["metrics"]["outstandingAmount"])
+        self.assertEqual(sum(b["count"] for b in self.get("invoice-insights", year="all")["agingBuckets"]), 4)
+
     def test_overdue_amounts_endpoint(self):
         data = self.get("overdue-amounts")
         self.assertEqual(data["totalOverdueAmount"], 1000)

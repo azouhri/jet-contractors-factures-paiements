@@ -2,7 +2,7 @@
 
 import { useTranslation } from 'react-i18next';
 
-import { Figure, KpiCard, LoadFailed, LoadingBlock, fcfa, useKpi } from '@/components/dashboard/kpi/common';
+import { Figure, KpiCard, LoadFailed, LoadingBlock, fcfa, useKpi, YearFilter } from '@/components/dashboard/kpi/common';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { appLocale } from '@/lib/utils';
 
@@ -18,9 +18,9 @@ interface Workflow {
 const STEPS = ['validation', 'approbation', 'paiement', 'total'] as const;
 
 /** Processing times of invoices entered in the application (takeover invoices excluded). */
-export default function WorkflowSection() {
+export default function WorkflowSection({ year }: { year: YearFilter }) {
   const { t } = useTranslation('kpi');
-  const { data, loading, failed } = useKpi<Workflow>('workflow');
+  const { data, loading, failed } = useKpi<Workflow>('workflow', year);
 
   if (loading) return <LoadingBlock />;
   if (failed || !data) return <LoadFailed />;

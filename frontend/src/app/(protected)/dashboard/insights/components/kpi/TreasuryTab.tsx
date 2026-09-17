@@ -13,6 +13,7 @@ import {
   LoadingBlock,
   fcfa,
   useKpi,
+  YearFilter,
 } from '@/components/dashboard/kpi/common';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -60,11 +61,11 @@ interface Debts {
 
 const shortDate = (value: string) => formatDate(value).slice(0, 5);
 
-export default function TreasuryTab() {
+export default function TreasuryTab({ year, showForecast }: { year: YearFilter; showForecast: boolean }) {
   const { t } = useTranslation('kpi');
-  const treasury = useKpi<Treasury>('tresorerie');
+  const treasury = useKpi<Treasury>('tresorerie', year);
   const forecast = useKpi<Forecast>('prevision');
-  const debts = useKpi<Debts>('dettes');
+  const debts = useKpi<Debts>('dettes', year);
 
   if (treasury.loading) return <LoadingBlock />;
   if (treasury.failed || !treasury.data) return <LoadFailed />;
@@ -154,7 +155,7 @@ export default function TreasuryTab() {
         </KpiCard>
       )}
 
-      {forecast.data && forecast.data.weeks.length > 0 && (
+      {showForecast && forecast.data && forecast.data.weeks.length > 0 && (
         <KpiCard
           title={t('forecast.title')}
           info={t('forecast.info')}

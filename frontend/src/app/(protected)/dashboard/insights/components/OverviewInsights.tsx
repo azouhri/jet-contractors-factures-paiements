@@ -71,7 +71,7 @@ interface OverdueData {
   overdueCurrencyDistribution: { name: string; value: number }[];
 }
 
-export default function OverviewInsights() {
+export default function OverviewInsights({ year = 'all' }: { year?: string }) {
   const { t } = useTranslation('insights');
   const [loading, setLoading] = useState(true);
 
@@ -121,6 +121,7 @@ export default function OverviewInsights() {
           `${API_BASE}/api/invoicing/dashboard/insights/`,
           {
             withCredentials: true,
+            params: { year },
           }
         );
 
@@ -160,6 +161,7 @@ export default function OverviewInsights() {
           `${API_BASE}/api/invoicing/dashboard/overdue-amounts/`,
           {
             withCredentials: true,
+            params: { year },
           }
         );
 
@@ -173,7 +175,7 @@ export default function OverviewInsights() {
     };
 
     fetchData();
-  }, [t]);
+  }, [t, year]);
 
   const currencyTableData = data.currencyTable || [];
   const fcfa = (value?: number) =>

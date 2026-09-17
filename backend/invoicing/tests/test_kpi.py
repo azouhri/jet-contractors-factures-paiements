@@ -163,6 +163,42 @@ class KpiTests(TestCase):
         self.assertEqual((comparison["fiscalYear"], comparison["untilMonth"]), (2025, 3))
         self.assertEqual((comparison["previous"]["ca"], comparison["previous"]["achats"]), (500, 200))
 
+    def test_year_and_all_years(self):
+        self.assertEqual(kpi.folder_for_year(2025).name, "CRJETC-25")
+        self.assertIsNone(kpi.folder_for_year(2020))
+        # flows added up over both folders: CAM 2025 (500 - 200) + 2026 (1000 - 600)
+        cam = next(s for s in kpi.sites(self.folder, all_years=True)["sites"] if s["code"] == "CAM")
+        self.assertEqual((cam["revenue"], cam["costs"], cam["margin"]), (1500, 800, 700))
+        detail = kpi.site_detail(self.folder, "CAM", all_years=True)
+        self.assertEqual({a["code"]: a["amount"] for a in detail["accounts"]}, {"705100": 1500, "605700": 800})
+        by_year = kpi.results_by_year()
+        self.assertEqual([(r["month"], r["ca"], r["achats"], r["resultat_net"]) for r in by_year["months"]],
+                         [("2025", 500, 200, 300), ("2026", 1000, 600, 300)])
+        self.assertEqual((by_year["ytd"]["ca"], by_year["ytd"]["resultat_net"]), (1500, 600))
+        self.assertEqual(by_year["asOf"]["folder"], "CRJETC-26")
+        suppliers = kpi.suppliers_kpi(self.folder, all_years=True)
+        self.assertEqual(suppliers["totalPurchases"], 200 + 708)
+        self.assertEqual({c["code"]: c["amount"] for c in suppliers["categories"]}, {"605": 800, "631": 100})
+
+    def test_api_year_parameter(self):
+        client = APIClient()
+        client.force_authenticate(self.admin)
+        self.assertEqual(client.get("/api/invoicing/kpi/annees/").json()["folderYears"], [2026, 2025])
+        data = client.get("/api/invoicing/kpi/resultats/", {"year": 2025}).json()
+        self.assertEqual((data["asOf"]["folder"], data["asOf"]["year"], data["asOf"]["allYears"]),
+                         ("CRJETC-25", 2025, False))
+        self.assertEqual(data["ytd"]["ca"], 500)
+        self.assertEqual(client.get("/api/invoicing/kpi/clients/", {"year": 2020}).json()["asOf"],
+                         {"available": False, "year": 2020, "allYears": False})
+        every = client.get("/api/invoicing/kpi/resultats/", {"year": "all"}).json()
+        self.assertTrue(every["byYear"] and every["asOf"]["allYears"])
+        self.assertEqual(client.get("/api/invoicing/kpi/tresorerie/").json()["asOf"]["folder"], "CRJETC-26")
+        detail = client.get("/api/invoicing/kpi/chantiers/CAM/", {"year": 2025}).json()
+        self.assertEqual({a["code"]: a["amount"] for a in detail["accounts"]}, {"705100": 500, "605700": 200})
+        for section in kpi_sections():
+            response = client.get(f"/api/invoicing/kpi/{section}/", {"year": 2020})
+            self.assertEqual(response.status_code, 200, (section, response.content[:200]))
+
     def test_debts_without_loans(self):
         data = kpi.debts(self.folder)
         self.assertEqual((data["supplierDebt"], data["customerReceivables"], data["net"]), (908, 1080, 172))

@@ -154,7 +154,7 @@ const mapStatusToTranslation = (status: string, t: any) => {
   return t(translationKey);
 };
 
-export default function InvoicesInsights() {
+export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
   const { t } = useTranslation('invoice-insights');
   const [loading, setLoading] = useState(true);
   const [allOutstandingInvoicesLoading, setAllOutstandingInvoicesLoading] =
@@ -194,6 +194,7 @@ export default function InvoicesInsights() {
           `${API_BASE}/api/invoicing/dashboard/invoice-insights/`,
           {
             withCredentials: true,
+            params: { year },
           }
         );
 
@@ -254,7 +255,7 @@ export default function InvoicesInsights() {
     };
 
     fetchInsights();
-  }, [t]);
+  }, [t, year]);
 
   // Chart configuration with smaller text
   const chartConfig = {

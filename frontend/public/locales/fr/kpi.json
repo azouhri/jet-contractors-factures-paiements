@@ -8,6 +8,10 @@
     "results": "Résultats",
     "quality": "Qualité des données"
   },
+  "filter": {
+    "label": "Année",
+    "all": "Toutes les années"
+  },
   "common": {
     "how": "Mode de calcul",
     "no_data_title": "Aucune donnée comptable",
@@ -19,7 +23,9 @@
     "balance": "Solde",
     "amount": "Montant",
     "days_one": "{{count}} jour",
-    "days_other": "{{count}} jours"
+    "days_other": "{{count}} jours",
+    "no_data_year": "Aucun dossier Hypersoft importé pour l'exercice {{year}}. Importez-le depuis la page Import Hypersoft ou choisissez une autre année.",
+    "all_years_note": "Toutes les années : soldes du dossier le plus récent, flux additionnés sur tous les exercices."
   },
   "treasury": {
     "total": "Trésorerie totale",
@@ -197,7 +203,11 @@
       "produits_financiers": "Produits financiers",
       "hao": "Résultat hors activités ordinaires",
       "impot_resultat": "Impôt sur le résultat"
-    }
+    },
+    "yearly": "Évolution par exercice",
+    "yearly_info": "Total de chaque exercice importé, calculé à partir des soldes mensuels des comptes de classes 6, 7 et 8 (écritures de clôture exclues).",
+    "table_yearly": "Soldes intermédiaires de gestion par exercice",
+    "total": "Total"
   },
   "quality": {
     "last_sync": "Dernier import Hypersoft",

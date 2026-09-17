@@ -116,7 +116,11 @@ interface AdvanceLifecycle {
   currency?: string;
 }
 
-export default function LifecycleInsights() {
+/** Date that places a document in a year: invoice date, payment date, else creation date. */
+const documentYear = (doc: any): string =>
+  String(doc.invoice_date || doc.payment_date || doc.created_at || '').slice(0, 4);
+
+export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
   const { t } = useTranslation('lifecycle');
   const [activeTab, setActiveTab] = useState('invoices');
   const [invoiceLifecycles, setInvoiceLifecycles] = useState<
@@ -171,11 +175,15 @@ export default function LifecycleInsights() {
       setLoading(true);
       try {
         // Get all documents
-        const [invoices, payments, advances] = await Promise.all([
+        const [allInvoices, allPayments, allAdvances] = await Promise.all([
           invoicesApi.getAll(),
           paymentsApi.getAll(),
           advancesApi.getAll(),
         ]);
+        const inYear = (doc: any) => year === 'all' || documentYear(doc) === year;
+        const invoices = allInvoices.filter(inYear);
+        const payments = allPayments.filter(inYear);
+        const advances = allAdvances.filter(inYear);
 
         // Prepare object IDs for bulk status history request
         const objectIds = [
@@ -210,7 +218,7 @@ export default function LifecycleInsights() {
     };
 
     fetchAllDocuments();
-  }, [t]);
+  }, [t, year]);
 
   // Process invoice data using the bulk history data
   const processInvoiceData = (

@@ -27,6 +27,8 @@ import { appLocale, formatDate, formatDateTime } from '@/lib/utils';
 
 export interface AsOf {
   available: boolean;
+  year?: number | null;
+  allYears?: boolean;
   folder?: string;
   fiscalYear?: number;
   lastEntryDate?: string;
@@ -34,8 +36,15 @@ export interface AsOf {
   hasOpeningEntries?: boolean;
 }
 
-/** Loads /api/invoicing/kpi/<section>/ once. */
-export function useKpi<T>(section: string) {
+/** Year filter value: "all" or a year ("2025"). */
+export type YearFilter = string;
+export const ALL_YEARS = 'all';
+
+/** Query parameters of the year filter. */
+export const yearParams = (year: YearFilter) => ({ year: year || ALL_YEARS });
+
+/** Loads /api/invoicing/kpi/<section>/ for the selected year. */
+export function useKpi<T>(section: string, year: YearFilter = ALL_YEARS) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -43,14 +52,14 @@ export function useKpi<T>(section: string) {
     let active = true;
     setLoading(true);
     axios
-      .get(`${API_BASE}/api/invoicing/kpi/${section}/`, { withCredentials: true })
+      .get(`${API_BASE}/api/invoicing/kpi/${section}/`, { withCredentials: true, params: yearParams(year) })
       .then((response) => active && setData(response.data))
       .catch(() => active && setFailed(true))
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [section]);
+  }, [section, year]);
   return { data, loading, failed };
 }
 
@@ -103,12 +112,15 @@ export function DataAsOf({ asOf }: { asOf?: AsOf | null }) {
       <Alert>
         <AlertTriangle className="h-4 w-4" />
         <AlertTitle>{t('common.no_data_title')}</AlertTitle>
-        <AlertDescription>{t('common.no_data')}</AlertDescription>
+        <AlertDescription>
+          {asOf.year ? t('common.no_data_year', { year: asOf.year }) : t('common.no_data')}
+        </AlertDescription>
       </Alert>
     );
   }
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+      {asOf.allYears && <span className="font-semibold">{t('common.all_years_note')}</span>}
       <span>
         {t('common.as_of', {
           date: formatDate(asOf.lastEntryDate),

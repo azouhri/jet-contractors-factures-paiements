@@ -16,6 +16,8 @@ import {
   LoadingBlock,
   fcfa,
   useKpi,
+  YearFilter,
+  yearParams,
 } from '@/components/dashboard/kpi/common';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -83,11 +85,11 @@ function DeadlineEditor({ obligation, onSaved }: { obligation: Obligation; onSav
   );
 }
 
-export default function TaxesTab() {
+export default function TaxesTab({ year }: { year: YearFilter }) {
   const { t } = useTranslation('kpi');
   const { isAdmin } = useRole();
   const [version, setVersion] = useState(0);
-  const { data, loading, failed } = useKpi<Taxes>(`fiscalite`);
+  const { data, loading, failed } = useKpi<Taxes>(`fiscalite`, year);
   const [obligations, setObligations] = useState<Obligation[]>([]);
 
   useEffect(() => {
@@ -97,9 +99,10 @@ export default function TaxesTab() {
   useEffect(() => {
     if (version === 0) return;
     axios
-      .get(`${API_BASE}/api/invoicing/kpi/fiscalite/`, { withCredentials: true })
+      .get(`${API_BASE}/api/invoicing/kpi/fiscalite/`, { withCredentials: true, params: yearParams(year) })
       .then((response) => setObligations(response.data.obligations || []))
       .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [version]);
 
   if (loading) return <LoadingBlock />;

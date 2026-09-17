@@ -4,6 +4,9 @@ and from the application's invoices. SYSCOHADA account classes throughout; amoun
 
 "Current folder" = the most recent fiscal year loaded. Balances of a folder include its
 opening entries ("report à nouveau"); a folder without them only holds the year's movements.
+Year filter: one fiscal year = that folder. All years: balances are those of the most recent
+folder (a balance already carries the previous years); flows (results, sites, purchases) are
+added up across folders, or shown year by year.
 Closing entries (journal "Résultat de la période") are excluded from income statement figures.
 """
 
@@ -58,6 +61,14 @@ PNL_FAMILIES = [
 
 def current_folder() -> Optional[HypersoftFolder]:
     return HypersoftFolder.objects.exclude(fiscal_year=None).order_by('-fiscal_year', '-imported_at').first()
+
+
+def folder_for_year(year: int) -> Optional[HypersoftFolder]:
+    return HypersoftFolder.objects.filter(fiscal_year=year).order_by('-imported_at').first()
+
+
+def all_folders() -> List[HypersoftFolder]:
+    return list(HypersoftFolder.objects.exclude(fiscal_year=None).order_by('fiscal_year', 'imported_at'))
 
 
 def previous_folder(folder: HypersoftFolder) -> Optional[HypersoftFolder]:
@@ -333,19 +344,24 @@ def taxes(folder, today: Optional[date] = None) -> dict:
 
 # ----------------------------------------------------------------------------- D. sites
 
-def _pnl_by_site(folder):
-    rows = (HypersoftAccountBalance.objects.filter(folder=folder, is_closing=False)
+def _pnl_by_site(folders):
+    rows = (HypersoftAccountBalance.objects.filter(folder__in=folders, is_closing=False)
             .filter(Q(account_code__startswith='6') | Q(account_code__startswith='7'))
             .values('site_code', 'account_code').annotate(balance=Sum('balance')))
     return rows
 
 
-def sites(folder) -> dict:
+def _site_folders(folder, all_years: bool):
+    return all_folders() if all_years else [folder]
+
+
+def sites(folder, all_years: bool = False) -> dict:
+    """Income, costs and margin per site; `all_years`: added up over every folder."""
     if folder is None:
         return {'asOf': data_as_of(None)}
     names = dict(HypersoftSite.objects.values_list('code', 'name'))
     totals = defaultdict(lambda: {'costs': ZERO, 'revenue': ZERO})
-    for row in _pnl_by_site(folder):
+    for row in _pnl_by_site(_site_folders(folder, all_years)):
         site = row['site_code'] or ''
         if row['account_code'].startswith('6'):
             totals[site]['costs'] += row['balance']
@@ -362,8 +378,8 @@ def sites(folder) -> dict:
     return {'asOf': data_as_of(folder), 'sites': result, 'topLosses': losses}
 
 
-def site_detail(folder, site_code: str) -> dict:
-    rows = [r for r in _pnl_by_site(folder) if (r['site_code'] or '') == site_code]
+def site_detail(folder, site_code: str, all_years: bool = False) -> dict:
+    rows = [r for r in _pnl_by_site(_site_folders(folder, all_years)) if (r['site_code'] or '') == site_code]
     names = account_names(r['account_code'] for r in rows)
     accounts = [{'code': r['account_code'], 'name': names.get(r['account_code'], r['account_code']),
                  'kind': 'charge' if r['account_code'].startswith('6') else 'produit',
@@ -442,6 +458,32 @@ def results(folder) -> dict:
             'comparison': comparison}
 
 
+def results_by_year() -> dict:
+    """Income statement of every folder, one row per fiscal year (closing entries excluded)."""
+    folders = all_folders()
+    if not folders:
+        return {'asOf': data_as_of(None)}
+    years = {}
+    for folder in folders:
+        total = years.setdefault(folder.fiscal_year, defaultdict(Decimal))
+        for values in monthly_pnl(folder).values():
+            for k, v in values.items():
+                total[k] += v
+    used = {k for values in years.values() for k, v in values.items() if v}
+    families = [{'key': k, 'label': label} for k, label, _, _ in PNL_FAMILIES if k in used]
+    overall = defaultdict(Decimal)
+    rows = []
+    for year, values in sorted(years.items()):
+        for k, v in values.items():
+            overall[k] += v
+        rows.append({'month': str(year), **{k: num(values.get(k)) for k in used},
+                     **{k: num(v) for k, v in intermediate_balances(values).items()}})
+    return {'asOf': data_as_of(folders[-1]), 'byYear': True, 'families': families, 'months': rows,
+            'ytd': {**{k: num(overall[k]) for k in used},
+                    **{k: num(v) for k, v in intermediate_balances(overall).items()}},
+            'comparison': None}
+
+
 # ----------------------------------------------------------------------------- B. forecast
 
 def forecast(folder, today: Optional[date] = None, weeks: int = 13) -> dict:
@@ -498,7 +540,9 @@ def forecast(folder, today: Optional[date] = None, weeks: int = 13) -> dict:
 
 # ----------------------------------------------------------------------------- H. suppliers
 
-def suppliers_kpi(folder, window_days: int = 365) -> dict:
+def suppliers_kpi(folder, window_days: int = 365, all_years: bool = False) -> dict:
+    """Payment delay (from `folder`), main suppliers, spending by type and by item;
+    `all_years`: purchases added up over every folder."""
     if folder is None:
         return {'asOf': data_as_of(None)}
     ref = reference_date(folder)
@@ -513,7 +557,9 @@ def suppliers_kpi(folder, window_days: int = 365) -> dict:
     history_days = min(window_days, (ref - min(f.first_entry_date or ref for f in folders)).days + 1)
     dpo = round(float(payables) / float(purchases) * history_days) if purchases else None
 
-    year_qs = (HypersoftEntry.objects.filter(folder=folder, is_closing=False, account_code__startswith=SUPPLIER_ACCOUNT_PREFIX)
+    flow_folders = all_folders() if all_years else [folder]
+    year_qs = (HypersoftEntry.objects.filter(folder__in=flow_folders, is_closing=False,
+                                             account_code__startswith=SUPPLIER_ACCOUNT_PREFIX)
                .exclude(journal=OPENING_JOURNAL))
     per_supplier = list(year_qs.values('account_code').annotate(amount=Sum('credit')).order_by('-amount'))
     total_year = sum((r['amount'] or ZERO for r in per_supplier), ZERO)
@@ -523,15 +569,17 @@ def suppliers_kpi(folder, window_days: int = 365) -> dict:
                      .values_list('default_gl', 'legal_name'))
     top10 = sum((r['amount'] or ZERO for r in top), ZERO)
 
-    categories = (HypersoftAccountBalance.objects.filter(folder=folder, is_closing=False)
+    categories = (HypersoftAccountBalance.objects.filter(folder__in=flow_folders, is_closing=False)
                   .filter(_prefix_q(('60', '61', '62', '63'))).values('account_code').annotate(amount=Sum('balance')))
     by_group = defaultdict(Decimal)
     for row in categories:
         by_group[row['account_code'][:3]] += row['amount']
     group_names = account_names(by_group)
 
-    year = folder.fiscal_year
-    articles = (InvoiceLine.objects.filter(invoice__invoice_date__year=year).exclude(invoice__status=dm.DRAFT_STATUS)
+    lines = InvoiceLine.objects.exclude(invoice__status=dm.DRAFT_STATUS)
+    if not all_years:
+        lines = lines.filter(invoice__invoice_date__year=folder.fiscal_year)
+    articles = (lines
                 .values('article__code', 'article__name')
                 .annotate(amount=Sum(dm.xof_expression('amount_ht', 'invoice__fx_rate'))).order_by('-amount')[:15])
     return {
@@ -626,9 +674,13 @@ def _days(start, end) -> Optional[float]:
     return max(0.0, (end - start).total_seconds() / 86400)
 
 
-def workflow(today=None) -> dict:
+def workflow(year: Optional[int] = None) -> dict:
+    """Processing times of invoices entered in the application; `year`: invoices dated that year."""
     now = timezone.now()
-    invoices = (Invoice.objects.exclude(lines__code_art=IMPORT_ARTICLE_CODE).distinct()
+    invoices = Invoice.objects.exclude(lines__code_art=IMPORT_ARTICLE_CODE)
+    if year:
+        invoices = invoices.filter(invoice_date__year=year)
+    invoices = (invoices.distinct()
                 .values('id', 'status', 'created_at', 'validated_at', 'approved_at', 'paid_partial_at', 'paid_full_at',
                         'remaining_amount', 'fx_rate'))
     durations = defaultdict(list)

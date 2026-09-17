@@ -8,6 +8,10 @@
     "results": "Results",
     "quality": "Data quality"
   },
+  "filter": {
+    "label": "Year",
+    "all": "All years"
+  },
   "common": {
     "how": "How it is calculated",
     "no_data_title": "No accounting data",
@@ -19,7 +23,9 @@
     "balance": "Balance",
     "amount": "Amount",
     "days_one": "{{count}} day",
-    "days_other": "{{count}} days"
+    "days_other": "{{count}} days",
+    "no_data_year": "No Hypersoft folder imported for fiscal year {{year}}. Import it from the Hypersoft import page or choose another year.",
+    "all_years_note": "All years: balances of the most recent folder, flows added up over every fiscal year."
   },
   "treasury": {
     "total": "Total cash",
@@ -197,7 +203,11 @@
       "produits_financiers": "Financial income",
       "hao": "Non-ordinary result",
       "impot_resultat": "Income tax"
-    }
+    },
+    "yearly": "Trend by fiscal year",
+    "yearly_info": "Total of each imported fiscal year, from the monthly balances of class 6, 7 and 8 accounts (closing entries excluded).",
+    "table_yearly": "Intermediate balances by fiscal year",
+    "total": "Total"
   },
   "quality": {
     "last_sync": "Last Hypersoft import",

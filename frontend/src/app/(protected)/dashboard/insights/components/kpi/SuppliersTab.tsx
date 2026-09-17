@@ -14,6 +14,7 @@ import {
   fcfa,
   percent,
   useKpi,
+  YearFilter,
 } from '@/components/dashboard/kpi/common';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -44,10 +45,10 @@ interface Advances {
   total?: number;
 }
 
-export default function SuppliersTab() {
+export default function SuppliersTab({ year }: { year: YearFilter }) {
   const { t } = useTranslation('kpi');
-  const { data, loading, failed } = useKpi<Suppliers>('fournisseurs');
-  const advances = useKpi<Advances>('avances-fournisseurs');
+  const { data, loading, failed } = useKpi<Suppliers>('fournisseurs', year);
+  const advances = useKpi<Advances>('avances-fournisseurs', year);
 
   if (loading) return <LoadingBlock />;
   if (failed || !data) return <LoadFailed />;
@@ -185,7 +186,7 @@ export default function SuppliersTab() {
         </KpiCard>
       )}
 
-      <SuppliersInsights />
+      <SuppliersInsights year={year} />
     </div>
   );
 }

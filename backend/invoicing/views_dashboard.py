@@ -1,11 +1,17 @@
 """
 Management dashboard endpoints (admin and managers). Rules in dashboard_metrics.py.
+
+Query parameter `year`: a calendar year (invoice date) or "all"; without it, the last
+`months` calendar months (default 12).
 """
 
 from collections import defaultdict
+from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
+from typing import List, Optional
 
-from django.db.models import Count, Sum
+from django.db.models import Count, Max, Min, Sum
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
@@ -21,6 +27,41 @@ STATUS_FR = {
     'draft': 'Brouillon', 'validated': 'Validée', 'approved': 'Approuvée', 'liability_posted': 'Comptabilisée',
     'paid_partial': 'Partiellement payée', 'paid_full': 'Entièrement payée', 'payment_posted': 'Paiement comptabilisé',
 }
+
+
+MAX_MONTHS = 60
+
+
+@dataclass
+class Period:
+    year: Optional[int]          # None: all years, or the last months
+    start: Optional[date]        # None: no lower bound
+    end: Optional[date]          # None: no upper bound
+    months: List[date]           # months shown in the monthly trend
+
+    def filter(self, queryset, field: str):
+        if self.start:
+            queryset = queryset.filter(**{f'{field}__gte': self.start})
+        if self.end:
+            queryset = queryset.filter(**{f'{field}__lte': self.end})
+        return queryset
+
+
+def _period(request, today) -> Period:
+    if 'year' not in request.query_params:
+        starts = dm.month_starts(_months_param(request), today)
+        return Period(None, starts[0], None, starts)
+    year = dm.parse_year(request.query_params.get('year'))
+    if year:
+        return Period(year, date(year, 1, 1), date(year, 12, 31), [date(year, m, 1) for m in range(1, 13)])
+    bounds = Invoice.objects.exclude(dm.carried_over_q()).aggregate(first=Min('invoice_date'), last=Max('invoice_date'))
+    month = (bounds['first'] or today).replace(day=1)
+    last = (bounds['last'] or today).replace(day=1)
+    months = []
+    while month <= last:
+        months.append(month)
+        month = dm.add_months(month, 1)
+    return Period(None, None, None, months[-MAX_MONTHS:])
 
 
 def _months_param(request, default=12) -> int:
@@ -39,10 +80,10 @@ def _month_name(day) -> str:
     return f"{MONTHS_FR[day.month - 1]} {day.year}"
 
 
-def monthly_invoices(months: int, today):
+def monthly_invoices(period: Period):
     """Invoices received per calendar month (by invoice date), in XOF; carried-over ones excluded."""
-    starts = dm.month_starts(months, today)
-    rows = (Invoice.objects.filter(invoice_date__gte=starts[0], invoice_date__lte=dm.end_of_month(today))
+    starts = period.months
+    rows = (Invoice.objects.filter(invoice_date__gte=starts[0], invoice_date__lte=dm.end_of_month(starts[-1]))
             .exclude(dm.carried_over_q())
             .annotate(month=TruncMonth('invoice_date'))
             .values('month')
@@ -54,6 +95,10 @@ def monthly_invoices(months: int, today):
         result.append({'month': _month_name(start), 'monthKey': dm.month_label(start),
                        'count': row.get('count', 0), 'amount': dm.as_number(row.get('amount'))})
     return result
+
+
+def _in_year(queryset, year, field='invoice_date'):
+    return queryset.filter(**{f'{field}__year': year}) if year else queryset
 
 
 def _currency_rows(items):
@@ -84,10 +129,9 @@ def _numbers(row: dict) -> dict:
 @permission_classes([IsAuthenticated, IsManagementViewer])
 def dashboard_insights(request):
     """Overview tab: amounts owed, due and overdue, statuses, monthly trend, top suppliers."""
-    months = _months_param(request)
     today = _today()
-    start = dm.period_start(months, today)
-    items = dm.open_invoices(today)
+    period = _period(request, today)
+    items = dm.open_invoices(today, year=period.year)
 
     outstanding = sum((i.remaining_xof for i in items), Decimal(0))
     overdue = [i for i in items if i.overdue]
@@ -95,7 +139,7 @@ def dashboard_insights(request):
     not_due = [i for i in items if i.bucket == dm.AGING_NOT_DUE]
     currency_rows = _currency_rows(items)
 
-    drafts = Invoice.objects.filter(status=dm.DRAFT_STATUS).aggregate(
+    drafts = _in_year(Invoice.objects.filter(status=dm.DRAFT_STATUS), period.year).aggregate(
         count=Count('id'), amount=Sum(dm.xof_expression('total_ttc', 'fx_rate')))
 
     this_month = today.replace(day=1)
@@ -104,7 +148,7 @@ def dashboard_insights(request):
                 .exclude(status=dm.DRAFT_STATUS)
                 .aggregate(total=Sum(dm.xof_expression('total_ttc', 'fx_rate')))['total'])
 
-    top_suppliers = (Invoice.objects.filter(invoice_date__gte=start).exclude(status=dm.DRAFT_STATUS)
+    top_suppliers = (period.filter(Invoice.objects.all(), 'invoice_date').exclude(status=dm.DRAFT_STATUS)
                      .values('supplier__legal_name')
                      .annotate(amount=Sum(dm.xof_expression('total_ttc', 'fx_rate')))
                      .order_by('-amount')[:5])
@@ -116,12 +160,14 @@ def dashboard_insights(request):
     issued = advances['issued'] or Decimal(0)
 
     def distribution(queryset, date_field):
-        rows = (queryset.filter(**{f'{date_field}__gte': start}).values('status')
+        rows = (period.filter(queryset, date_field).values('status')
                 .annotate(count=Count('id')).order_by('status'))
         return [{'name': r['status'], 'value': r['count']} for r in rows]
 
     return Response({
-        'periodStart': start,
+        'periodStart': period.start,
+        'year': period.year,
+        'years': dm.available_years(),
         'invoiceStatusData': distribution(Invoice.objects.all(), 'invoice_date'),
         'paymentStatusData': distribution(PaymentBatch.objects.all(), 'payment_date'),
         'advanceStatusData': distribution(Advance.objects.all(), 'payment_date'),
@@ -131,7 +177,7 @@ def dashboard_insights(request):
         'currencyTable': [_numbers(r) for r in currency_rows],
         'dueCurrencyDistribution': [{'name': f"{r['currency']} - {r['name']}", 'value': dm.as_number(r['due'])}
                                     for r in currency_rows if r['due']],
-        'monthlyInvoiceData': monthly_invoices(months, today),
+        'monthlyInvoiceData': monthly_invoices(period),
         'topSuppliersData': [{'supplier': r['supplier__legal_name'], 'amount': dm.as_number(r['amount'])}
                              for r in top_suppliers],
         'metrics': {
@@ -160,7 +206,8 @@ def dashboard_insights(request):
 @permission_classes([IsAuthenticated, IsManagementViewer])
 def overdue_amounts(request):
     """Overdue amounts (due date before today), in XOF and per currency."""
-    items = [i for i in dm.open_invoices(_today()) if i.overdue]
+    year = dm.parse_year(request.query_params.get('year'))
+    items = [i for i in dm.open_invoices(_today(), year=year) if i.overdue]
     rows = _currency_rows(items)
     return Response({
         'overdueCurrencyDistribution': [{'name': f"{r['currency']} - {r['name']}", 'value': dm.as_number(r['overdue'])}
@@ -192,10 +239,9 @@ def _overdue_row(item):
 @permission_classes([IsAuthenticated, IsManagementViewer])
 def invoice_insights(request):
     """Invoices tab: aging, overdue list, supplier exposure, spend by account, amounts by status."""
-    months = _months_param(request)
     today = _today()
-    start = dm.period_start(months, today)
-    items = dm.open_invoices(today)
+    period = _period(request, today)
+    items = dm.open_invoices(today, year=period.year)
 
     buckets = {name: {'bucket': name, 'count': 0, 'amount': Decimal(0)} for name in dm.AGING_BUCKETS}
     exposure = defaultdict(Decimal)
@@ -213,13 +259,13 @@ def invoice_insights(request):
     overdue.sort(key=lambda i: -i.remaining_xof)
     overdue_rows = [_overdue_row(i) for i in overdue]
 
-    gl_rows = (InvoiceLine.objects.filter(invoice__invoice_date__gte=start)
+    gl_rows = (period.filter(InvoiceLine.objects.all(), 'invoice__invoice_date')
                .exclude(invoice__status=dm.DRAFT_STATUS)
                .values('gl_account__code', 'gl_account__name')
                .annotate(amount=Sum(dm.xof_expression('amount_ht', 'invoice__fx_rate')))
                .order_by('-amount')[:10])
 
-    by_status = (Invoice.objects.values('status')
+    by_status = (_in_year(Invoice.objects.all(), period.year).values('status')
                  .annotate(count=Count('id'), amount=Sum(dm.xof_expression('remaining_amount', 'fx_rate'))))
     status_rows = sorted(({'status': r['status'], 'status_display': STATUS_FR.get(r['status'], r['status']),
                            'count': r['count'], 'amount': dm.as_number(r['amount'])} for r in by_status),
@@ -229,9 +275,10 @@ def invoice_insights(request):
                  'amount': dm.as_number(overdue_by_status[r['status']]['amount'])} for r in status_rows]
 
     return Response({
-        'periodStart': start,
+        'periodStart': period.start,
+        'year': period.year,
         'agingBuckets': [{**b, 'amount': dm.as_number(b['amount'])} for b in buckets.values()],
-        'monthlyTrends': monthly_invoices(months, today),
+        'monthlyTrends': monthly_invoices(period),
         'topOutstandingInvoices': overdue_rows[:5],
         'allOutstandingInvoices': overdue_rows,
         'supplierExposure': [{'supplier': name, 'amount': dm.as_number(amount)}
@@ -252,7 +299,7 @@ def invoice_insights(request):
 def supplier_insights(request):
     """Suppliers: exposure in XOF, credit limits (when any), average delay."""
     today = _today()
-    items = dm.open_invoices(today)
+    items = dm.open_invoices(today, year=dm.parse_year(request.query_params.get('year')))
     per_supplier = {}
     for item in items:
         supplier = item.invoice.supplier

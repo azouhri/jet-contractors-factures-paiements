@@ -15,6 +15,7 @@ import {
   fcfa,
   monthName,
   useKpi,
+  YearFilter,
 } from '@/components/dashboard/kpi/common';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -40,9 +41,9 @@ interface Customers {
   dso?: { value: number | null; windowDays: number; sales: number; trend: Array<{ month: string; dso: number | null }> };
 }
 
-export default function CustomersTab() {
+export default function CustomersTab({ year }: { year: YearFilter }) {
   const { t } = useTranslation('kpi');
-  const { data, loading, failed } = useKpi<Customers>('clients');
+  const { data, loading, failed } = useKpi<Customers>('clients', year);
 
   if (loading) return <LoadingBlock />;
   if (failed || !data) return <LoadFailed />;
