@@ -879,7 +879,7 @@ export default function NewInvoicePage() {
                   <h3 className="text-md font-medium mb-2">
                     {t('detail.invoice_document')}
                   </h3>
-                  <p className="text-xs text-gray-500 mb-2">
+                  <p className="text-xs text-muted-foreground mb-2">
                     {t('detail.document_required')}
                   </p>
 
@@ -955,14 +955,14 @@ export default function NewInvoicePage() {
                         </FormLabel>
                         <FormControl>
                           <div
-                            className={`border border-dashed rounded-md p-4 flex flex-col items-center justify-center bg-gray-50 h-[140px] ${
+                            className={`border border-dashed rounded-md p-4 flex flex-col items-center justify-center bg-muted/50 h-[140px] ${
                               form.formState.errors.document_uploaded
                                 ? 'border-destructive'
-                                : 'border-gray-300'
+                                : 'border-border'
                             }`}>
                             {!selectedFile ? (
                               <div className="space-y-2 text-center">
-                                <div className="mx-auto h-10 w-10 text-gray-400 flex items-center justify-center">
+                                <div className="mx-auto h-10 w-10 text-muted-foreground flex items-center justify-center">
                                   <File
                                     className={`h-6 w-6 ${
                                       form.formState.errors.document_uploaded
@@ -971,10 +971,10 @@ export default function NewInvoicePage() {
                                     }`}
                                   />
                                 </div>
-                                <div className="flex text-sm text-gray-600">
+                                <div className="flex text-sm text-muted-foreground">
                                   <label
                                     htmlFor="file-upload"
-                                    className={`relative cursor-pointer bg-white rounded-md font-medium ${
+                                    className={`relative cursor-pointer bg-card rounded-md font-medium ${
                                       form.formState.errors.document_uploaded
                                         ? 'text-destructive hover:text-destructive/80'
                                         : 'text-primary hover:text-primary-600'
@@ -1003,7 +1003,7 @@ export default function NewInvoicePage() {
                                   className={`text-xs ${
                                     form.formState.errors.document_uploaded
                                       ? 'text-destructive'
-                                      : 'text-gray-500'
+                                      : 'text-muted-foreground'
                                   }`}>
                                   {t('detail.file_format')}
                                 </p>
@@ -1013,7 +1013,7 @@ export default function NewInvoicePage() {
                                 <p className="text-sm font-medium">
                                   {selectedFile.name}
                                 </p>
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs text-muted-foreground">
                                   {(selectedFile.size / 1024).toFixed(1)} KB
                                 </p>
                                 <Button

@@ -38,7 +38,7 @@ import {
 } from 'lucide-react';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import Image from 'next/image';
+import { JetLogo } from '@/components/brand/jet-logo';
 import { LoadingButton } from '@/components/ui/loading-button';
 import { NotificationCenter } from '@/components/ui/notification-center';
 
@@ -130,7 +130,7 @@ export function TopBar() {
   };
 
   return (
-    <div className="sticky top-0 z-50 w-full bg-sidebar text-white shadow-sm border-b-[3px] border-brand">
+    <div className="sticky top-0 z-50 w-full bg-sidebar text-white shadow-[0_1px_0_0_rgba(217,166,46,0.55),0_4px_12px_-6px_rgba(0,0,0,0.35)]">
       <div className="flex h-[61px] items-center justify-between px-4 w-full">
         <div className="flex items-center gap-4">
           {/* Mobile sidebar trigger */}
@@ -161,19 +161,10 @@ export function TopBar() {
 
           {/* Company name and sidebar toggle */}
           <div className="flex items-center gap-3">
-            <div className="relative h-9 w-[86px] rounded-md bg-white">
-              <Image
-                src="/logo.png"
-                alt={t('title')}
-                fill
-                sizes="86px"
-                className="object-contain p-1"
-                priority
-              />
-            </div>
-            <div className="hidden sm:block leading-tight">
-              <p className="text-base font-black tracking-tight">Jet Contractors</p>
-              <p className="text-[11px] text-white/60">{t('subtitle')}</p>
+            <JetLogo tone="light" className="h-11 w-auto" />
+            <div className="hidden lg:block leading-tight border-l border-white/15 pl-3">
+              <p className="text-[13px] font-bold text-white">{t('subtitle')}</p>
+              <p className="text-[11px] text-white/55">Jet Contractors</p>
             </div>
             <Button
               variant="ghost"
@@ -190,14 +181,14 @@ export function TopBar() {
           </div>
 
           {/* Page Title with Icon - Moved to the left, no background */}
-          <div className="hidden md:flex items-center ml-4 pl-5 border-l border-white/15">
+          <div className="hidden md:flex items-center ml-2 pl-4 border-l border-white/15">
             <span className="text-brand">{getPageIcon()}</span>
-            <h1 className="text-lg font-bold">{getPageTitle()}</h1>
+            <h1 className="text-base font-bold text-white">{getPageTitle()}</h1>
           </div>
         </div>
 
         {/* Right side items */}
-        <div className="flex items-center gap-1 md:gap-2 [&_button]:text-white/85 [&_button:hover]:bg-white/10 [&_button:hover]:text-white">
+        <div className="flex items-center gap-1 md:gap-2 [&_button]:border-0! [&_button]:bg-transparent! [&_button]:text-white/85! [&_button]:shadow-none! [&_button:hover]:bg-white/10 [&_button:hover]:text-white [&_svg]:text-current">
           {/* Notifications */}
           <NotificationCenter />
 
@@ -233,8 +224,8 @@ export function TopBar() {
               <Button
                 variant="ghost"
                 className="relative h-9 px-2 flex items-center gap-2 rounded-full">
-                <Avatar className="h-8 w-8 ring-2 ring-brand">
-                  <AvatarFallback className="bg-brand text-brand-foreground font-bold">
+                <Avatar className="h-8 w-8 ring-1 ring-brand/70">
+                  <AvatarFallback className="bg-white/10 text-white font-bold">
                     {user?.name?.charAt(0) || <User className="h-4 w-4" />}
                   </AvatarFallback>
                 </Avatar>

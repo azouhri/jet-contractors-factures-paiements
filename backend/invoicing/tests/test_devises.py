@@ -29,7 +29,7 @@ class CurrencyApiTests(TestCase):
     def test_existing_currency_gets_a_clear_message(self):
         response = self.post(code="eur")
         self.assertEqual(response.status_code, 400)
-        self.assertIn("existe deja", response.json()["code"][0])
+        self.assertIn("existe déjà", response.json()["code"][0])
 
     def test_invalid_code(self):
         self.assertEqual(self.post(code="E1R").status_code, 400)
@@ -39,4 +39,4 @@ class CurrencyApiTests(TestCase):
         self.assertEqual(response.status_code, 200, response.content)
         response = self.client.delete("/api/invoicing/currencies/XOF/")
         self.assertEqual(response.status_code, 400)
-        self.assertIn("desactiver", response.json()["error"])
+        self.assertIn("désactiver", response.json()["error"])

@@ -13,7 +13,6 @@ import {
   FileText,
   Settings,
   CreditCard,
-  ChevronRight,
   Files,
   Banknote,
   ArrowUpDown,
@@ -209,7 +208,7 @@ export function SidebarNav() {
                       isActive={isActive}
                       asChild
                       tooltip={item.label}
-                      className="my-0.5 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-primary data-[active=true]:text-sidebar-primary-foreground data-[active=true]:font-bold">
+                      className="my-0.5 relative text-sidebar-foreground hover:bg-sidebar-accent hover:text-white data-[active=true]:bg-sidebar-accent data-[active=true]:text-white data-[active=true]:font-bold data-[active=true]:shadow-[inset_3px_0_0_0_var(--brand)] data-[active=true]:[&_svg]:text-brand">
                       <Link
                         href={item.href}
                         className="flex items-center justify-between">
@@ -219,9 +218,7 @@ export function SidebarNav() {
                             <span className="truncate">{item.label}</span>
                           )}
                         </div>
-                        {isExpanded && isActive && (
-                          <ChevronRight className="h-4 w-4" />
-                        )}
+
                       </Link>
                     </SidebarMenuButton>
                   );

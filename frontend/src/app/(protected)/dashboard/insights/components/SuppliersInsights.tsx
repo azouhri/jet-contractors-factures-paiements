@@ -1,4 +1,5 @@
 'use client';
+import { appLocale } from '@/lib/utils';
 
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -113,7 +114,7 @@ export default function SuppliersInsights() {
   };
 
   const formatCurrency = (value: number) => {
-    return value.toLocaleString(undefined, {
+    return value.toLocaleString(appLocale(), {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     });

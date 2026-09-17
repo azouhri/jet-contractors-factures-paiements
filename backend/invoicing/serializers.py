@@ -23,11 +23,11 @@ class CurrencySerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Le code doit comporter 3 lettres (norme ISO, ex. EUR, USD).")
         existing = Currency.objects.filter(code=code).first()
         if existing and (self.instance is None or self.instance.pk != code):
-            state = "active" if existing.active else "desactivee"
+            state = "active" if existing.active else "désactivée"
             raise serializers.ValidationError(
-                f"La devise {code} existe deja ({existing.name}, {state}) : la modifier dans la liste.")
+                f"La devise {code} existe déjà ({existing.name}, {state}) : la modifier dans la liste.")
         if self.instance is not None and self.instance.pk != code:
-            raise serializers.ValidationError("Le code d'une devise ne peut pas etre modifie.")
+            raise serializers.ValidationError("Le code d'une devise ne peut pas être modifié.")
         return code
 
     def validate_symbol(self, value):

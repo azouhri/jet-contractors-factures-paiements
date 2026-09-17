@@ -115,7 +115,7 @@ def to_host_path(container_path: str) -> str:
 def resolve_source(user_path: str) -> str:
     """Path typed by the user (Windows path under HYPERSOFT_SOURCE_DIR, or relative) -> container path."""
     if not source_configured():
-        raise SyncError("Le dossier Hypersoft du serveur n'est pas partage avec JetControl "
+        raise SyncError("Le dossier Hypersoft du serveur n'est pas partagé avec l'application "
                         "(HYPERSOFT_SOURCE_DIR dans .env).")
     typed = (user_path or "").strip().strip('"').replace("\\", "/").rstrip("/")
     if not typed:
@@ -132,11 +132,11 @@ def resolve_source(user_path: str) -> str:
     mount = os.path.realpath(source_mount())
     candidate = os.path.realpath(os.path.join(mount, rel))
     if candidate != mount and not candidate.startswith(mount + os.sep):
-        raise SyncError("Chemin refuse.")
+        raise SyncError("Chemin refusé.")
     if not os.path.isdir(candidate):
         raise SyncError(f"Dossier introuvable : {user_path}")
     if not is_company_folder(candidate):
-        raise SyncError(f"{user_path} n'est pas un dossier de societe Hypersoft "
+        raise SyncError(f"{user_path} n'est pas un dossier de société Hypersoft "
                         f"(fichiers attendus : {', '.join(n + '.FIC' for n in REQUIRED_FILES)}).")
     return candidate
 
@@ -174,7 +174,7 @@ def copy_to_work(source: str) -> str:
         raise SyncError(f"Copie impossible (fichier ouvert dans Hypersoft ?) : {exc}") from exc
     if not is_company_folder(staging):
         shutil.rmtree(staging, ignore_errors=True)
-        raise SyncError("La copie est incomplete : operation annulee, l'ancien dossier est conserve.")
+        raise SyncError("La copie est incomplète : opération annulée, l'ancien dossier est conservé.")
     for entry in os.listdir(base):
         path = os.path.join(base, entry)
         if path == staging:
@@ -265,7 +265,7 @@ def sync_suppliers(accounts, third_parties, origin: str, result: SyncResult):
     from invoicing.models import Currency, GLAccount, Supplier
     xof = Currency.objects.filter(code="XOF").first()
     if xof is None:
-        raise SyncError("Devise XOF absente de JetControl.")
+        raise SyncError("Devise XOF absente de l'application.")
     by_code = {tp.code.zfill(6): tp for tp in third_parties if tp.kind.strip().upper().startswith("F") and tp.code}
     subs = [a for a in accounts if a.code.startswith(SUPPLIER_PREFIX) and len(a.code) == SUPPLIER_CODE_LENGTH]
     existing = {s.code: s for s in Supplier.objects.all()}
@@ -325,7 +325,7 @@ def sync_articles(entries, names: Dict[str, str], result: SyncResult):
             continue
         gl = GLAccount.objects.filter(code=account).first()
         if gl is None:
-            result.anomalies.append(f"Article {account} non cree : compte absent du plan comptable")
+            result.anomalies.append(f"Article {account} non créé : compte absent du plan comptable")
             continue
         share = with_vat[account] / count
         rate = standard if share >= 0.5 else zero
@@ -333,7 +333,7 @@ def sync_articles(entries, names: Dict[str, str], result: SyncResult):
         Article.objects.create(
             code=account, name=f"{name[:88]} ({account})", type="product" if account.startswith("60") else "service",
             default_gl=gl, default_vat=rate, currency=xof, is_active=True,
-            description=f"Cree depuis Hypersoft : compte {account}, {count} facture(s), "
+            description=f"Créé depuis Hypersoft : compte {account}, {count} facture(s), "
                         f"{share:.0%} avec TVA recuperable")
         created += 1
         result.detail("Articles", [account, name, f"TVA {rate.rate} %", count])
@@ -423,14 +423,14 @@ def sync_invoices(rows, summary, user, result: SyncResult):
             targets[supplier.pk][found.pk] = remaining
         else:
             native += 1
-            result.detail("Factures", [supplier.code, found.invoice_number, "saisie dans JetControl, ignoree"])
+            result.detail("Factures", [supplier.code, found.invoice_number, "saisie dans l'application, ignorée"])
 
     # new invoices
     imported = import_rows(new_rows, user)
     for line in imported.lines:
         _, code, number, action, message = line
         if action == "ERREUR":
-            result.anomalies.append(f"Facture {code} {number} non importee : {message}")
+            result.anomalies.append(f"Facture {code} {number} non importée : {message}")
         result.detail("Factures", [code, number, action, message])
     result.counts["factures"] = {
         "hypersoft": len(rows), "deja_presentes": already, "saisies_jetcontrol": native,
@@ -441,7 +441,7 @@ def sync_invoices(rows, summary, user, result: SyncResult):
 
     # payments recorded in Hypersoft on invoices taken over from Hypersoft
     today = timezone.now().date()
-    note = (f"Regle dans Hypersoft : constate le {today:%d/%m/%Y} lors de la synchronisation "
+    note = (f"Réglé dans Hypersoft : constaté le {today:%d/%m/%Y} lors de la synchronisation "
             f"du dossier {os.path.basename(result.folder)}.")
     paid_invoices = settled = 0
     paid_total = Decimal("0")
@@ -484,10 +484,10 @@ def sync_invoices(rows, summary, user, result: SyncResult):
             paid_invoices += 1
             paid_total += amount_xof
             result.detail("Paiements", [inv.supplier_id, inv.invoice_number, float(amount_xof),
-                                        "soldee" if full else "partielle"])
+                                        "soldée" if full else "partielle"])
     for number in blocked:
-        result.anomalies.append(f"Facture {number} : payee dans Hypersoft mais dans un lot JetControl non paye, "
-                                "a verifier")
+        result.anomalies.append(f"Facture {number} : payée dans Hypersoft mais dans un lot de paiement non payé, "
+                                "à vérifier")
     result.counts["paiements"] = {"factures": paid_invoices, "soldees": settled, "montant": paid_total}
 
     for s in summary:
@@ -512,10 +512,10 @@ def synchronise(folder: str, user, execute: bool, report_path: str = None) -> Sy
     except (hf.HF55Error, OSError) as exc:
         raise SyncError(f"Lecture Hypersoft impossible : {exc}") from exc
     if not entries:
-        raise SyncError("Aucune ecriture lue dans MV.FIC : format de fichier non reconnu.")
+        raise SyncError("Aucune écriture lue dans MV.FIC : format de fichier non reconnu.")
     invalid = hf.invalid_amount_count() - invalid_before
     if invalid:
-        result.anomalies.append(f"{invalid} montants illisibles ignores dans MV.FIC")
+        result.anomalies.append(f"{invalid} montants illisibles ignorés dans MV.FIC")
     names = {a.code: a.name for a in accounts}
     rows, summary = extract_open_invoices(entries, names)
     origin = f"Importe d'Hypersoft ({os.path.basename(folder)}) le {date.today():%d/%m/%Y}"

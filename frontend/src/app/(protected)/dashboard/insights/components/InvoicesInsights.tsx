@@ -64,7 +64,7 @@ import {
 } from '@/components/ui/select';
 import { API_BASE } from '@/lib/config';
 
-import { formatDate } from '@/lib/utils';
+import { formatDate, appLocale } from '@/lib/utils';
 // Types
 interface InvoiceAgingBucket {
   bucket: string;
@@ -264,7 +264,7 @@ export default function InvoicesInsights() {
   };
 
   const formatCurrency = (value: number) => {
-    return value.toLocaleString(undefined, {
+    return value.toLocaleString(appLocale(), {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     });

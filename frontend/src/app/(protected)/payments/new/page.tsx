@@ -62,7 +62,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { formatDate } from '@/lib/utils';
+import { formatDate, appLocale } from '@/lib/utils';
 import {
   ArrowLeft,
   CreditCard,
@@ -418,13 +418,13 @@ export default function NewPaymentBatchPage() {
               <CardContent className="space-y-4">
                 {selectedCurrency ? (
                   <>
-                    <div className="bg-gray-50 p-4 rounded-md">
+                    <div className="bg-muted/50 p-4 rounded-md">
                       <h3 className="font-semibold mb-2">
                         {t('new.summary_section.overview')}
                       </h3>
                       <dl className="grid grid-cols-2 gap-4">
                         <div>
-                          <dt className="text-sm font-medium text-gray-500">
+                          <dt className="text-sm font-medium text-muted-foreground">
                             {t('new.summary_section.currency')}
                           </dt>
                           <dd className="text-lg font-semibold">
@@ -438,7 +438,7 @@ export default function NewPaymentBatchPage() {
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-sm font-medium text-gray-500">
+                          <dt className="text-sm font-medium text-muted-foreground">
                             {t('new.summary_section.total_amount')}
                           </dt>
                           <dd className="text-lg font-semibold">
@@ -447,11 +447,11 @@ export default function NewPaymentBatchPage() {
                                 (c) => c.code === selectedCurrency
                               )?.symbol
                             }{' '}
-                            {calculateTotalAmount().toLocaleString()}
+                            {calculateTotalAmount().toLocaleString(appLocale())}
                           </dd>
                         </div>
                         <div>
-                          <dt className="text-sm font-medium text-gray-500">
+                          <dt className="text-sm font-medium text-muted-foreground">
                             {t('new.summary_section.invoices_selected')}
                           </dt>
                           <dd className="text-lg font-semibold">
@@ -574,7 +574,7 @@ export default function NewPaymentBatchPage() {
                                       (c) => c.code === selectedCurrency
                                     )?.symbol
                                   }{' '}
-                                  {invoice.remaining_amount.toLocaleString()}
+                                  {invoice.remaining_amount.toLocaleString(appLocale())}
                                 </TableCell>
                               </TableRow>
                             ))}

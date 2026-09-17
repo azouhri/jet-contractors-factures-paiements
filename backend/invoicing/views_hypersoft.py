@@ -36,7 +36,7 @@ ANALYSIS_VALID_FOR = timedelta(hours=24)
 
 
 class CanSyncHypersoft(permissions.BasePermission):
-    message = "Reserve aux comptables et aux administrateurs."
+    message = "Réservé aux comptables et aux administrateurs."
 
     def has_permission(self, request, view):
         user = request.user
@@ -89,7 +89,7 @@ def _run(run_id, source=None):
             folder = sync.current_work_folder()
             if folder is None or os.path.basename(folder) != run.analysis.folder or \
                     sync.folder_signature(folder) != run.analysis.folder_signature:
-                raise sync.SyncError("Le dossier a change depuis l'analyse : relancer l'analyse.")
+                raise sync.SyncError("Le dossier a changé depuis l'analyse : relancer l'analyse.")
             _set(run_id, folder=os.path.basename(folder))
         run.refresh_from_db()
         _set(run_id, step="Lecture d'Hypersoft et comparaison" if run.kind == 'analyse' else "Import en cours")
@@ -97,7 +97,7 @@ def _run(run_id, source=None):
         result = sync.synchronise(folder, run.created_by, execute=(run.kind == 'import'), report_path=report)
         _set(run_id, status='done', step='', summary=result.as_summary(), report_file=report,
              finished_at=timezone.now(),
-             message="Analyse terminee : rien n'a ete enregistre." if run.kind == 'analyse' else "Import termine.")
+             message="Analyse terminée : rien n'a été enregistré." if run.kind == 'analyse' else "Import terminé.")
     except sync.SyncError as exc:
         _set(run_id, status='failed', step='', message=str(exc), finished_at=timezone.now())
     except Exception as exc:  # noqa: BLE001 - reported to the user, details in the log
@@ -117,7 +117,7 @@ class HypersoftSyncViewSet(viewsets.ViewSet):
 
     def _busy(self):
         HypersoftSync.objects.filter(status='running', created_at__lt=timezone.now() - STALE_AFTER).update(
-            status='failed', step='', message="Interrompu (redemarrage de l'application ?)", finished_at=timezone.now())
+            status='failed', step='', message="Interrompu (redémarrage de l'application ?)", finished_at=timezone.now())
         return HypersoftSync.objects.filter(status='running').exists()
 
     def list(self, request):
@@ -143,7 +143,7 @@ class HypersoftSyncViewSet(viewsets.ViewSet):
     @action(detail=False, methods=['post'])
     def analyser(self, request):
         if self._busy():
-            return Response({'error': "Une analyse ou un import est deja en cours."}, status=status.HTTP_409_CONFLICT)
+            return Response({'error': "Une analyse ou un import est déjà en cours."}, status=status.HTTP_409_CONFLICT)
         path = request.data.get('chemin', '')
         try:
             source = sync.resolve_source(path)
@@ -160,17 +160,17 @@ class HypersoftSyncViewSet(viewsets.ViewSet):
         if analysis is None:
             return Response({'error': 'Analyse introuvable'}, status=status.HTTP_404_NOT_FOUND)
         if analysis.status != 'done':
-            return Response({'error': "L'analyse n'est pas terminee."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': "L'analyse n'est pas terminée."}, status=status.HTTP_400_BAD_REQUEST)
         if analysis.created_at < timezone.now() - ANALYSIS_VALID_FOR:
             return Response({'error': "Analyse trop ancienne : la relancer."}, status=status.HTTP_400_BAD_REQUEST)
         latest = HypersoftSync.objects.filter(kind='analyse').first()
         if latest is None or latest.pk != analysis.pk:
-            return Response({'error': "Une analyse plus recente existe : importer celle-ci."},
+            return Response({'error': "Une analyse plus récente existe : importer celle-ci."},
                             status=status.HTTP_400_BAD_REQUEST)
         if analysis.imports.filter(status__in=('running', 'done')).exists():
-            return Response({'error': "Cette analyse a deja ete importee."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': "Cette analyse a déjà été importée."}, status=status.HTTP_400_BAD_REQUEST)
         if self._busy():
-            return Response({'error': "Une analyse ou un import est deja en cours."}, status=status.HTTP_409_CONFLICT)
+            return Response({'error': "Une analyse ou un import est déjà en cours."}, status=status.HTTP_409_CONFLICT)
         run = HypersoftSync.objects.create(kind='import', source_path=analysis.source_path, analysis=analysis,
                                            folder=analysis.folder, created_by=request.user, step="En attente")
         _start(run)

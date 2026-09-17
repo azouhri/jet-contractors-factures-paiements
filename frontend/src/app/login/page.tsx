@@ -8,7 +8,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/lib/auth-context';
 import { ApiError } from '@/lib/api';
-import Image from 'next/image';
+import { JetLogo } from '@/components/brand/jet-logo';
 import { Button } from '@/components/ui/button';
 import { LoadingButton } from '@/components/ui/loading-button';
 import { Input } from '@/components/ui/input';
@@ -102,16 +102,14 @@ function LoginForm() {
       <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-sidebar p-12 text-white">
         <div
           aria-hidden
-          className="absolute inset-0 opacity-[0.07]"
+          className="absolute inset-0 opacity-[0.04]"
           style={{
             backgroundImage:
               'repeating-linear-gradient(0deg, #ffffff 0 2px, transparent 2px 22px)',
           }}
         />
         <div className="relative">
-          <div className="inline-flex rounded-lg bg-white/95 px-4 py-3 shadow-sm">
-            <Image src="/logo.png" alt="Jet Contractors" width={148} height={42} priority />
-          </div>
+          <JetLogo tone="light" className="h-16 w-auto" />
         </div>
         <div className="relative max-w-md space-y-5">
           <span className="block h-1 w-16 rounded-full bg-brand" />
@@ -160,7 +158,7 @@ function LoginForm() {
 
         <div className="w-full max-w-sm space-y-8">
           <div className="lg:hidden flex justify-center">
-            <Image src="/logo.png" alt="Jet Contractors" width={148} height={42} priority />
+            <JetLogo tone="dark" className="h-16 w-auto" />
           </div>
           <div className="space-y-2">
             <h2 className="text-3xl font-black text-foreground">{t('title')}</h2>

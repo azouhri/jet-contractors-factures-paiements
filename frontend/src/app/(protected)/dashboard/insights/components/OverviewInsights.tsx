@@ -1,4 +1,5 @@
 'use client';
+import { appLocale } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -303,7 +304,7 @@ export default function OverviewInsights() {
                 title={t('metrics.total_outstanding')}
                 value={`${
                   data.metrics.outstandingAmount
-                    ? data.metrics.outstandingAmount.toLocaleString()
+                    ? data.metrics.outstandingAmount.toLocaleString(appLocale())
                     : '0'
                 } XOF`}
                 description={t('metrics.total_outstanding_desc')}
@@ -380,7 +381,7 @@ export default function OverviewInsights() {
                 title="Total des Montants Échus"
                 value={`${(
                   overdueData.totalOverdueAmount || 0
-                ).toLocaleString()} XOF`}
+                ).toLocaleString(appLocale())} XOF`}
                 description="Montant total des factures échues converti en XOF"
                 icon={<AlertCircle className="h-4 w-4" />}
                 isLoading={loading}
@@ -454,7 +455,7 @@ export default function OverviewInsights() {
             <div className="flex justify-center">
               <StatCard
                 title="Total des Montants à Échéance"
-                value={`${(data.totalDueAmount || 0).toLocaleString()} XOF`}
+                value={`${(data.totalDueAmount || 0).toLocaleString(appLocale())} XOF`}
                 description="Montant total des factures à échéance converti en XOF"
                 icon={<AlertCircle className="h-4 w-4" />}
                 isLoading={loading}
@@ -490,16 +491,16 @@ export default function OverviewInsights() {
                 {currencyTableData.map((row, index) => (
                   <tr
                     key={index}
-                    className={index % 2 === 0 ? 'bg-white' : 'bg-muted/30'}>
+                    className={index % 2 === 0 ? 'bg-card' : 'bg-muted/30'}>
                     <td className="border p-2 font-medium">{row.currency}</td>
                     <td className="border p-2 text-right">
-                      {row.outstandingAmount.toLocaleString()}
+                      {row.outstandingAmount.toLocaleString(appLocale())}
                     </td>
                     <td className="border p-2 text-right">
-                      {row.dueAmount.toLocaleString()}
+                      {row.dueAmount.toLocaleString(appLocale())}
                     </td>
                     <td className="border p-2 text-right text-danger">
-                      {row.overdueAmount.toLocaleString()}
+                      {row.overdueAmount.toLocaleString(appLocale())}
                     </td>
                   </tr>
                 ))}

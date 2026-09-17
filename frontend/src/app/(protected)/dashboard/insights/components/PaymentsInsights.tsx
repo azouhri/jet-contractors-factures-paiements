@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { dateFnsLocale } from '@/lib/utils';
+import { dateFnsLocale, appLocale } from '@/lib/utils';
 // Types
 interface MonthlyPaymentTrend {
   month: string;
@@ -161,7 +161,7 @@ export default function PaymentsInsights() {
   };
 
   const formatCurrency = (value: number) => {
-    return value.toLocaleString(undefined, {
+    return value.toLocaleString(appLocale(), {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     });

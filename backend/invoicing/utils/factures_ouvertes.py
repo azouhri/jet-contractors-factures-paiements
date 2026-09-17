@@ -31,7 +31,7 @@ SHEET = "Factures"
 SUMMARY_SHEET = "Controle par fournisseur"
 IMPORT_ARTICLE_CODE = "REPRISE"
 PRIOR_PAYMENT_REFERENCE = "REPRISE-HYPERSOFT"
-PRIOR_PAYMENT_NOTE = ("Montant deja regle avant la mise en service de JetControl "
+PRIOR_PAYMENT_NOTE = ("Montant déjà réglé avant la mise en service de l'application "
                       "(repris du solde fournisseur Hypersoft).")
 DEFAULT_ACCOUNT_CANDIDATES = ("471", "4710", "471000", "4711", "604", "601")
 TOLERANCE = Decimal("1")          # XOF rounding tolerance between HT + TVA + autres and TTC
@@ -573,11 +573,11 @@ def extract_open_invoices(entries, account_names: Dict[str, str]):
             ))
 
         if balance < 0:
-            remark = "solde debiteur : avance ou trop-paye, aucune facture ouverte"
+            remark = "solde débiteur : avance ou trop-payé, aucune facture ouverte"
         elif balance == 0:
             remark = "solde"
         elif abs(balance - total_open) > TOLERANCE:
-            remark = "ECART : paiements non rattaches a une facture, a verifier"
+            remark = "ECART : paiements non rattachés à une facture, à vérifier"
         else:
             remark = ""
         if balance != 0 or open_items:

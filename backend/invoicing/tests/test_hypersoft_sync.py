@@ -213,7 +213,7 @@ class ApiTests(Base):
             response = self.client.post(f"/api/invoicing/hypersoft-sync/{analysis_id}/importer/")
             run = HypersoftSync.objects.get(pk=response.json()["id"])
             self.assertEqual(run.status, "failed")
-            self.assertIn("change", run.message)
+            self.assertIn("chang", run.message)
             self.assertFalse(Invoice.objects.exists())
 
     def test_only_accountants_and_admins(self):

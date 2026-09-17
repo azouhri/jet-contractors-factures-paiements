@@ -1033,78 +1033,78 @@ export function GLAccountsTab() {
                 <CardContent>
                   <dl className="grid grid-cols-2 gap-4">
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('table.code')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         {selectedAccount.code}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('table.name')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         {selectedAccount.name}
                       </dd>
                     </div>
                     <div className="col-span-2">
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('form.description')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         {selectedAccount.description ||
                           tSettings('common.not_applicable')}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('table.type')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900 capitalize">
+                      <dd className="mt-1 text-sm text-foreground capitalize">
                         {t(`account_types.${selectedAccount.type}`)}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('table.class')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         {selectedAccount.account_class}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('form.subclass')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         {selectedAccount.subclass ||
                           tSettings('common.not_applicable')}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('table.level')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         {selectedAccount.level}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('form.parent_account')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         {selectedAccount.parent_account
                           ? `${selectedAccount.parent_account.code} - ${selectedAccount.parent_account.name}`
                           : t('form.none')}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('table.status')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         <Badge
                           variant={
                             selectedAccount.is_active ? 'default' : 'outline'
@@ -1116,10 +1116,10 @@ export function GLAccountsTab() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-sm font-medium text-gray-500">
+                      <dt className="text-sm font-medium text-muted-foreground">
                         {t('table.posting')}
                       </dt>
-                      <dd className="mt-1 text-sm text-gray-900">
+                      <dd className="mt-1 text-sm text-foreground">
                         <Badge
                           variant={
                             selectedAccount.allow_posting

@@ -159,7 +159,7 @@ const PieChartCard: React.FC<PieChartCardProps> = ({
       const percent = Math.round((data.value / total) * 100);
 
       return (
-        <div className="bg-white p-2 border border-gray-200 shadow-sm text-xs font-medium">
+        <div className="bg-card p-2 border border-border shadow-sm text-xs font-medium">
           <p className="mb-1">{data.name}</p>
           <p>{`${data.value.toLocaleString()} (${percent}%)`}</p>
         </div>

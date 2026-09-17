@@ -1,9 +1,9 @@
 {
   "title": "Import Hypersoft",
-  "description": "Charge dans JetControl ce qui manque par rapport à Hypersoft : comptes, fournisseurs, articles, factures ouvertes et paiements enregistrés dans Hypersoft.",
+  "description": "Ajoute à l'application ce qui manque par rapport à Hypersoft : comptes, fournisseurs, articles, factures ouvertes et paiements enregistrés dans Hypersoft.",
   "config": {
     "missing_title": "Dossier Hypersoft non partagé",
-    "missing": "Le dossier Hypersoft du serveur n'est pas encore partagé avec JetControl (HYPERSOFT_SOURCE_DIR dans le fichier .env du serveur). Contacter l'administrateur."
+    "missing": "Le dossier Hypersoft du serveur n'est pas encore partagé avec l'application (HYPERSOFT_SOURCE_DIR dans le fichier .env du serveur). Contacter l'administrateur."
   },
   "form": {
     "path": "Chemin du dossier de la société dans Hypersoft",
@@ -14,9 +14,9 @@
     "no_current": "Aucun dossier chargé pour l'instant."
   },
   "steps": {
-    "one": "Analyser : le dossier est copié dans JetControl (l'original n'est jamais modifié) puis comparé à la base. Rien n'est enregistré.",
+    "one": "Analyser : le dossier est copié sur le serveur de l'application (l'original n'est jamais modifié) puis comparé à la base. Rien n'est enregistré.",
     "two": "Vérifier le résultat et, si besoin, le rapport Excel (factures, contrôle par fournisseur, anomalies).",
-    "three": "Importer : JetControl ajoute exactement ce que l'analyse a montré."
+    "three": "Importer : l'application ajoute exactement ce que l'analyse a montré."
   },
   "running": {
     "analyse": "Analyse en cours",
@@ -27,7 +27,7 @@
     "analysis": "Résultat de l'analyse",
     "import": "Import effectué",
     "report": "Rapport Excel",
-    "import_hint": "Rien n'a encore été enregistré. Importer ajoute ces éléments à JetControl.",
+    "import_hint": "Rien n'a encore été enregistré. Le bouton Importer ajoute ces éléments.",
     "import_button": "Importer"
   },
   "summary": {
@@ -36,18 +36,18 @@
     "articles": "Nouveaux articles",
     "invoices": "Nouvelles factures",
     "payments": "Paiements Hypersoft à enregistrer",
-    "already": "Factures déjà dans JetControl",
+    "already": "Factures déjà enregistrées",
     "owed_hypersoft": "Dû aux fournisseurs (Hypersoft)",
-    "owed_jetcontrol": "Reste à payer JetControl (après import)",
+    "owed_jetcontrol": "Reste à payer (après import)",
     "renamed_one": "{{count}} renommé",
     "renamed_other": "{{count}} renommés",
     "partial_one": "{{count}} partiellement payée",
     "partial_other": "{{count}} partiellement payées",
     "settled_one": "{{count}} soldée",
     "settled_other": "{{count}} soldées",
-    "native_one": "dont {{count}} saisie dans JetControl",
-    "native_other": "dont {{count}} saisies dans JetControl",
-    "gap": "Écart : {{amount}} (factures saisies dans JetControl pas encore dans Hypersoft, ou anomalies)",
+    "native_one": "dont {{count}} saisie directement",
+    "native_other": "dont {{count}} saisies directement",
+    "gap": "Écart : {{amount}} (factures saisies ici mais pas encore dans Hypersoft, ou anomalies)",
     "no_gap": "Identique à Hypersoft",
     "anomalies_one": "{{count}} point à vérifier",
     "anomalies_other": "{{count}} points à vérifier"
@@ -80,7 +80,7 @@
     "failed": "Échec"
   },
   "confirm": {
-    "title": "Importer dans JetControl ?",
+    "title": "Confirmer l'import ?",
     "description": "Le dossier {{folder}} va être importé : {{invoices}} nouvelles factures et {{payments}} paiements, avec les nouveaux comptes, fournisseurs et articles. Cette opération ne peut pas être annulée depuis l'application.",
     "cancel": "Annuler",
     "ok": "Importer"

@@ -743,7 +743,7 @@ export default function PaymentBatchDetailPage() {
           <CardContent>
             <dl className="grid grid-cols-2 gap-4">
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.details.batch_number')}
                 </dt>
                 <dd className="text-lg font-semibold">
@@ -751,7 +751,7 @@ export default function PaymentBatchDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.details.status')}
                 </dt>
                 <dd>
@@ -759,13 +759,13 @@ export default function PaymentBatchDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.details.payment_date')}
                 </dt>
                 <dd>{formatDate(paymentBatch.payment_date)}</dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.details.payment_type')}
                 </dt>
                 <dd>
@@ -775,7 +775,7 @@ export default function PaymentBatchDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.details.created_by')}
                 </dt>
                 <dd>
@@ -783,7 +783,7 @@ export default function PaymentBatchDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.details.created_at')}
                 </dt>
                 <dd>
@@ -794,7 +794,7 @@ export default function PaymentBatchDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.details.supplier')}
                 </dt>
                 <dd>{paymentBatch.code_tiers}</dd>
@@ -810,7 +810,7 @@ export default function PaymentBatchDetailPage() {
           <CardContent>
             <dl className="grid grid-cols-2 gap-4">
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.amount.currency')}
                 </dt>
                 <dd className="text-lg font-semibold">
@@ -819,30 +819,30 @@ export default function PaymentBatchDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.amount.total_amount')}
                 </dt>
                 <dd className="text-lg font-semibold">
                   {paymentBatch.currency_details?.symbol}{' '}
                   {typeof paymentBatch.total_amount === 'number'
-                    ? paymentBatch.total_amount.toLocaleString()
+                    ? paymentBatch.total_amount.toLocaleString(appLocale())
                     : typeof paymentBatch.total_amount === 'string'
-                    ? parseFloat(paymentBatch.total_amount).toLocaleString()
+                    ? parseFloat(paymentBatch.total_amount).toLocaleString(appLocale())
                     : '0.00'}
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">{t('detail.fx_rate')}</dt>
+                <dt className="text-sm font-medium text-muted-foreground">{t('detail.fx_rate')}</dt>
                 <dd className="text-lg font-semibold">
                   {typeof paymentBatch.fx_rate === 'number'
-                    ? paymentBatch.fx_rate.toLocaleString()
+                    ? paymentBatch.fx_rate.toLocaleString(appLocale())
                     : typeof paymentBatch.fx_rate === 'string'
-                    ? parseFloat(paymentBatch.fx_rate).toLocaleString()
+                    ? parseFloat(paymentBatch.fx_rate).toLocaleString(appLocale())
                     : '1.00'}
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.invoice_count')}
                 </dt>
                 <dd className="text-lg font-semibold">
@@ -855,13 +855,13 @@ export default function PaymentBatchDetailPage() {
               {paymentBatch.status === 'posted' && (
                 <>
                   <div>
-                    <dt className="text-sm font-medium text-gray-500">
+                    <dt className="text-sm font-medium text-muted-foreground">
                       {t('detail.export_date')}
                     </dt>
                     <dd>{formatDate(paymentBatch.export_date)}</dd>
                   </div>
                   <div>
-                    <dt className="text-sm font-medium text-gray-500">
+                    <dt className="text-sm font-medium text-muted-foreground">
                       Hypersoft
                     </dt>
                     <dd>
@@ -875,7 +875,7 @@ export default function PaymentBatchDetailPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm font-medium text-gray-500">
+                    <dt className="text-sm font-medium text-muted-foreground">
                       {t('detail.payment_order')}
                     </dt>
                     <dd>
@@ -901,14 +901,14 @@ export default function PaymentBatchDetailPage() {
         </CardHeader>
         <CardContent>
           <div className="grid md:grid-cols-2 gap-6">
-            <div className="border border-gray-200 rounded-lg p-4">
+            <div className="border border-border rounded-lg p-4">
               <h3 className="font-medium text-lg mb-3">
                 {t('detail.sections.bank.company')}
               </h3>
               {paymentBatch.company_bank_account_details ? (
                 <dl className="space-y-2">
                   <div>
-                    <dt className="text-sm text-gray-500">
+                    <dt className="text-sm text-muted-foreground">
                       {t('detail.sections.bank.bank_name')}
                     </dt>
                     <dd className="font-semibold">
@@ -916,7 +916,7 @@ export default function PaymentBatchDetailPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-gray-500">
+                    <dt className="text-sm text-muted-foreground">
                       {t('detail.sections.bank.account_name')}
                     </dt>
                     <dd>
@@ -924,7 +924,7 @@ export default function PaymentBatchDetailPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-gray-500">
+                    <dt className="text-sm text-muted-foreground">
                       {t('detail.sections.bank.account_number')}
                     </dt>
                     <dd>
@@ -933,7 +933,7 @@ export default function PaymentBatchDetailPage() {
                   </div>
                   {paymentBatch.company_bank_account_details.swift_code && (
                     <div>
-                      <dt className="text-sm text-gray-500">
+                      <dt className="text-sm text-muted-foreground">
                         {t('detail.sections.bank.swift')}
                       </dt>
                       <dd>
@@ -943,7 +943,7 @@ export default function PaymentBatchDetailPage() {
                   )}
                   {paymentBatch.company_bank_account_details.iban && (
                     <div>
-                      <dt className="text-sm text-gray-500">
+                      <dt className="text-sm text-muted-foreground">
                         {t('detail.sections.bank.iban')}
                       </dt>
                       <dd>{paymentBatch.company_bank_account_details.iban}</dd>
@@ -951,7 +951,7 @@ export default function PaymentBatchDetailPage() {
                   )}
                   {paymentBatch.company_bank_account_details.currency && (
                     <div>
-                      <dt className="text-sm text-gray-500">
+                      <dt className="text-sm text-muted-foreground">
                         {t('detail.sections.bank.currency')}
                       </dt>
                       <dd>
@@ -969,14 +969,14 @@ export default function PaymentBatchDetailPage() {
               )}
             </div>
 
-            <div className="border border-gray-200 rounded-lg p-4">
+            <div className="border border-border rounded-lg p-4">
               <h3 className="font-medium text-lg mb-3">
                 {t('detail.sections.bank.supplier')}
               </h3>
               {paymentBatch.supplier_bank_account_details ? (
                 <dl className="space-y-2">
                   <div>
-                    <dt className="text-sm text-gray-500">
+                    <dt className="text-sm text-muted-foreground">
                       {t('detail.sections.bank.bank_name')}
                     </dt>
                     <dd className="font-semibold">
@@ -984,7 +984,7 @@ export default function PaymentBatchDetailPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-gray-500">
+                    <dt className="text-sm text-muted-foreground">
                       {t('detail.sections.bank.account_name')}
                     </dt>
                     <dd>
@@ -992,7 +992,7 @@ export default function PaymentBatchDetailPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-gray-500">
+                    <dt className="text-sm text-muted-foreground">
                       {t('detail.sections.bank.account_number')}
                     </dt>
                     <dd>
@@ -1004,7 +1004,7 @@ export default function PaymentBatchDetailPage() {
                   </div>
                   {paymentBatch.supplier_bank_account_details.swift_code && (
                     <div>
-                      <dt className="text-sm text-gray-500">
+                      <dt className="text-sm text-muted-foreground">
                         {t('detail.sections.bank.swift')}
                       </dt>
                       <dd>
@@ -1014,7 +1014,7 @@ export default function PaymentBatchDetailPage() {
                   )}
                   {paymentBatch.supplier_bank_account_details.iban && (
                     <div>
-                      <dt className="text-sm text-gray-500">
+                      <dt className="text-sm text-muted-foreground">
                         {t('detail.sections.bank.iban')}
                       </dt>
                       <dd>{paymentBatch.supplier_bank_account_details.iban}</dd>
@@ -1022,7 +1022,7 @@ export default function PaymentBatchDetailPage() {
                   )}
                   {paymentBatch.supplier_bank_account_details.currency && (
                     <div>
-                      <dt className="text-sm text-gray-500">
+                      <dt className="text-sm text-muted-foreground">
                         {t('detail.sections.bank.currency')}
                       </dt>
                       <dd>
@@ -1113,27 +1113,27 @@ export default function PaymentBatchDetailPage() {
                     {paymentBatch.currency_details?.symbol}{' '}
                     {line.invoice_details?.total_ttc
                       ? typeof line.invoice_details.total_ttc === 'number'
-                        ? line.invoice_details.total_ttc.toLocaleString()
+                        ? line.invoice_details.total_ttc.toLocaleString(appLocale())
                         : typeof line.invoice_details.total_ttc === 'string'
                         ? parseFloat(
                             line.invoice_details.total_ttc
-                          ).toLocaleString()
+                          ).toLocaleString(appLocale())
                         : line.invoice_details.total_ttc
                       : '—'}
                   </TableCell>
                   <TableCell>
                     {paymentBatch.currency_details?.symbol}{' '}
-                    {line.payment_amount?.toLocaleString() || '—'}
+                    {line.payment_amount?.toLocaleString(appLocale()) || '—'}
                   </TableCell>
                   <TableCell>
                     {paymentBatch.currency_details?.symbol}{' '}
-                    {line.advance_deduction?.toLocaleString() || '—'}
+                    {line.advance_deduction?.toLocaleString(appLocale()) || '—'}
                   </TableCell>
                   <TableCell className="font-medium">
                     {paymentBatch.currency_details?.symbol}{' '}
                     {(
                       (line.payment_amount || 0) - (line.advance_deduction || 0)
-                    ).toLocaleString()}
+                    ).toLocaleString(appLocale())}
                   </TableCell>
                 </TableRow>
               ))}
@@ -1147,9 +1147,9 @@ export default function PaymentBatchDetailPage() {
                   <dd className="font-bold text-lg">
                     {paymentBatch.currency_details?.symbol}{' '}
                     {typeof paymentBatch.total_amount === 'number'
-                      ? paymentBatch.total_amount.toLocaleString()
+                      ? paymentBatch.total_amount.toLocaleString(appLocale())
                       : typeof paymentBatch.total_amount === 'string'
-                      ? parseFloat(paymentBatch.total_amount).toLocaleString()
+                      ? parseFloat(paymentBatch.total_amount).toLocaleString(appLocale())
                       : '0.00'}
                   </dd>
                 </dl>

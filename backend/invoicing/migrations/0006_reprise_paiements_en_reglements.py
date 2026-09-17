@@ -7,7 +7,7 @@ remaining amount (Invoice.recompute_remaining).
 
 from django.db import migrations
 
-NOTE = ("Montant deja regle avant la mise en service de JetControl "
+NOTE = ("Montant déjà réglé avant la mise en service de l'application "
         "(repris du solde fournisseur Hypersoft).")
 
 

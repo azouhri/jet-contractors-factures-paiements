@@ -94,8 +94,8 @@ class CurrencyViewSet(viewsets.ModelViewSet):
         try:
             currency.delete()
         except models.ProtectedError:
-            return Response({'error': f"La devise {currency.code} est utilisee (factures, fournisseurs, comptes) : "
-                                      "la desactiver au lieu de la supprimer."},
+            return Response({'error': f"La devise {currency.code} est utilisée (factures, fournisseurs, comptes) : "
+                                      "la désactiver au lieu de la supprimer."},
                             status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -673,12 +673,12 @@ class InvoiceViewSet(viewsets.ModelViewSet):
                 return Response({'error': _('Montant invalide')}, status=status.HTTP_400_BAD_REQUEST)
         tolerance = Decimal('0.01')
         if amount <= 0:
-            return Response({'error': _('Le montant doit etre positif')}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({'error': _('Le montant doit être positif')}, status=status.HTTP_400_BAD_REQUEST)
         if amount > invoice.remaining_amount + tolerance:
-            return Response({'error': _('Le montant depasse le reste a payer (%s)') % invoice.remaining_amount},
+            return Response({'error': _('Le montant dépasse le reste à payer (%s)') % invoice.remaining_amount},
                             status=status.HTTP_400_BAD_REQUEST)
         if full and abs(amount - invoice.remaining_amount) > tolerance:
-            return Response({'error': _('Un paiement total doit etre egal au reste a payer (%s)') % invoice.remaining_amount},
+            return Response({'error': _('Un paiement total doit être égal au reste à payer (%s)') % invoice.remaining_amount},
                             status=status.HTTP_400_BAD_REQUEST)
 
         with transaction.atomic():

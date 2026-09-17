@@ -91,17 +91,21 @@ export function formatAmount(
     return options.showZero ? '0.00' : '';
   }
 
-  // Use browser's Intl.NumberFormat for consistent formatting
-  const formatter = new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: options.decimals ?? 2,
-    maximumFractionDigits: options.decimals ?? 2,
+  // CFA francs have no cents in practice: show whole amounts unless asked otherwise
+  const unit = (options.currency || options.currencySymbol || '').toUpperCase();
+  const defaultDecimals = unit === 'XOF' || unit === 'FCFA' ? 0 : 2;
+  const formatter = new Intl.NumberFormat(appLocale(), {
+    minimumFractionDigits: options.decimals ?? defaultDecimals,
+    maximumFractionDigits: options.decimals ?? defaultDecimals,
   });
 
   const formattedAmount = formatter.format(numAmount);
 
-  // Add currency symbol if provided
+  // Add currency symbol if provided (after the amount in French: 17 284 338 FCFA)
   if (options.currencySymbol) {
-    return `${options.currencySymbol} ${formattedAmount}`;
+    return appLanguage() === 'fr'
+      ? `${formattedAmount} ${options.currencySymbol}`
+      : `${options.currencySymbol} ${formattedAmount}`;
   }
 
   // Add currency code if provided and no symbol
@@ -116,7 +120,7 @@ export function formatAmount(
  * Format a number with thousands separators
  */
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(appLocale(), {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(value);

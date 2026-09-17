@@ -369,7 +369,7 @@ export default function InvoiceDetailPage() {
             <CardContent>
               <dl className="grid grid-cols-2 gap-4">
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">
+                  <dt className="text-sm font-medium text-muted-foreground">
                     {t('detail.sections.details.invoice_number')}
                   </dt>
                   <dd className="text-lg font-semibold">
@@ -377,7 +377,7 @@ export default function InvoiceDetailPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">
+                  <dt className="text-sm font-medium text-muted-foreground">
                     {t('detail.sections.details.status')}
                   </dt>
                   <dd>
@@ -385,25 +385,25 @@ export default function InvoiceDetailPage() {
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">
+                  <dt className="text-sm font-medium text-muted-foreground">
                     {t('detail.sections.details.invoice_date')}
                   </dt>
                   <dd>{formatDate(invoice.invoice_date)}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">
+                  <dt className="text-sm font-medium text-muted-foreground">
                     {t('list.supplier_code')}
                   </dt>
                   <dd>{invoice.code_tiers}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">
+                  <dt className="text-sm font-medium text-muted-foreground">
                     {t('detail.sections.details.created_by')}
                   </dt>
                   <dd>{invoice.created_by_name || 'Unknown'}</dd>
                 </div>
                 <div>
-                  <dt className="text-sm font-medium text-gray-500">
+                  <dt className="text-sm font-medium text-muted-foreground">
                     {t('detail.sections.details.created_at')}
                   </dt>
                   <dd>{formatDateTime(invoice.created_at)}</dd>
@@ -617,7 +617,7 @@ export default function InvoiceDetailPage() {
           <CardContent>
             <dl className="grid grid-cols-2 gap-4">
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.amount.currency')}
                 </dt>
                 <dd className="text-lg font-semibold">
@@ -625,13 +625,13 @@ export default function InvoiceDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('detail.sections.amount.fx_rate')}
                 </dt>
                 <dd>{formatAmount(invoice.fx_rate, { decimals: 4 })}</dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('list.total_ht')}
                 </dt>
                 <dd className="text-lg font-semibold">
@@ -641,7 +641,7 @@ export default function InvoiceDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('list.total_ttc')}
                 </dt>
                 <dd className="text-lg font-semibold">
@@ -651,7 +651,7 @@ export default function InvoiceDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-sm font-medium text-gray-500">
+                <dt className="text-sm font-medium text-muted-foreground">
                   {t('list.remaining_amount')}
                 </dt>
                 <dd className="text-lg font-semibold">

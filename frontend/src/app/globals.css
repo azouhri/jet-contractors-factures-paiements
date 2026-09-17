@@ -10,10 +10,10 @@
 :root {
   --radius: 0.625rem;
 
-  /* Jet Contractors brand (jet-contractors.com): yellow #FDD100, deep navy, greys */
-  --brand: #fdd100;
-  --brand-foreground: #0b1b2e;
-  --brand-soft: #fff6c7;
+  /* Jet Contractors: warm gold (softened from the site's #FDD100), navy, greys */
+  --brand: #d9a62e;
+  --brand-foreground: #10223b;
+  --brand-soft: #fbf3dc;
 
   /* Light theme */
   --background: #f4f6f9;
@@ -34,7 +34,7 @@
   --muted: #eef1f5;
   --muted-foreground: #5c6878;
 
-  --accent: #fff6c7;
+  --accent: #f3efe3;
   --accent-foreground: #0b1b2e;
 
   --destructive: #c62828;
@@ -45,28 +45,28 @@
 
   --border: #dce2ea;
   --input: #cfd7e2;
-  --ring: #e3b900;
+  --ring: #d9a62e;
 
   --chart-1: #10294a;
-  --chart-2: #fdd100;
+  --chart-2: #d9a62e;
   --chart-3: #1e8c93;
   --chart-4: #8a94a3;
   --chart-5: #e07a1f;
 
-  --sidebar: #0b1b2e;
-  --sidebar-foreground: #c7d0dc;
-  --sidebar-primary: #fdd100;
-  --sidebar-primary-foreground: #0b1b2e;
-  --sidebar-accent: #16304f;
+  --sidebar: #10233d;
+  --sidebar-foreground: #d3dbe6;
+  --sidebar-primary: #d9a62e;
+  --sidebar-primary-foreground: #10223b;
+  --sidebar-accent: #1b3454;
   --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #1c3452;
-  --sidebar-ring: #fdd100;
+  --sidebar-border: #213c5e;
+  --sidebar-ring: #d9a62e;
 }
 
 .dark {
-  --brand: #fdd100;
+  --brand: #e0b24a;
   --brand-foreground: #0b1b2e;
-  --brand-soft: #3a3312;
+  --brand-soft: #2e2716;
 
   --background: #07111f;
   --foreground: #e8edf3;
@@ -77,7 +77,7 @@
   --popover: #0e1d31;
   --popover-foreground: #e8edf3;
 
-  --primary: #fdd100;
+  --primary: #e0b24a;
   --primary-foreground: #0b1b2e;
 
   --secondary: #16283f;
@@ -97,9 +97,9 @@
 
   --border: #203753;
   --input: #274263;
-  --ring: #fdd100;
+  --ring: #e0b24a;
 
-  --chart-1: #fdd100;
+  --chart-1: #e0b24a;
   --chart-2: #5aa9e6;
   --chart-3: #3fbfb7;
   --chart-4: #a3adbb;
@@ -107,12 +107,12 @@
 
   --sidebar: #050d18;
   --sidebar-foreground: #b9c4d2;
-  --sidebar-primary: #fdd100;
+  --sidebar-primary: #e0b24a;
   --sidebar-primary-foreground: #0b1b2e;
   --sidebar-accent: #13243a;
   --sidebar-accent-foreground: #ffffff;
   --sidebar-border: #16283f;
-  --sidebar-ring: #fdd100;
+  --sidebar-ring: #e0b24a;
 }
 
 /* Expose the tokens to Tailwind utilities (bg-primary, text-muted-foreground, ...) */
