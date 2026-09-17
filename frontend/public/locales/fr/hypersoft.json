@@ -11,7 +11,9 @@
     "hint_dir": "Le dossier doit se trouver dans {{dir}}.",
     "hint": "Nom ou chemin du dossier, par exemple CRJETC-26.",
     "current": "Dossier actuellement chargé : {{folder}}.",
-    "no_current": "Aucun dossier chargé pour l'instant."
+    "no_current": "Aucun dossier chargé pour l'instant.",
+    "accounting_only": "Comptabilité seulement (exercice précédent)",
+    "accounting_only_hint": "Charge seulement les écritures, soldes, chantiers et clients, pour les comparaisons. Les comptes, fournisseurs, articles, factures et paiements ne sont pas modifiés."
   },
   "steps": {
     "one": "Analyser : le dossier est copié sur le serveur de l'application (l'original n'est jamais modifié) puis comparé à la base. Rien n'est enregistré.",
@@ -28,7 +30,8 @@
     "import": "Import effectué",
     "report": "Rapport Excel",
     "import_hint": "Rien n'a encore été enregistré. Le bouton Importer ajoute ces éléments.",
-    "import_button": "Importer"
+    "import_button": "Importer",
+    "accounting_only": "Comptabilité seulement"
   },
   "summary": {
     "accounts": "Nouveaux comptes",
@@ -50,14 +53,25 @@
     "gap": "Écart : {{amount}} (factures saisies ici mais pas encore dans Hypersoft, ou anomalies)",
     "no_gap": "Identique à Hypersoft",
     "anomalies_one": "{{count}} point à vérifier",
-    "anomalies_other": "{{count}} points à vérifier"
+    "anomalies_other": "{{count}} points à vérifier",
+    "entries": "Écritures comptables",
+    "entries_hint": "Exercice {{year}} : du {{from}} au {{to}}",
+    "opening": "Lignes de report à nouveau",
+    "closing_one": "{{count}} écriture de clôture",
+    "closing_other": "{{count}} écritures de clôture",
+    "sites": "Nouveaux chantiers",
+    "site_lines_one": "{{count}} ligne affectée à un chantier",
+    "site_lines_other": "{{count}} lignes affectées à un chantier",
+    "customers": "Nouveaux clients"
   },
   "details": {
     "Comptes": "Comptes",
     "Fournisseurs": "Fournisseurs",
     "Articles": "Articles",
     "Factures": "Factures",
-    "Paiements": "Paiements"
+    "Paiements": "Paiements",
+    "Chantiers": "Chantiers",
+    "Clients": "Clients"
   },
   "history": {
     "title": "Historique",

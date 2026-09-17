@@ -172,7 +172,7 @@ class ApiTests(Base):
         self.settings.disable()
         self.tmp.cleanup()
 
-    def fake_synchronise(self, folder, user, execute, report_path=None):
+    def fake_synchronise(self, folder, user, execute, report_path=None, accounting_only=False):
         if execute:
             import_rows([row("API-1", 1000)], user)
         open(report_path, "wb").close()

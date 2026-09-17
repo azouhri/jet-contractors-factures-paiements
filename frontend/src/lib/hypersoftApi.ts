@@ -10,6 +10,7 @@ export interface SyncRun {
   kind: 'analyse' | 'import';
   status: SyncStatus;
   source_path: string;
+  accounting_only?: boolean;
   folder: string;
   step: string;
   message: string;
@@ -42,10 +43,10 @@ export const hypersoftApi = {
 
   get: (id: string) => fetchInvoicingApi<SyncRun>(`${BASE}/${id}/`),
 
-  analyse: (path: string) =>
+  analyse: (path: string, accountingOnly = false) =>
     fetchInvoicingApi<SyncRun>(`${BASE}/analyser/`, {
       method: 'POST',
-      body: JSON.stringify({ chemin: path }),
+      body: JSON.stringify({ chemin: path, comptabilite_seulement: accountingOnly }),
     }),
 
   importAnalysis: (analysisId: string) =>

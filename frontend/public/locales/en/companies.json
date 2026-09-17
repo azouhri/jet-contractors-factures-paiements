@@ -143,7 +143,11 @@
     "accounts_found": "bank accounts found",
     "default": "Default",
     "no_accounts_help": "No bank accounts found. Click the button above to add a bank account.",
-    "validation_message": "Code, name, account number, bank name, and currency are required."
+    "validation_message": "Code, name, account number, bank name, and currency are required.",
+    "gl_account": "Hypersoft account",
+    "gl_account_placeholder": "Choose the 521… or 57… account",
+    "gl_account_none": "None",
+    "gl_account_help": "Hypersoft bank or cash account holding this account's movements (balance, payment entries)."
   },
   "messages": {
     "created": "Company created successfully",

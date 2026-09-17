@@ -813,17 +813,23 @@ class CompanyContactSerializer(serializers.ModelSerializer):
 
 class CompanyBankAccountSerializer(serializers.ModelSerializer):
     currency_details = CurrencySerializer(source='currency', read_only=True)
-    
+    gl_account_name = serializers.CharField(source='gl_account.name', read_only=True, default=None)
+
     class Meta:
         model = CompanyBankAccount
         fields = [
-            'code', 'name', 'company', 'account_number', 'bank_name', 'branch',
+            'code', 'name', 'company', 'account_number', 'bank_name', 'branch', 'gl_account', 'gl_account_name',
             'currency', 'currency_details', 'swift_code', 'bank_address_street',
             'bank_address_city', 'bank_address_postal_code', 'bank_address_country',
             'is_default_account', 'is_active', 'account_type', 'contact_person',
             'contact_phone', 'online_banking', 'notes', 'opening_date',
             'opening_balance', 'last_reconciled'
         ]
+
+    def validate_gl_account(self, value):
+        if value is not None and not value.code.startswith(('52', '57')):
+            raise serializers.ValidationError("Choisir un compte de banque (52...) ou de caisse (57...).")
+        return value
 
 
 class CompanySerializer(serializers.ModelSerializer):

@@ -81,8 +81,22 @@ def is_company_folder(folder: str) -> bool:
     return os.path.isdir(folder) and all(_has_file(folder, n) for n in REQUIRED_FILES)
 
 
+_FOLDER_CACHE = {"at": 0.0, "key": None, "value": []}
+FOLDER_CACHE_SECONDS = 60
+
+
 def list_source_folders(limit: int = 50) -> List[str]:
-    """Company folders found in the shared Hypersoft folder (one or two levels), host paths."""
+    """Company folders found in the shared Hypersoft folder (one or two levels), host paths.
+    Scanning a Windows folder shared with Docker is slow: the list is kept for a minute."""
+    key = (source_mount(), settings.HYPERSOFT_SOURCE_HOST_DIR, limit)
+    if _FOLDER_CACHE["key"] == key and time.time() - _FOLDER_CACHE["at"] < FOLDER_CACHE_SECONDS:
+        return list(_FOLDER_CACHE["value"])
+    value = _scan_source_folders(limit)
+    _FOLDER_CACHE.update(at=time.time(), key=key, value=value)
+    return list(value)
+
+
+def _scan_source_folders(limit: int) -> List[str]:
     mount = source_mount()
     found = []
     if not os.path.isdir(mount):
@@ -504,9 +518,136 @@ def sync_invoices(rows, summary, user, result: SyncResult):
                                     f"(solde Hypersoft {balance})")
 
 
+# ----------------------------------------------------------------------------- accounting data
+
+CLOSING_JOURNAL_KIND = 5          # Hypersoft "Résultat de la période" (Z-RES)
+OPENING_JOURNAL = "AN"            # opening entries ("report à nouveau"), dated the previous year-end
+CUSTOMER_PREFIX = "411"
+NOT_CUSTOMER_PREFIXES = ("4117", "4118", "4119")   # retentions and generic customer accounts
+ENTRY_BATCH = 2000
+
+
+def fiscal_year_of(folder_name: str, entries) -> int:
+    years = Counter(e.entry_date.year for e in entries if e.entry_date and e.journal != OPENING_JOURNAL)
+    if years:
+        return years.most_common(1)[0][0]
+    digits = "".join(ch for ch in folder_name[-2:] if ch.isdigit())
+    return 2000 + int(digits) if len(digits) == 2 else None
+
+
+def sync_sites(sites, result: SyncResult, create_only: bool):
+    from invoicing.models import HypersoftSite
+    existing = {s.code: s for s in HypersoftSite.objects.all()}
+    created = renamed = 0
+    for site in sites:
+        code = (site.code or "").strip()
+        if not code:
+            continue
+        name = (site.name or code).strip()[:100]
+        current = existing.get(code)
+        if current is None:
+            HypersoftSite.objects.create(code=code, name=name)
+            existing[code] = HypersoftSite(code=code, name=name)
+            created += 1
+            result.detail("Chantiers", [code, name, "nouveau"])
+        elif not create_only and current.name != name:
+            HypersoftSite.objects.filter(pk=code).update(name=name)
+            renamed += 1
+    result.counts["chantiers"] = {"lus": len(sites), "nouveaux": created, "renommes": renamed}
+
+
+def sync_customers(accounts, third_parties, result: SyncResult, create_only: bool):
+    """Customers = 411 sub-accounts (and third parties of kind C when Hypersoft has any)."""
+    from invoicing.models import Customer, GLAccount
+    existing = {c.code: c for c in Customer.objects.all()}
+    wanted = {}
+    for account in accounts:
+        code = account.code
+        if code.startswith(CUSTOMER_PREFIX) and len(code) >= 6 and not code.startswith(NOT_CUSTOMER_PREFIXES):
+            wanted[code] = ((account.name or code).strip()[:100], code)
+    for tp in third_parties:
+        if tp.kind.strip().upper().startswith("C") and tp.code:
+            code = f"C{tp.code.strip()}"
+            wanted.setdefault(code, ((tp.name or code).strip()[:100], None))
+    gl = {g.code: g for g in GLAccount.objects.filter(code__in=[a for _, a in wanted.values() if a])}
+    created = renamed = 0
+    for code, (name, account_code) in sorted(wanted.items()):
+        current = existing.get(code)
+        if current is None:
+            Customer.objects.create(code=code, name=name, account=gl.get(account_code))
+            created += 1
+            result.detail("Clients", [code, name, "nouveau"])
+        elif not create_only and current.name != name:
+            Customer.objects.filter(pk=code).update(name=name)
+            renamed += 1
+    result.counts["clients"] = {"lus": len(wanted), "nouveaux": created, "renommes": renamed}
+
+
+def sync_accounting(folder: str, journals, entries, user, result: SyncResult):
+    """Replace the entries and monthly balances of this company folder (only when executing)."""
+    from invoicing.models import HypersoftAccountBalance, HypersoftEntry, HypersoftFolder
+
+    name = os.path.basename(folder.rstrip("/"))
+    closing = {j.code for j in journals if j.kind == CLOSING_JOURNAL_KIND}
+    dated = [e.entry_date for e in entries if e.entry_date]
+    fiscal_year = fiscal_year_of(name, entries)
+    opening = sum(1 for e in entries if e.journal == OPENING_JOURNAL)
+    counts = {
+        "exercice": fiscal_year, "ecritures": len(entries), "reports_a_nouveau": opening,
+        "ecritures_de_cloture": sum(1 for e in entries if e.journal in closing),
+        "premiere_date": min(dated).isoformat() if dated else None,
+        "derniere_date": max(dated).isoformat() if dated else None,
+        "lignes_avec_chantier": sum(1 for e in entries if (e.site or "").strip()),
+    }
+    result.counts["comptabilite"] = counts
+    if not opening:
+        result.anomalies.append(f"{name} : aucune écriture de report à nouveau ; les soldes de ce dossier "
+                                "ne comptent que les mouvements de l'exercice.")
+    if not result.execute:
+        return
+
+    record, _ = HypersoftFolder.objects.update_or_create(name=name, defaults=dict(
+        fiscal_year=fiscal_year, first_entry_date=min(dated) if dated else None,
+        last_entry_date=max(dated) if dated else None, entry_count=len(entries),
+        has_opening_entries=bool(opening), imported_at=timezone.now(), imported_by=user))
+    HypersoftAccountBalance.objects.filter(folder=record).delete()
+    HypersoftEntry.objects.filter(folder=record).delete()
+
+    batch, totals = [], defaultdict(lambda: [Decimal("0"), Decimal("0")])
+    for e in entries:
+        is_closing = e.journal in closing
+        site = (e.site or "").strip()[:10]
+        batch.append(HypersoftEntry(
+            folder=record, fiscal_year=fiscal_year, journal=e.journal[:10], entry_date=e.entry_date,
+            piece=(e.piece or "")[:20], line_no=e.line_no or 0, account_code=e.account[:20],
+            site_code=site, label=(e.label or "")[:120],
+            debit=e.debit, credit=e.credit, is_closing=is_closing))
+        if len(batch) >= ENTRY_BATCH:
+            HypersoftEntry.objects.bulk_create(batch)
+            batch = []
+        if e.entry_date:
+            key = (e.account[:20], site, e.entry_date.replace(day=1), is_closing)
+            totals[key][0] += e.debit
+            totals[key][1] += e.credit
+    if batch:
+        HypersoftEntry.objects.bulk_create(batch)
+    HypersoftAccountBalance.objects.bulk_create(
+        [HypersoftAccountBalance(folder=record, account_code=account, site_code=site, month=month,
+                                 is_closing=is_closing, debit=debit, credit=credit, balance=debit - credit)
+         for (account, site, month, is_closing), (debit, credit) in totals.items()],
+        batch_size=ENTRY_BATCH)
+    counts["soldes_mensuels"] = len(totals)
+
+
 # ----------------------------------------------------------------------------- entry point
 
-def synchronise(folder: str, user, execute: bool, report_path: str = None) -> SyncResult:
+def synchronise(folder: str, user, execute: bool, report_path: str = None,
+                accounting_only: bool = False) -> SyncResult:
+    """
+    accounting_only: earlier fiscal years, kept for comparisons. Only the entries, balances,
+    new sites and new customers are loaded; accounts, suppliers, articles, invoices and
+    payments are left alone (an old folder must not rename or pay anything).
+    """
     from invoicing.models import Invoice
     result = SyncResult(execute=execute, folder=folder)
     invalid_before = hf.invalid_amount_count()
@@ -530,16 +671,23 @@ def synchronise(folder: str, user, execute: bool, report_path: str = None) -> Sy
     result.counts["lecture"] = {"ecritures": len(entries), "comptes": len(accounts),
                                 "reports_a_nouveau": sum(1 for e in entries if e.journal == "AN")}
 
+    result.counts["mode"] = {"comptabilite_seulement": accounting_only}
     try:
         with transaction.atomic():
-            sync_accounts(accounts, origin, result)
-            sync_suppliers(accounts, third_parties, origin, result)
-            sync_articles(entries, names, result)
-            sync_invoices(rows, summary, user, result)
-            open_jc = sum((i.remaining_amount * i.fx_rate for i in
-                           Invoice.objects.filter(status__in=Invoice.PAYABLE_STATUSES)), Decimal("0"))
-            result.counts["controle"] = {"du_hypersoft": owed, "reste_jetcontrol": open_jc.quantize(Decimal("1")),
-                                         "ecart": (open_jc - owed).quantize(Decimal("1"))}
+            if not accounting_only:
+                sync_accounts(accounts, origin, result)
+                sync_suppliers(accounts, third_parties, origin, result)
+                sync_articles(entries, names, result)
+            sync_sites(sites, result, create_only=accounting_only)
+            sync_customers(accounts, third_parties, result, create_only=accounting_only)
+            sync_accounting(folder, journals, entries, user, result)
+            if not accounting_only:
+                sync_invoices(rows, summary, user, result)
+                open_jc = sum((i.remaining_amount * i.fx_rate for i in
+                               Invoice.objects.filter(status__in=Invoice.PAYABLE_STATUSES)), Decimal("0"))
+                result.counts["controle"] = {"du_hypersoft": owed,
+                                             "reste_jetcontrol": open_jc.quantize(Decimal("1")),
+                                             "ecart": (open_jc - owed).quantize(Decimal("1"))}
             if not execute:
                 raise _Rollback()
     except _Rollback:
@@ -566,6 +714,17 @@ LABELS = {
                                        "montant_nouveau": "Montant des nouvelles factures (XOF)"}),
     "paiements": ("Paiements faits dans Hypersoft", {"factures": "Factures concernées", "soldees": "Factures soldées",
                                                      "montant": "Montant enregistré (XOF)"}),
+    "mode": ("Mode", {"comptabilite_seulement": "Comptabilité seulement (factures non touchées)"}),
+    "chantiers": ("Chantiers", {"lus": "Chantiers dans Hypersoft", "nouveaux": "Nouveaux chantiers",
+                                "renommes": "Chantiers renommés"}),
+    "clients": ("Clients", {"lus": "Clients dans Hypersoft", "nouveaux": "Nouveaux clients",
+                            "renommes": "Clients renommés"}),
+    "comptabilite": ("Écritures comptables", {"exercice": "Exercice", "ecritures": "Écritures",
+                                              "reports_a_nouveau": "Lignes de report à nouveau",
+                                              "ecritures_de_cloture": "Écritures de clôture",
+                                              "premiere_date": "Première date", "derniere_date": "Dernière date",
+                                              "lignes_avec_chantier": "Lignes avec un chantier",
+                                              "soldes_mensuels": "Soldes mensuels enregistrés"}),
     "controle": ("Contrôle", {"du_hypersoft": "Dû aux fournisseurs selon Hypersoft (XOF)",
                               "reste_jetcontrol": "Reste à payer dans l'application (XOF)",
                               "ecart": "Écart (XOF)"}),
@@ -576,6 +735,8 @@ DETAIL_SHEETS = {
     "Articles": ("Détail articles", ["Compte", "Nom", "TVA", "Factures"]),
     "Factures": ("Détail factures", ["Fournisseur", "Numéro", "Action", "Détail"]),
     "Paiements": ("Détail paiements", ["Fournisseur", "Facture", "Montant XOF", "État"]),
+    "Chantiers": ("Détail chantiers", ["Code", "Nom", "Action"]),
+    "Clients": ("Détail clients", ["Code", "Nom", "Action"]),
 }
 
 

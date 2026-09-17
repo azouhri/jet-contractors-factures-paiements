@@ -247,6 +247,9 @@ class CompanyBankAccount(models.Model):
                               related_name='bank_accounts',
                               verbose_name=_('Company'))
     account_number = models.CharField(_('Account Number'), max_length=50)
+    # Hypersoft bank or cash account (521..., 57...) holding this account's movements
+    gl_account = models.ForeignKey(GLAccount, on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='company_bank_accounts', verbose_name=_('GL Account'))
     bank_name = models.CharField(_('Bank Name'), max_length=100)
     branch = models.CharField(_('Branch'), max_length=100, blank=True, null=True)
     currency = models.ForeignKey(Currency, on_delete=models.PROTECT, 
@@ -1320,6 +1323,7 @@ class HypersoftSync(models.Model):
     kind = models.CharField(_('Kind'), max_length=10, choices=KIND_CHOICES)
     status = models.CharField(_('Status'), max_length=10, choices=STATUS_CHOICES, default='running')
     source_path = models.CharField(_('Source Path'), max_length=500)
+    accounting_only = models.BooleanField(_('Accounting Only'), default=False)
     folder = models.CharField(_('Folder'), max_length=255, blank=True, default='')
     folder_signature = models.TextField(_('Folder Signature'), blank=True, default='')
     step = models.CharField(_('Current Step'), max_length=200, blank=True, default='')
@@ -1373,4 +1377,10 @@ def add_default_relations():
 models.signals.class_prepared.connect(
     lambda sender, **kwargs: add_default_relations() 
     if sender.__name__ == 'CompanyContact' else None
+)
+
+
+# Accounting data read from Hypersoft (entries, balances, sites, customers)
+from .models_accounting import (  # noqa: E402,F401
+    Customer, HypersoftAccountBalance, HypersoftEntry, HypersoftFolder, HypersoftSite,
 )

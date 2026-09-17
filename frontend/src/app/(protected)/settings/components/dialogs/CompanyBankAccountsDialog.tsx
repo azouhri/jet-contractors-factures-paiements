@@ -55,7 +55,11 @@ import {
   Company,
   CompanyBankAccount,
   Currency,
+  GLAccount,
+  glAccountsApi,
 } from '../../../../../lib/invoicingApi';
+
+const NO_GL_ACCOUNT = '__none__';
 
 // Bank Account Form Dialog Component
 interface BankAccountFormDialogProps {
@@ -91,10 +95,25 @@ function BankAccountFormDialog({
     bank_address_postal_code: '',
     bank_address_country: '',
     currency: '',
+    gl_account: null,
     is_default_account: false,
     is_active: true,
   });
+  const [bankGlAccounts, setBankGlAccounts] = useState<GLAccount[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Hypersoft bank (52...) and cash (57...) accounts, to link this account to its ledger
+  useEffect(() => {
+    if (!isOpen) return;
+    glAccountsApi
+      .getAll({ allow_posting: true })
+      .then((accounts) =>
+        setBankGlAccounts(
+          accounts.filter((a) => a.code.startsWith('52') || a.code.startsWith('57'))
+        )
+      )
+      .catch(() => setBankGlAccounts([]));
+  }, [isOpen]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -111,6 +130,7 @@ function BankAccountFormDialog({
         bank_address_postal_code: bankAccount.bank_address_postal_code || '',
         bank_address_country: bankAccount.bank_address_country || '',
         currency: bankAccount.currency || '',
+        gl_account: bankAccount.gl_account || null,
         is_default_account: bankAccount.is_default_account || false,
         is_active: bankAccount.is_active || true,
       });
@@ -127,6 +147,7 @@ function BankAccountFormDialog({
         bank_address_postal_code: '',
         bank_address_country: '',
         currency: company.currency || '', // Default to company's currency
+        gl_account: null,
         is_default_account: false,
         is_active: true,
       });
@@ -283,6 +304,30 @@ function BankAccountFormDialog({
             placeholder={t('bank.account_number_placeholder')}
             required
           />
+        </div>
+        <div className="flex flex-col space-y-1.5 col-span-2">
+          <Label htmlFor="gl_account">{t('bank.gl_account')}</Label>
+          <Select
+            value={formData.gl_account || NO_GL_ACCOUNT}
+            onValueChange={(value) =>
+              setFormData({
+                ...formData,
+                gl_account: value === NO_GL_ACCOUNT ? null : value,
+              })
+            }>
+            <SelectTrigger id="gl_account">
+              <SelectValue placeholder={t('bank.gl_account_placeholder')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_GL_ACCOUNT}>{t('bank.gl_account_none')}</SelectItem>
+              {bankGlAccounts.map((account) => (
+                <SelectItem key={account.code} value={account.code}>
+                  {account.code} {account.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-xs text-muted-foreground">{t('bank.gl_account_help')}</p>
         </div>
         <div className="flex flex-col space-y-1.5">
           <Label htmlFor="branch">{t('bank.branch')}</Label>
@@ -609,6 +654,7 @@ export function ManageBankAccountsDialog({
                     <TableHead>{t('bank.name')}</TableHead>
                     <TableHead>{t('bank.bank_name')}</TableHead>
                     <TableHead>{t('bank.account_number')}</TableHead>
+                    <TableHead>{t('bank.gl_account')}</TableHead>
                     <TableHead>{t('bank.currency')}</TableHead>
                     <TableHead>{t('bank.default')}</TableHead>
                     <TableHead>{tSettings('common.status')}</TableHead>
@@ -624,6 +670,11 @@ export function ManageBankAccountsDialog({
                       <TableCell>{account.name}</TableCell>
                       <TableCell>{account.bank_name}</TableCell>
                       <TableCell>{account.account_number}</TableCell>
+                      <TableCell>
+                        {account.gl_account
+                          ? `${account.gl_account} ${account.gl_account_name || ''}`
+                          : '—'}
+                      </TableCell>
                       <TableCell>{account.currency}</TableCell>
                       <TableCell>
                         {account.is_default_account

@@ -143,7 +143,11 @@
     "accounts_found": "comptes bancaires trouvés",
     "default": "Par Défaut",
     "no_accounts_help": "Aucun compte bancaire trouvé. Cliquez sur le bouton ci-dessus pour ajouter un compte bancaire.",
-    "validation_message": "Le code, le nom, le numéro de compte, le nom de la banque et la devise sont requis."
+    "validation_message": "Le code, le nom, le numéro de compte, le nom de la banque et la devise sont requis.",
+    "gl_account": "Compte Hypersoft",
+    "gl_account_placeholder": "Choisir le compte 521… ou 57…",
+    "gl_account_none": "Aucun",
+    "gl_account_help": "Compte de banque ou de caisse d'Hypersoft qui enregistre les mouvements de ce compte (solde, écritures des paiements)."
   },
   "messages": {
     "created": "Entreprise créée avec succès",

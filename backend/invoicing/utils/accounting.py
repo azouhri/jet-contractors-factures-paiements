@@ -33,10 +33,12 @@ def supplier_account(supplier):
 
 def bank_account_for(company_bank_account):
     """
-    GL account (52x) for a company bank account. Uses HYPERSOFT_BANK_GL_ACCOUNTS
-    (bank account code -> GL code) when configured, else the default bank account.
+    GL account (52x) for a company bank account: the account chosen in Settings, else
+    HYPERSOFT_BANK_GL_ACCOUNTS (bank account code -> GL code), else the default bank account.
     """
     if company_bank_account is not None:
+        if company_bank_account.gl_account_id:
+            return company_bank_account.gl_account_id
         mapped = settings.HYPERSOFT_BANK_GL_ACCOUNTS.get(company_bank_account.code)
         if mapped:
             return mapped

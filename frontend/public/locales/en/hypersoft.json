@@ -11,7 +11,9 @@
     "hint_dir": "The folder must be inside {{dir}}.",
     "hint": "Folder name or path, for example CRJETC-26.",
     "current": "Folder currently loaded: {{folder}}.",
-    "no_current": "No folder loaded yet."
+    "no_current": "No folder loaded yet.",
+    "accounting_only": "Accounting only (earlier year)",
+    "accounting_only_hint": "Loads only entries, balances, sites and customers, for comparisons. Accounts, suppliers, articles, invoices and payments are not changed."
   },
   "steps": {
     "one": "Analyse: the folder is copied to the application server (the original is never changed) and compared with the database. Nothing is saved.",
@@ -28,7 +30,8 @@
     "import": "Import done",
     "report": "Excel report",
     "import_hint": "Nothing has been saved yet. The Import button adds these items.",
-    "import_button": "Import"
+    "import_button": "Import",
+    "accounting_only": "Accounting only"
   },
   "summary": {
     "accounts": "New accounts",
@@ -50,14 +53,25 @@
     "gap": "Difference: {{amount}} (invoices entered here but not yet in Hypersoft, or anomalies)",
     "no_gap": "Same as Hypersoft",
     "anomalies_one": "{{count}} item to check",
-    "anomalies_other": "{{count}} items to check"
+    "anomalies_other": "{{count}} items to check",
+    "entries": "Accounting entries",
+    "entries_hint": "Year {{year}}: {{from}} to {{to}}",
+    "opening": "Opening entry lines",
+    "closing_one": "{{count}} closing entry",
+    "closing_other": "{{count}} closing entries",
+    "sites": "New sites",
+    "site_lines_one": "{{count}} line with a site",
+    "site_lines_other": "{{count}} lines with a site",
+    "customers": "New customers"
   },
   "details": {
     "Comptes": "Accounts",
     "Fournisseurs": "Suppliers",
     "Articles": "Articles",
     "Factures": "Invoices",
-    "Paiements": "Payments"
+    "Paiements": "Payments",
+    "Chantiers": "Sites",
+    "Clients": "Customers"
   },
   "history": {
     "title": "History",

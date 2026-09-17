@@ -1568,6 +1568,8 @@ export interface CompanyBankAccount {
   name: string;
   company: string;
   account_number: string;
+  gl_account?: string | null;
+  gl_account_name?: string | null;
   bank_name: string;
   branch?: string;
   currency: string;

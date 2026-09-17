@@ -26,6 +26,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -89,12 +90,25 @@ function Summary({ run }: { run: SyncRun }) {
   const f = s.factures || {};
   const p = s.paiements || {};
   const c = s.controle || {};
+  const a = s.comptabilite || {};
+  const accountingOnly = !!run.accounting_only;
   const anomalies: string[] = s.anomalies || [];
   const examples: Record<string, any[][]> = s.exemples || {};
   const gap = Number(c.ecart || 0);
 
   return (
     <div className="space-y-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <Tile label={t('summary.entries')} value={(a.ecritures || 0).toLocaleString('fr-FR')}
+          hint={t('summary.entries_hint', { year: a.exercice || '?', from: a.premiere_date || '?', to: a.derniere_date || '?' })} />
+        <Tile label={t('summary.opening')} value={a.reports_a_nouveau || 0}
+          hint={t('summary.closing', { count: a.ecritures_de_cloture || 0 })} />
+        <Tile label={t('summary.sites')} value={s.chantiers?.nouveaux}
+          hint={t('summary.site_lines', { count: a.lignes_avec_chantier || 0 })} />
+        <Tile label={t('summary.customers')} value={s.clients?.nouveaux}
+          hint={t('summary.renamed', { count: s.clients?.renommes || 0 })} />
+      </div>
+      {!accountingOnly && (
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Tile label={t('summary.accounts')} value={s.comptes?.nouveaux}
           hint={t('summary.renamed', { count: s.comptes?.renommes || 0 })} />
@@ -111,6 +125,7 @@ function Summary({ run }: { run: SyncRun }) {
         <Tile label={t('summary.owed_jetcontrol')} value={amount(c.reste_jetcontrol)}
           hint={Math.abs(gap) > 1 ? t('summary.gap', { amount: amount(gap) }) : t('summary.no_gap')} />
       </div>
+      )}
 
       {(f.erreurs > 0 || anomalies.length > 0) && (
         <Alert variant={f.erreurs > 0 ? 'destructive' : 'default'}>
@@ -157,6 +172,7 @@ export default function HypersoftSyncPage() {
   const { t } = useTranslation('hypersoft');
   const [overview, setOverview] = useState<SyncOverview | null>(null);
   const [path, setPath] = useState('');
+  const [accountingOnly, setAccountingOnly] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -196,7 +212,7 @@ export default function HypersoftSyncPage() {
   const analyse = async () => {
     setSubmitting(true);
     try {
-      await hypersoftApi.analyse(path);
+      await hypersoftApi.analyse(path, accountingOnly);
       toast.success(t('toast.analysis_started'));
       await load();
     } catch (error) {
@@ -303,6 +319,19 @@ export default function HypersoftSyncPage() {
             )}
           </div>
 
+          <label className="flex items-start gap-2 text-sm cursor-pointer">
+            <Checkbox
+              checked={accountingOnly}
+              onCheckedChange={(checked) => setAccountingOnly(checked === true)}
+              disabled={!!running || submitting}
+              className="mt-0.5"
+            />
+            <span>
+              <span className="font-medium">{t('form.accounting_only')}</span>
+              <span className="block text-xs text-muted-foreground">{t('form.accounting_only_hint')}</span>
+            </span>
+          </label>
+
           <ol className="text-sm text-muted-foreground list-decimal pl-5 space-y-1">
             <li>{t('steps.one')}</li>
             <li>{t('steps.two')}</li>
@@ -334,6 +363,9 @@ export default function HypersoftSyncPage() {
                 )}
                 {shown.kind === 'analyse' ? t('result.analysis') : t('result.import')} —{' '}
                 {shown.folder}
+                {shown.accounting_only && (
+                  <Badge variant="outline" className="ml-1">{t('result.accounting_only')}</Badge>
+                )}
               </CardTitle>
               <CardDescription>
                 {formatDateTime(shown.finished_at || shown.created_at)} · {shown.created_by_name}

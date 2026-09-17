@@ -2,7 +2,8 @@
 API of the "Import Hypersoft" page (accountants and administrators).
 
     GET  /api/invoicing/hypersoft-sync/                 configuration + last runs
-    POST /api/invoicing/hypersoft-sync/analyser/        {"chemin": "..."}  copy the folder, then analyse
+    POST /api/invoicing/hypersoft-sync/analyser/        {"chemin": "...", "comptabilite_seulement": false}
+                                                        copy the folder, then analyse
     GET  /api/invoicing/hypersoft-sync/<id>/            one run (polled while running)
     POST /api/invoicing/hypersoft-sync/<id>/importer/   import what the analysis <id> showed
     GET  /api/invoicing/hypersoft-sync/<id>/rapport/    Excel report of the run
@@ -51,7 +52,7 @@ class HypersoftSyncSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = HypersoftSync
-        fields = ['id', 'kind', 'status', 'source_path', 'folder', 'step', 'message', 'summary',
+        fields = ['id', 'kind', 'status', 'source_path', 'accounting_only', 'folder', 'step', 'message', 'summary',
                   'analysis', 'created_by_name', 'created_at', 'finished_at', 'has_report', 'imported']
 
     def get_created_by_name(self, obj):
@@ -94,7 +95,8 @@ def _run(run_id, source=None):
         run.refresh_from_db()
         _set(run_id, step="Lecture d'Hypersoft et comparaison" if run.kind == 'analyse' else "Import en cours")
         report = _report_path(run)
-        result = sync.synchronise(folder, run.created_by, execute=(run.kind == 'import'), report_path=report)
+        result = sync.synchronise(folder, run.created_by, execute=(run.kind == 'import'), report_path=report,
+                                  accounting_only=run.accounting_only)
         _set(run_id, status='done', step='', summary=result.as_summary(), report_file=report,
              finished_at=timezone.now(),
              message="Analyse terminée : rien n'a été enregistré." if run.kind == 'analyse' else "Import terminé.")
@@ -145,12 +147,14 @@ class HypersoftSyncViewSet(viewsets.ViewSet):
         if self._busy():
             return Response({'error': "Une analyse ou un import est déjà en cours."}, status=status.HTTP_409_CONFLICT)
         path = request.data.get('chemin', '')
+        accounting_only = str(request.data.get('comptabilite_seulement', '')).lower() in ('1', 'true', 'oui', 'on')
         try:
             source = sync.resolve_source(path)
         except sync.SyncError as exc:
             return Response({'error': str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         run = HypersoftSync.objects.create(kind='analyse', source_path=path.strip(), created_by=request.user,
-                                           folder=os.path.basename(source), step="En attente")
+                                           folder=os.path.basename(source), step="En attente",
+                                           accounting_only=accounting_only)
         _start(run, source)
         return Response(HypersoftSyncSerializer(run).data, status=status.HTTP_202_ACCEPTED)
 
@@ -172,6 +176,7 @@ class HypersoftSyncViewSet(viewsets.ViewSet):
         if self._busy():
             return Response({'error': "Une analyse ou un import est déjà en cours."}, status=status.HTTP_409_CONFLICT)
         run = HypersoftSync.objects.create(kind='import', source_path=analysis.source_path, analysis=analysis,
+                                           accounting_only=analysis.accounting_only,
                                            folder=analysis.folder, created_by=request.user, step="En attente")
         _start(run)
         return Response(HypersoftSyncSerializer(run).data, status=status.HTTP_202_ACCEPTED)
