@@ -595,9 +595,9 @@ export default function InvoicesInsights() {
           value={data.invoiceStatusData
             .filter(
               (item) =>
-                item.status === 'draft' ||
                 item.status === 'validated' ||
                 item.status === 'approved' ||
+                item.status === 'liability_posted' ||
                 item.status === 'paid_partial'
             )
             .reduce((sum, item) => sum + item.count, 0)}
@@ -606,6 +606,24 @@ export default function InvoicesInsights() {
           isLoading={loading}
         />
       </div>
+
+      {/* Aging of the amount owed (XOF), by days past the due date */}
+      <BarChartCard
+        title={t('cards.aging.title')}
+        description={t('cards.aging.description')}
+        data={(data.agingBuckets || []).map((bucket) => ({
+          label: t(`cards.aging.buckets.${bucket.bucket}`, { defaultValue: bucket.bucket }),
+          amount: bucket.amount,
+        }))}
+        xAxisKey="label"
+        dataKeys={[{ key: 'amount', name: t('cards.aging.amount') }]}
+        isLoading={loading}
+        height={280}
+        showLegend={false}
+        valueFormatter={(value) =>
+          `${Math.round(value).toLocaleString(appLocale())} XOF`
+        }
+      />
 
       {/* Invoice Status & Count Distribution Charts Row */}
       <div className="grid gap-4 md:grid-cols-2">

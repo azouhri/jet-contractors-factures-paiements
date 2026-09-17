@@ -33,10 +33,28 @@ interface InsightsData {
   dueCurrencyDistribution: { name: string; value: number }[];
   monthlyInvoiceData: { month: string; count: number; amount: number }[];
   topSuppliersData: { supplier: string; amount: number }[];
+  currencyTable: {
+    currency: string;
+    name: string;
+    outstanding: number;
+    due: number;
+    overdue: number;
+    unknown: number;
+    outstandingXof: number;
+  }[];
   metrics: {
     outstandingAmount: number;
+    outstandingCount?: number;
+    overdueAmount?: number;
+    unknownAgeAmount?: number;
+    unknownAgeCount?: number;
+    draftCount?: number;
+    draftAmount?: number;
     monthlyInvoiced: number;
     monthlyPaid: number;
+    monthlyPaidBatches?: number;
+    monthlyPaidManual?: number;
+    monthlyPaidHypersoft?: number;
     advanceUtilization: number;
     totalAdvanceIssued: number;
     remainingAdvances: number;
@@ -64,6 +82,7 @@ export default function OverviewInsights() {
     advanceStatusData: [],
     currencyDistributionData: [],
     dueCurrencyDistribution: [],
+    currencyTable: [],
     monthlyInvoiceData: [],
     topSuppliersData: [],
     metrics: {
@@ -156,69 +175,12 @@ export default function OverviewInsights() {
     fetchData();
   }, [t]);
 
-  // Extract currencies from currencyDistributionData for separate display
-  const currencyOutstandingAmounts = data.currencyDistributionData.map(
-    (item) => {
-      const [currencyCode] = item.name.split(' - ');
-      return {
-        currencyCode,
-        value: item.value,
-      };
-    }
-  );
-
-  // Create a combined dataset for all currencies from all three sources
-  const createCurrencyTable = () => {
-    const allCurrencies = new Set<string>();
-
-    // Extract all unique currency codes
-    data.currencyDistributionData.forEach((item) => {
-      const [currencyCode] = item.name.split(' - ');
-      allCurrencies.add(currencyCode);
-    });
-
-    data.dueCurrencyDistribution.forEach((item) => {
-      const [currencyCode] = item.name.split(' - ');
-      allCurrencies.add(currencyCode);
-    });
-
-    overdueData.overdueCurrencyDistribution.forEach((item) => {
-      const [currencyCode] = item.name.split(' - ');
-      allCurrencies.add(currencyCode);
-    });
-
-    // Create the combined table data
-    return Array.from(allCurrencies).map((currency) => {
-      // Find the outstanding amount for this currency
-      const outstandingItem = data.currencyDistributionData.find((item) => {
-        const [currencyCode] = item.name.split(' - ');
-        return currencyCode === currency;
-      });
-
-      // Find the due amount for this currency
-      const dueItem = data.dueCurrencyDistribution.find((item) => {
-        const [currencyCode] = item.name.split(' - ');
-        return currencyCode === currency;
-      });
-
-      // Find the overdue amount for this currency
-      const overdueItem = overdueData.overdueCurrencyDistribution.find(
-        (item) => {
-          const [currencyCode] = item.name.split(' - ');
-          return currencyCode === currency;
-        }
-      );
-
-      return {
-        currency,
-        outstandingAmount: outstandingItem ? outstandingItem.value : 0,
-        dueAmount: dueItem ? dueItem.value : 0,
-        overdueAmount: overdueItem ? overdueItem.value : 0,
-      };
-    });
-  };
-
-  const currencyTableData = createCurrencyTable();
+  const currencyTableData = data.currencyTable || [];
+  const fcfa = (value?: number) =>
+    `${Math.round(value || 0).toLocaleString(appLocale())} XOF`;
+  const native = (value: number) =>
+    value.toLocaleString(appLocale(), { maximumFractionDigits: 2 });
+  const m = data.metrics;
 
   return (
     <div className="space-y-6">
@@ -302,11 +264,7 @@ export default function OverviewInsights() {
             <div className="flex justify-center">
               <StatCard
                 title={t('metrics.total_outstanding')}
-                value={`${
-                  data.metrics.outstandingAmount
-                    ? data.metrics.outstandingAmount.toLocaleString(appLocale())
-                    : '0'
-                } XOF`}
+                value={fcfa(m.outstandingAmount)}
                 description={t('metrics.total_outstanding_desc')}
                 icon={<FileText className="h-4 w-4" />}
                 isLoading={loading}
@@ -379,9 +337,7 @@ export default function OverviewInsights() {
             <div className="flex justify-center">
               <StatCard
                 title="Total des Montants Échus"
-                value={`${(
-                  overdueData.totalOverdueAmount || 0
-                ).toLocaleString(appLocale())} XOF`}
+                value={fcfa(overdueData.totalOverdueAmount)}
                 description="Montant total des factures échues converti en XOF"
                 icon={<AlertCircle className="h-4 w-4" />}
                 isLoading={loading}
@@ -455,7 +411,7 @@ export default function OverviewInsights() {
             <div className="flex justify-center">
               <StatCard
                 title="Total des Montants à Échéance"
-                value={`${(data.totalDueAmount || 0).toLocaleString(appLocale())} XOF`}
+                value={fcfa(data.totalDueAmount)}
                 description="Montant total des factures à échéance converti en XOF"
                 icon={<AlertCircle className="h-4 w-4" />}
                 isLoading={loading}
@@ -466,6 +422,42 @@ export default function OverviewInsights() {
         </Card>
       </div>
 
+      {/* Second row: drafts, unknown age, paid and invoiced this month */}
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard
+          title={t('overview.drafts')}
+          value={fcfa(m.draftAmount)}
+          description={t('overview.drafts_desc', { count: m.draftCount || 0 })}
+          icon={<FileText className="h-4 w-4" />}
+          isLoading={loading}
+        />
+        <StatCard
+          title={t('overview.unknown_age')}
+          value={fcfa(m.unknownAgeAmount)}
+          description={t('overview.unknown_age_desc', { count: m.unknownAgeCount || 0 })}
+          icon={<AlertCircle className="h-4 w-4" />}
+          isLoading={loading}
+        />
+        <StatCard
+          title={t('overview.paid_month')}
+          value={fcfa(m.monthlyPaid)}
+          description={t('overview.paid_month_desc', {
+            batches: fcfa(m.monthlyPaidBatches),
+            manual: fcfa(m.monthlyPaidManual),
+            hypersoft: fcfa(m.monthlyPaidHypersoft),
+          })}
+          icon={<FileText className="h-4 w-4" />}
+          isLoading={loading}
+        />
+        <StatCard
+          title={t('overview.invoiced_month')}
+          value={fcfa(m.monthlyInvoiced)}
+          description={t('overview.invoiced_month_desc')}
+          icon={<FileText className="h-4 w-4" />}
+          isLoading={loading}
+        />
+      </div>
+
       {/* Combined Currency Table Card */}
       <Card>
         <CardHeader>
@@ -473,7 +465,7 @@ export default function OverviewInsights() {
             Répartition par Devise
           </CardTitle>
           <p className="text-sm text-muted-foreground">
-            Montants par devise sans conversion au XOF
+            {t('overview.currency_table_desc')}
           </p>
         </CardHeader>
         <CardContent>
@@ -485,23 +477,19 @@ export default function OverviewInsights() {
                   <th className="border p-2 text-right">Montants à Payer</th>
                   <th className="border p-2 text-right">Montants à Échéance</th>
                   <th className="border p-2 text-right">Montants Échus</th>
+                  <th className="border p-2 text-right">{t('overview.unknown_age')}</th>
                 </tr>
               </thead>
               <tbody>
                 {currencyTableData.map((row, index) => (
                   <tr
-                    key={index}
+                    key={row.currency}
                     className={index % 2 === 0 ? 'bg-card' : 'bg-muted/30'}>
                     <td className="border p-2 font-medium">{row.currency}</td>
-                    <td className="border p-2 text-right">
-                      {row.outstandingAmount.toLocaleString(appLocale())}
-                    </td>
-                    <td className="border p-2 text-right">
-                      {row.dueAmount.toLocaleString(appLocale())}
-                    </td>
-                    <td className="border p-2 text-right text-danger">
-                      {row.overdueAmount.toLocaleString(appLocale())}
-                    </td>
+                    <td className="border p-2 text-right">{native(row.outstanding)}</td>
+                    <td className="border p-2 text-right">{native(row.due)}</td>
+                    <td className="border p-2 text-right text-destructive">{native(row.overdue)}</td>
+                    <td className="border p-2 text-right">{native(row.unknown)}</td>
                   </tr>
                 ))}
               </tbody>

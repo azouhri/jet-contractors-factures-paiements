@@ -20,20 +20,20 @@
   },
   "cards": {
     "invoice_status": {
-      "title": "Distribution des Statuts de Factures",
-      "description": "Répartition des factures par statut actuel"
+      "title": "Répartition des statuts de factures",
+      "description": "Répartition des factures par statut, sur la période"
     },
     "payment_status": {
-      "title": "Distribution des Statuts de Paiements",
-      "description": "Répartition des paiements par statut actuel"
+      "title": "Répartition des statuts de paiements",
+      "description": "Répartition des paiements par statut, sur la période"
     },
     "advance_status": {
-      "title": "Distribution des Statuts d'Avances",
-      "description": "Répartition des avances par statut actuel"
+      "title": "Répartition des statuts d'avances",
+      "description": "Répartition des avances par statut, sur la période"
     },
     "monthly_invoices": {
-      "title": "Tendance Mensuelle des Factures",
-      "description": "Nombre et valeur des factures par mois"
+      "title": "Tendance mensuelle des factures",
+      "description": "Nombre et montant (XOF) des factures par mois de facture, hors reports à nouveau"
     },
     "monthly_payments": {
       "title": "Tendance Mensuelle des Paiements",
@@ -81,7 +81,7 @@
     "calculation_method": "Méthode de Calcul"
   },
   "total_outstanding": {
-    "formula": "Somme des montants restants pour toutes les factures avec statuts : brouillon, validé, approuvé, passif enregistré, partiellement payé, convertis en XOF en utilisant le taux de change de chaque facture"
+    "formula": "Somme des restes à payer des factures validées, approuvées, comptabilisées ou partiellement payées, convertis en XOF au taux de chaque facture. Les brouillons sont comptés à part."
   },
   "monthly_invoiced": {
     "formula": "Somme des montants TTC pour toutes les factures créées dans le mois en cours"
@@ -95,7 +95,7 @@
   },
   "currency_breakdown": {
     "description": "Répartition des montants impayés par devise, montrant les montants natifs sans conversion en XOF",
-    "formula": "Somme des montants restants regroupés par devise pour toutes les factures avec statuts : brouillon, validé, approuvé, passif enregistré, partiellement payé",
+    "formula": "Restes à payer regroupés par devise (factures validées, approuvées, comptabilisées ou partiellement payées), répartis entre à échéance, échus et âge inconnu.",
     "note": "Note : Ce sont des valeurs en devise native sans conversion en XOF"
   },
   "total_advance_issued": {
@@ -167,5 +167,18 @@
   "charts": {
     "amount": "Montant",
     "amount_millions": "Montant (millions)"
+  },
+  "overview": {
+    "drafts": "En attente de validation",
+    "drafts_desc_one": "{{count}} facture brouillon, non comptée dans le montant à payer",
+    "drafts_desc_other": "{{count}} factures brouillon, non comptées dans le montant à payer",
+    "unknown_age": "Âge inconnu",
+    "unknown_age_desc_one": "{{count}} facture reportée de l'exercice précédent : date réelle inconnue",
+    "unknown_age_desc_other": "{{count}} factures reportées de l'exercice précédent : date réelle inconnue",
+    "paid_month": "Payé ce mois",
+    "paid_month_desc": "Lots bancaires {{batches}} + règlements saisis {{manual}}. Réglé dans Hypersoft (à part) : {{hypersoft}}",
+    "invoiced_month": "Facturé ce mois",
+    "invoiced_month_desc": "Factures datées de ce mois (hors brouillons), en XOF",
+    "currency_table_desc": "Montants dans la devise de chaque facture, sans conversion"
   }
 }

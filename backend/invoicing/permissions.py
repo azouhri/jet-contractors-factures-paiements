@@ -56,6 +56,11 @@ class IsFinanceViewer(BaseRolePermission):
     allowed_groups = ['accountant', 'manager', 'treasury', 'reader']
 
 
+class IsManagementViewer(BaseRolePermission):
+    """Management dashboard: administrators and managers only."""
+    allowed_groups = ['manager']
+
+
 class IsLedgerViewer(BaseRolePermission):
     """Roles allowed to read the double-entry ledger and accounting exports."""
     allowed_groups = ['accountant', 'manager', 'reader']

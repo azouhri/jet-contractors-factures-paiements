@@ -12,8 +12,9 @@ from .views import (
     ArticleViewSet, batch_import_gl_accounts, batch_import_suppliers, batch_import_articles,
     get_gl_accounts_template, get_suppliers_template, get_articles_template,
     get_status_history, get_bulk_status_history, AccountingExportAPIView, AccountingExportExcelView, double_entry_transactions,
-    get_audit_trails, dashboard_insights, invoice_insights, supplier_insights, export_invoices, overdue_amounts
+    get_audit_trails, export_invoices
 )
+from .views_dashboard import dashboard_insights, invoice_insights, overdue_amounts, supplier_insights
 
 from .views_hypersoft import HypersoftSyncViewSet
 

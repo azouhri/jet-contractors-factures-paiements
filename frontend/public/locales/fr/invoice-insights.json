@@ -12,14 +12,14 @@
       "description": "Factures impayées regroupées par tranches d'âge (jours)"
     },
     "invoice_stats": {
-      "total": "Total des Factures",
+      "total": "Total des factures",
       "total_desc": "Nombre total de toutes les factures dans le système",
-      "paid": "Factures Entièrement Payées",
+      "paid": "Factures entièrement payées",
       "paid_desc": "Nombre de factures qui ont été entièrement payées",
-      "comptabilised": "Factures Comptabilisées",
+      "comptabilised": "Factures comptabilisées",
       "comptabilised_desc": "Nombre de factures qui ont été enregistrées dans le système comptable",
-      "outstanding": "Factures en Cours",
-      "outstanding_desc": "Nombre de factures encore en traitement (du brouillon au paiement partiel)"
+      "outstanding": "Factures à payer",
+      "outstanding_desc": "Factures validées, approuvées, comptabilisées ou partiellement payées (hors brouillons)"
     },
     "monthly_invoice_trends": {
       "title": "Tendances Mensuelles des Factures",
@@ -38,29 +38,42 @@
       "description": "Distribution des dépenses des 10 premiers comptes GL incluant toutes les devises converties selon les taux de change des factures"
     },
     "invoice_status": {
-      "title": "Distribution par Statut de Facture",
-      "description": "Répartition des factures par statut montrant les montants totaux et à échéance",
-      "explanation": "Ce graphique montre la répartition des montants de factures par statut, divisés entre montants à échéance et montants non échus",
-      "due_amount_desc": "Portion des montants de factures qui sont actuellement à échéance selon les conditions de paiement",
-      "due_amount_formula": "Somme des montants des factures dont la date d'échéance ≤ aujourd'hui, regroupées par statut",
-      "remaining_amount_desc": "Portion des montants de factures qui ne sont pas encore à échéance selon les conditions de paiement",
-      "remaining_amount_formula": "Somme des montants des factures dont la date d'échéance > aujourd'hui, regroupées par statut",
-      "due_date_calculation": "Calcul de la Date d'Échéance",
-      "due_date_eom": "Pour les conditions de paiement Fin de Mois (EOM): date d'échéance = dernier jour du mois de facturation + jours de délai de paiement",
-      "due_date_standard": "Pour les conditions de paiement standard: date d'échéance = date de facture + jours de délai de paiement"
+      "title": "Reste à payer par statut",
+      "description": "Reste à payer en XOF par statut, séparé entre montants échus et non échus",
+      "explanation": "Chaque barre montre le reste à payer (converti en XOF) des factures d'un statut, séparé entre la part échue et la part non échue.",
+      "due_amount_desc": "Part du reste à payer dont l'échéance est dépassée",
+      "due_amount_formula": "Somme des restes à payer (XOF) des factures dont la date d'échéance est antérieure à aujourd'hui, par statut. Les factures reportées (âge inconnu) n'en font pas partie.",
+      "remaining_amount_desc": "Part du reste à payer non encore échue (ou d'âge inconnu)",
+      "remaining_amount_formula": "Reste à payer (XOF) du statut moins la part échue",
+      "due_date_calculation": "Calcul de la date d'échéance",
+      "due_date_eom": "Fournisseur payé en fin de mois : dernier jour du mois de la facture + délai de paiement",
+      "due_date_standard": "Autres fournisseurs : date de facture + délai de paiement"
     },
     "invoice_count": {
-      "title": "Nombre de Factures par Statut",
-      "description": "Répartition du nombre de factures par statut montrant les factures à échéance et non échues",
-      "explanation": "Ce graphique montre le nombre de factures par statut, divisées entre factures à échéance et non échues",
-      "due_count_desc": "Nombre de factures qui sont actuellement à échéance selon les conditions de paiement",
-      "due_count_formula": "Nombre de factures dont la date d'échéance ≤ aujourd'hui, regroupées par statut",
-      "non_due_count_desc": "Nombre de factures qui ne sont pas encore à échéance selon les conditions de paiement",
-      "non_due_count_formula": "Nombre de factures dont la date d'échéance > aujourd'hui, regroupées par statut"
+      "title": "Nombre de factures par statut",
+      "description": "Nombre de factures par statut, séparé entre échues et non échues",
+      "explanation": "Chaque barre montre le nombre de factures d'un statut, séparé entre factures échues et non échues.",
+      "due_count_desc": "Factures dont l'échéance est dépassée",
+      "due_count_formula": "Nombre de factures dont la date d'échéance est antérieure à aujourd'hui, par statut",
+      "non_due_count_desc": "Factures non encore échues (ou d'âge inconnu)",
+      "non_due_count_formula": "Nombre de factures du statut moins les factures échues"
     },
     "outstanding_invoices": {
       "title": "Liste des Factures Impayées",
       "description": "Liste détaillée de toutes les factures impayées classées par jours de retard"
+    },
+    "aging": {
+      "title": "Ancienneté du montant à payer",
+      "description": "Reste à payer en XOF selon le nombre de jours de retard après l'échéance (date de facture + délai du fournisseur). Les factures reportées de l'exercice précédent sont en « Âge inconnu ».",
+      "amount": "Montant (XOF)",
+      "buckets": {
+        "Not Due": "Non échu",
+        "0-30": "1 à 30 j",
+        "31-60": "31 à 60 j",
+        "61-90": "61 à 90 j",
+        "90+": "Plus de 90 j",
+        "Unknown": "Âge inconnu"
+      }
     }
   },
   "table": {
@@ -83,12 +96,12 @@
     "amount": "Montant",
     "count": "Nombre",
     "days": "Jours",
-    "all_invoices": "Toutes les Factures",
-    "due_invoices": "Factures à Échéance",
-    "remaining_amount": "Montant Non Échu",
-    "due_amount": "Montant à Échéance",
-    "due_count": "Factures à Échéance",
-    "non_due_count": "Factures Non Échues"
+    "all_invoices": "Toutes les factures",
+    "due_invoices": "Factures échues",
+    "remaining_amount": "Non échu",
+    "due_amount": "Échu",
+    "due_count": "Factures échues",
+    "non_due_count": "Factures non échues"
   },
   "statuses": {
     "invoice": {

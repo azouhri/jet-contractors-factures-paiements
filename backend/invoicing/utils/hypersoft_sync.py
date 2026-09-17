@@ -419,6 +419,10 @@ def sync_invoices(rows, summary, user, result: SyncResult):
         matched.add(found.pk)
         if _is_takeover(found):
             already += 1
+            if not found.label and not found.notes and (row.get("designation") or row.get("observation")):
+                # invoices imported before the label/notes fields existed
+                Invoice.objects.filter(pk=found.pk).update(label=str(row.get("designation") or "")[:255],
+                                                           notes=str(row.get("observation") or ""))
             hypersoft_open[supplier.pk] += remaining
             targets[supplier.pk][found.pk] = remaining
             result.detail("Factures", [supplier.code, found.invoice_number, "déjà présente",

@@ -14,8 +14,8 @@ type Rule = (r: UserRoles) => boolean;
 
 const everyone: Rule = () => true;
 const adminOnly: Rule = (r) => r.isAdmin;
-const financeViewers: Rule = (r) =>
-  r.isAdmin || r.isAccountant || r.isManager || r.isTreasury || r.isReader;
+// Management dashboard: administrators and managers (backend: IsManagementViewer)
+const managementViewers: Rule = (r) => (r.isAdmin || r.isManager) && !r.isReader;
 
 // Longest prefix wins, so "/advances/new" is checked before "/advances".
 export const ROUTE_ACCESS: Array<{ prefix: string; allowed: Rule; match?: RegExp }> = [
@@ -25,7 +25,7 @@ export const ROUTE_ACCESS: Array<{ prefix: string; allowed: Rule; match?: RegExp
   { prefix: '/audit-trails', allowed: adminOnly },
 
   // Reporting
-  { prefix: '/dashboard', allowed: financeViewers },
+  { prefix: '/dashboard', allowed: managementViewers },
   { prefix: '/accounting', allowed: (r) => r.isAdmin || r.isAccountant || r.isManager || r.isReader },
   { prefix: '/hypersoft', allowed: (r) => (r.isAdmin || r.isAccountant) && !r.isReader },
 

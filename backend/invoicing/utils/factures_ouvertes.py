@@ -377,6 +377,7 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
                 supplier=supplier, code_tiers=supplier.code, currency=currency, fx_rate=fx,
                 total_ht=ht, total_ttc=ttc, remaining_amount=ttc, created_by=user,
                 invoice_date=invoice_date, invoice_number=number, document_type="invoice",
+                label=str(row.get("designation") or "")[:255], notes=str(row.get("observation") or ""),
             )
             # bulk_create sends no post_save signal: a normal save would notify the author once
             # per imported invoice (hundreds of notifications for a go-live import)

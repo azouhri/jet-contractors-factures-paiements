@@ -54,13 +54,14 @@ interface SupplierPaymentDelay {
 }
 
 interface SupplierInsightsData {
+  hasCreditLimits?: boolean;
   topSuppliersByExposure: SupplierExposure[];
   suppliersExceedingCreditLimit: SupplierCreditLimit[];
   suppliersWithHighDelay: SupplierPaymentDelay[];
   metrics: {
     totalActiveSuppliers: number;
     totalOutstandingAmount: number;
-    creditLimitUsagePercentage: number;
+    creditLimitUsagePercentage: number | null;
   };
 }
 
@@ -128,6 +129,9 @@ export default function SuppliersInsights() {
     highRisk: supplier.percentage_used && supplier.percentage_used > 80,
   }));
 
+  // No supplier has a credit limit: the credit sections would only show zeros
+  const hasLimits = !!data.hasCreditLimits;
+
   return (
     <div className="space-y-6">
       {/* Top KPIs */}
@@ -146,20 +150,22 @@ export default function SuppliersInsights() {
           icon={<CreditCard className="h-4 w-4" />}
           isLoading={loading}
         />
-        <StatCard
-          title={t('metrics.credit_limit_usage')}
-          value={`${data.metrics.creditLimitUsagePercentage.toFixed(1)}%`}
-          description={t('metrics.credit_limit_usage_desc')}
-          icon={<AlertCircle className="h-4 w-4" />}
-          isLoading={loading}
-          variant={
-            data.metrics.creditLimitUsagePercentage > 80 ? 'warning' : 'default'
-          }
-        />
+        {hasLimits && (
+          <StatCard
+            title={t('metrics.credit_limit_usage')}
+            value={`${(data.metrics.creditLimitUsagePercentage ?? 0).toFixed(1)}%`}
+            description={t('metrics.credit_limit_usage_desc')}
+            icon={<AlertCircle className="h-4 w-4" />}
+            isLoading={loading}
+            variant={
+              (data.metrics.creditLimitUsagePercentage ?? 0) > 80 ? 'warning' : 'default'
+            }
+          />
+        )}
       </div>
 
       {/* Middle: Exposure & Risk */}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={`grid gap-4 ${hasLimits ? 'md:grid-cols-2' : ''}`}>
         {/* Top 5 Suppliers by Exposure */}
         <BarChartCard
           title={t('cards.top_suppliers_exposure.title')}
@@ -180,7 +186,8 @@ export default function SuppliersInsights() {
           config={chartConfig}
         />
 
-        {/* Suppliers Exceeding Credit Limit */}
+        {/* Suppliers Exceeding Credit Limit (only when limits are set) */}
+        {hasLimits && (
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">
@@ -237,6 +244,7 @@ export default function SuppliersInsights() {
             )}
           </CardContent>
         </Card>
+        )}
       </div>
 
       {/* Bottom: Payment Terms Risk */}

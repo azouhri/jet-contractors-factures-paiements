@@ -167,5 +167,18 @@
   "charts": {
     "amount": "Amount",
     "amount_millions": "Amount (millions)"
+  },
+  "overview": {
+    "drafts": "Awaiting validation",
+    "drafts_desc_one": "{{count}} draft invoice, not counted in the amount due",
+    "drafts_desc_other": "{{count}} draft invoices, not counted in the amount due",
+    "unknown_age": "Unknown age",
+    "unknown_age_desc_one": "{{count}} invoice carried over from last year: real date unknown",
+    "unknown_age_desc_other": "{{count}} invoices carried over from last year: real date unknown",
+    "paid_month": "Paid this month",
+    "paid_month_desc": "Bank batches {{batches}} + recorded payments {{manual}}. Settled in Hypersoft (separate): {{hypersoft}}",
+    "invoiced_month": "Invoiced this month",
+    "invoiced_month_desc": "Invoices dated this month (drafts excluded), in XOF",
+    "currency_table_desc": "Amounts in each invoice's currency, not converted"
   }
 }

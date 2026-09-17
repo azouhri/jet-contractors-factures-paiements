@@ -21,6 +21,7 @@ import {
 } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { CHART_COLORS } from './PieChartCard';
+import { appLocale } from '@/lib/utils';
 
 interface BarChartCardProps {
   title: string;
@@ -59,7 +60,7 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
   height = 300,
   xAxisLabel,
   yAxisLabel,
-  valueFormatter = (value: number) => value.toLocaleString(),
+  valueFormatter = (value: number) => value.toLocaleString(appLocale()),
   config,
   className,
 }) => {

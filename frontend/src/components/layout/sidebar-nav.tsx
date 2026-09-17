@@ -75,7 +75,7 @@ export function SidebarNav() {
           href: '/dashboard',
           label: t('items.dashboard'),
           icon: LayoutDashboard,
-          roles: ['isAdmin'],
+          roles: ['isAdmin', 'isManager'],
         },
 
         {
