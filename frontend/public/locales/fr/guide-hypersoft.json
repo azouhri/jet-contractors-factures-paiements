@@ -1,0 +1,79 @@
+{
+  "tab": "Échanges avec Hypersoft",
+  "intro": "L'application et Hypersoft échangent des fichiers : l'application prépare les écritures à importer dans Hypersoft (factures, paiements, avances) et relit le dossier Hypersoft pour se mettre à jour (comptabilité, factures et paiements saisis dans Hypersoft).",
+  "flow_title": "Circuit recommandé",
+  "flow": {
+    "entry": "Saisie de la facture dans l'application",
+    "approval": "Validation puis approbation",
+    "post": "Comptabiliser : fichier d'écritures créé",
+    "hypersoft": "Import du fichier dans Hypersoft",
+    "sync": "Import Hypersoft : contrôle et tableaux de bord"
+  },
+  "export": {
+    "title": "1. Exporter vers Hypersoft",
+    "description": "Chaque fois qu'un comptable clique sur « Comptabiliser », l'application crée un fichier d'écritures.",
+    "when_title": "Quand un fichier est-il créé ?",
+    "when": [
+      "Facture approuvée → « Comptabiliser » : écritures d'achat (fichier ACH_<numéro>_<date>.txt, journal des achats).",
+      "Facture entièrement payée par règlements saisis → « Comptabiliser le règlement » : écritures de règlement (fichier RGLT_<numéro>_<date>.txt).",
+      "Lot de paiement payé → « Comptabiliser » : écritures de banque du lot, avec les écarts de change (fichier RGLT_<lot>_<date>.txt).",
+      "Avance approuvée → « Comptabiliser » : écriture de l'avance versée (fichier AVANCE_<référence>_<date>.txt)."
+    ],
+    "where_title": "Où trouver le fichier ?",
+    "where": [
+      "Dans l'application : menu Documents. Chaque fichier y apparaît avec le titre « Hypersoft écritures … » et peut être téléchargé.",
+      "Sur le serveur : dossier hypersoft_export du dossier d'installation (par exemple C:\\JetControl\\hypersoft_export)."
+    ],
+    "format_title": "Format du fichier",
+    "format": [
+      "Fichier texte .txt (pas un tableur), colonnes séparées par des tabulations, première ligne = noms des colonnes, encodage Windows (ANSI).",
+      "Colonnes : JOURNAL, DATE (jj/mm/aaaa), PIECE, COMPTE, INTITULE, LIBELLE, DEBIT, CREDIT, MONTANT, DEVISE, TAUX, MONTANT_DEVISE, REFERENCE.",
+      "Montants en XOF sans séparateur de milliers. Pour une facture en devise, DEVISE, TAUX et MONTANT_DEVISE donnent la devise, le taux et le montant d'origine.",
+      "Chaque pièce est équilibrée : total des débits = total des crédits."
+    ],
+    "import_title": "Importer le fichier dans Hypersoft (comptable)",
+    "import_steps": [
+      "Télécharger le fichier depuis le menu Documents.",
+      "Dans Hypersoft : menu Fichier › Importation.",
+      "Choisir le fichier, séparateur « Tabulation », première ligne = en-têtes.",
+      "Associer chaque colonne au champ du fichier des écritures (journal, date, pièce, compte, libellé, débit, crédit…).",
+      "Lancer l'import, puis exécuter « Réparation des fichiers » pour recalculer les totaux.",
+      "Vérifier la pièce dans le journal concerné."
+    ],
+    "test_warning": "Premier import : faire l'essai sur une copie du dossier Hypersoft, jamais directement sur le dossier réel. Ne pas saisir aussi la même facture à la main dans Hypersoft : elle serait en double."
+  },
+  "payments": {
+    "title": "2. Les paiements",
+    "points": [
+      "Paiement par lot : créer le lot, le valider, l'envoyer, le marquer payé, puis « Comptabiliser ». Le fichier d'écritures de banque est créé comme pour une facture.",
+      "Paiement saisi sur une facture (chèque, espèces, virement) : quand la facture est entièrement payée, « Comptabiliser le règlement » crée le fichier.",
+      "Paiement fait directement dans Hypersoft : l'import Hypersoft l'enregistre dans l'application (référence HYPERSOFT-SYNC) et met à jour le reste à payer. Il n'y a rien à exporter.",
+      "Les journaux utilisés (achats, banque, caisse) sont réglés par l'administrateur dans la configuration du serveur."
+    ]
+  },
+  "sync": {
+    "title": "3. Importer depuis Hypersoft",
+    "description": "Menu Import Hypersoft (administrateur ou comptable). Met l'application à jour à partir d'un dossier société d'Hypersoft (par exemple CRJETC-26).",
+    "steps": [
+      "Saisir le nom ou le chemin du dossier de la société, par exemple CRJETC-26.",
+      "Cocher « Comptabilité seulement » pour un exercice précédent : seules les écritures, les soldes, les chantiers et les clients sont chargés (utile pour les comparaisons d'une année sur l'autre).",
+      "Cliquer sur « Analyser » : le dossier est copié sur le serveur (l'original n'est jamais modifié) et comparé à la base. Rien n'est enregistré.",
+      "Lire le résultat : nouveaux comptes, fournisseurs, articles, factures, paiements, et l'écart avec Hypersoft. Télécharger le rapport Excel si besoin.",
+      "Cliquer sur « Importer » : l'application ajoute exactement ce que l'analyse a montré."
+    ],
+    "what_title": "Ce que l'import ajoute ou met à jour",
+    "what": [
+      "Plan comptable, fournisseurs, articles, chantiers et clients manquants.",
+      "Factures présentes dans Hypersoft mais absentes de l'application (les factures déjà présentes sont reconnues et ne sont pas recréées).",
+      "Paiements faits dans Hypersoft et reste à payer des factures.",
+      "Écritures et soldes mensuels de l'exercice : ils alimentent les onglets Trésorerie, Clients, Fournisseurs, Chantiers, Fiscalité et Résultats du tableau de bord."
+    ],
+    "tips_title": "Bonnes pratiques",
+    "tips": [
+      "Lancer l'import après chaque séance d'import de fichiers dans Hypersoft, et au moins une fois par semaine.",
+      "Charger les exercices précédents avec « Comptabilité seulement », puis l'exercice en cours normalement.",
+      "Surveiller l'onglet Qualité des données : l'écart avec Hypersoft doit rester proche de zéro, sinon une facture a été saisie d'un seul côté.",
+      "Les factures reprises d'Hypersoft arrivent au statut « Dette comptabilisée » : elles n'ont pas suivi la validation et l'approbation de l'application."
+    ]
+  }
+}

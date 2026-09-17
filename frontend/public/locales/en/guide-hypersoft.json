@@ -1,0 +1,79 @@
+{
+  "tab": "Hypersoft exchanges",
+  "intro": "The application and Hypersoft exchange files: the application prepares the entries to import into Hypersoft (invoices, payments, advances) and reads the Hypersoft folder to update itself (accounting, invoices and payments entered in Hypersoft).",
+  "flow_title": "Recommended flow",
+  "flow": {
+    "entry": "Invoice entered in the application",
+    "approval": "Validation then approval",
+    "post": "Post: entries file created",
+    "hypersoft": "File imported into Hypersoft",
+    "sync": "Hypersoft import: checks and dashboards"
+  },
+  "export": {
+    "title": "1. Export to Hypersoft",
+    "description": "Each time an accountant clicks \"Post\", the application creates an entries file.",
+    "when_title": "When is a file created?",
+    "when": [
+      "Approved invoice → \"Post\": purchase entries (file ACH_<number>_<date>.txt, purchase journal).",
+      "Invoice fully paid by recorded payments → \"Post payment\": payment entries (file RGLT_<number>_<date>.txt).",
+      "Paid payment batch → \"Post\": bank entries of the batch, including exchange differences (file RGLT_<batch>_<date>.txt).",
+      "Approved advance → \"Post\": entry of the advance paid (file AVANCE_<reference>_<date>.txt)."
+    ],
+    "where_title": "Where is the file?",
+    "where": [
+      "In the application: Documents menu. Each file is listed as \"Hypersoft écritures …\" and can be downloaded.",
+      "On the server: the hypersoft_export folder of the installation folder (for example C:\\JetControl\\hypersoft_export)."
+    ],
+    "format_title": "File format",
+    "format": [
+      "Text file .txt (not a spreadsheet), tab-separated columns, first line = column names, Windows (ANSI) encoding.",
+      "Columns: JOURNAL, DATE (dd/mm/yyyy), PIECE, COMPTE, INTITULE, LIBELLE, DEBIT, CREDIT, MONTANT, DEVISE, TAUX, MONTANT_DEVISE, REFERENCE.",
+      "Amounts in XOF without thousands separator. For a foreign-currency invoice, DEVISE, TAUX and MONTANT_DEVISE give the currency, rate and original amount.",
+      "Each piece is balanced: total debits = total credits."
+    ],
+    "import_title": "Import the file into Hypersoft (accountant)",
+    "import_steps": [
+      "Download the file from the Documents menu.",
+      "In Hypersoft: File › Import menu.",
+      "Choose the file, separator \"Tab\", first line = headers.",
+      "Map each column to the field of the entries file (journal, date, piece, account, label, debit, credit…).",
+      "Run the import, then \"Repair files\" to rebuild the totals.",
+      "Check the piece in the journal."
+    ],
+    "test_warning": "First import: try it on a copy of the Hypersoft folder, never directly on the real folder. Do not also type the same invoice by hand in Hypersoft: it would be duplicated."
+  },
+  "payments": {
+    "title": "2. Payments",
+    "points": [
+      "Batch payment: create the batch, validate, send, mark as paid, then \"Post\". The bank entries file is created as for an invoice.",
+      "Payment recorded on an invoice (cheque, cash, transfer): once the invoice is fully paid, \"Post payment\" creates the file.",
+      "Payment made directly in Hypersoft: the Hypersoft import records it in the application (reference HYPERSOFT-SYNC) and updates the amount owed. Nothing to export.",
+      "The journals used (purchases, bank, cash) are set by the administrator in the server configuration."
+    ]
+  },
+  "sync": {
+    "title": "3. Import from Hypersoft",
+    "description": "Hypersoft import menu (administrator or accountant). Updates the application from a Hypersoft company folder (for example CRJETC-26).",
+    "steps": [
+      "Type the name or path of the company folder, for example CRJETC-26.",
+      "Tick \"Accounting only\" for a previous year: only entries, balances, sites and customers are loaded (useful for year-on-year comparisons).",
+      "Click \"Analyse\": the folder is copied to the server (the original is never changed) and compared with the database. Nothing is saved.",
+      "Read the result: new accounts, suppliers, items, invoices, payments, and the gap with Hypersoft. Download the Excel report if needed.",
+      "Click \"Import\": the application adds exactly what the analysis showed."
+    ],
+    "what_title": "What the import adds or updates",
+    "what": [
+      "Missing chart of accounts entries, suppliers, items, sites and customers.",
+      "Invoices present in Hypersoft but missing in the application (invoices already present are recognised and not created again).",
+      "Payments made in Hypersoft and the amount still owed on invoices.",
+      "Entries and monthly balances of the year: they feed the Cash, Customers, Suppliers, Sites, Taxes and Results tabs of the dashboard."
+    ],
+    "tips_title": "Good practice",
+    "tips": [
+      "Run the import after each session of file imports in Hypersoft, and at least once a week.",
+      "Load previous years with \"Accounting only\", then the current year normally.",
+      "Watch the Data quality tab: the gap with Hypersoft should stay close to zero, otherwise an invoice was entered on one side only.",
+      "Invoices taken over from Hypersoft arrive as \"Liability posted\": they did not go through the application's validation and approval."
+    ]
+  }
+}

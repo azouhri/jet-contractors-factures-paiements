@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Mermaid from '@/components/ui/mermaid';
+import HypersoftGuide from './HypersoftGuide';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
   Card,
@@ -22,6 +23,7 @@ import {
 // Define the Guide component
 export default function Guide() {
   const { t } = useTranslation('common');
+  const { t: th } = useTranslation('guide-hypersoft');
   const [loading] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<string>('quickstart');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -183,12 +185,13 @@ export default function Guide() {
           value={activeTab}
           onValueChange={setActiveTab}
           className="w-full">
-          <TabsList className="grid grid-cols-4 max-w-2xl mb-6">
+          <TabsList className="mb-6 flex-wrap h-auto">
             <TabsTrigger value="quickstart">
               {t('guide.quickstart')}
             </TabsTrigger>
             <TabsTrigger value="workflows">{t('guide.workflows')}</TabsTrigger>
             <TabsTrigger value="stats">{t('guide.statistics')}</TabsTrigger>
+            <TabsTrigger value="hypersoft">{th('tab')}</TabsTrigger>
             <TabsTrigger value="faq">{t('guide.faq')}</TabsTrigger>
           </TabsList>
 
@@ -542,6 +545,10 @@ export default function Guide() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="hypersoft">
+            <HypersoftGuide />
           </TabsContent>
 
           <TabsContent value="faq">
