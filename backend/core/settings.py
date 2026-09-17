@@ -132,7 +132,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = "UTC"
+# Benin (UTC+1): dates shown in reports and the time of the daily e-mail (DAILY_EMAIL_HOUR)
+TIME_ZONE = env("TIME_ZONE", default="Africa/Porto-Novo")
 
 USE_I18N = True
 

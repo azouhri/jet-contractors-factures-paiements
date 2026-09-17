@@ -215,7 +215,7 @@ class SyncResult:
             "execute": self.execute,
             **self.counts,
             "anomalies": self.anomalies[:MAX_DETAILS],
-            "exemples": {k: v[:15] for k, v in self.details.items()},
+            "exemples": {k: [r for r in v if r[2] != "déjà présente"][:15] for k, v in self.details.items()},
         })
 
 
@@ -421,6 +421,9 @@ def sync_invoices(rows, summary, user, result: SyncResult):
             already += 1
             hypersoft_open[supplier.pk] += remaining
             targets[supplier.pk][found.pk] = remaining
+            result.detail("Factures", [supplier.code, found.invoice_number, "déjà présente",
+                                       f"reste Hypersoft {remaining:,.0f} / application "
+                                       f"{_xof(found.remaining_amount, found):,.0f}".replace(",", " ")])
         else:
             native += 1
             result.detail("Factures", [supplier.code, found.invoice_number, "saisie dans l'application, ignorée"])
@@ -543,29 +546,74 @@ def synchronise(folder: str, user, execute: bool, report_path: str = None) -> Sy
     return result
 
 
+LABELS = {
+    "lecture": ("Lecture d'Hypersoft", {"ecritures": "Écritures lues", "comptes": "Comptes lus",
+                                        "reports_a_nouveau": "Lignes de report à nouveau"}),
+    "comptes": ("Plan comptable", {"lus": "Comptes dans Hypersoft", "nouveaux": "Nouveaux comptes",
+                                   "renommes": "Comptes renommés"}),
+    "fournisseurs": ("Fournisseurs", {"lus": "Fournisseurs dans Hypersoft", "nouveaux": "Nouveaux fournisseurs",
+                                      "renommes": "Fournisseurs renommés"}),
+    "articles": ("Articles", {"comptes_utilises": "Comptes de charge utilisés", "nouveaux": "Nouveaux articles"}),
+    "factures": ("Factures ouvertes", {"hypersoft": "Factures ouvertes dans Hypersoft",
+                                       "deja_presentes": "Déjà présentes", "saisies_jetcontrol": "Saisies directement",
+                                       "nouvelles": "Nouvelles factures",
+                                       "dont_partiellement_payees": "dont partiellement payées",
+                                       "ignorees": "Ignorées", "erreurs": "En erreur",
+                                       "montant_nouveau": "Montant des nouvelles factures (XOF)"}),
+    "paiements": ("Paiements faits dans Hypersoft", {"factures": "Factures concernées", "soldees": "Factures soldées",
+                                                     "montant": "Montant enregistré (XOF)"}),
+    "controle": ("Contrôle", {"du_hypersoft": "Dû aux fournisseurs selon Hypersoft (XOF)",
+                              "reste_jetcontrol": "Reste à payer dans l'application (XOF)",
+                              "ecart": "Écart (XOF)"}),
+}
+DETAIL_SHEETS = {
+    "Comptes": ("Détail comptes", ["Compte", "Nom", "Action"]),
+    "Fournisseurs": ("Détail fournisseurs", ["Code", "Nom", "Action"]),
+    "Articles": ("Détail articles", ["Compte", "Nom", "TVA", "Factures"]),
+    "Factures": ("Détail factures", ["Fournisseur", "Numéro", "Action", "Détail"]),
+    "Paiements": ("Détail paiements", ["Fournisseur", "Facture", "Montant XOF", "État"]),
+}
+
+
 def write_report(path: str, rows, summary, result: SyncResult):
     from openpyxl import load_workbook
+    from openpyxl.styles import Font
+
     write_workbook(path, rows, summary, source=result.folder)
     wb = load_workbook(path)
-    sheet = wb.create_sheet("Synchronisation", 0)
-    sheet.append(["Import Hypersoft", "Analyse (rien n'est enregistre)" if not result.execute else "Import effectue"])
+    bold = Font(bold=True)
+    sheet = wb.create_sheet("Synthèse", 0)
+    sheet.append(["Import Hypersoft", "Import effectué" if result.execute else "Analyse : rien n'a été enregistré"])
     sheet.append(["Dossier", os.path.basename(result.folder)])
+    sheet.append(["Date", timezone.localtime().strftime("%d/%m/%Y %H:%M")])
     for group, values in result.counts.items():
+        title, labels = LABELS.get(group, (group, {}))
+        sheet.append([])
+        sheet.append([title])
+        sheet.cell(row=sheet.max_row, column=1).font = bold
         for key, value in values.items():
-            sheet.append([f"{group} : {key.replace('_', ' ')}", float(value) if isinstance(value, Decimal) else value])
+            cell_value = float(value) if isinstance(value, Decimal) else value
+            sheet.append([labels.get(key, key.replace("_", " ")), cell_value])
+            if isinstance(cell_value, (int, float)):
+                sheet.cell(row=sheet.max_row, column=2).number_format = "#,##0"
     sheet.append([])
-    sheet.append(["Anomalies"])
-    for text in result.anomalies:
+    sheet.append([f"Points à vérifier ({len(result.anomalies)})"])
+    sheet.cell(row=sheet.max_row, column=1).font = bold
+    for text in result.anomalies or ["Aucun"]:
         sheet.append([text])
-    sheet.column_dimensions["A"].width = 60
-    sheet.column_dimensions["B"].width = 40
-    headers = {"Comptes": ["Compte", "Nom", "Action"], "Fournisseurs": ["Code", "Nom", "Action"],
-               "Articles": ["Compte", "Nom", "TVA", "Factures"],
-               "Factures": ["Fournisseur", "Numero", "Action", "Detail"],
-               "Paiements": ["Fournisseur", "Facture", "Montant XOF", "Etat"]}
-    for name, header in headers.items():
-        ws = wb.create_sheet(f"Detail {name}")
+    sheet.column_dimensions["A"].width = 70
+    sheet.column_dimensions["B"].width = 36
+
+    for key, (title, header) in DETAIL_SHEETS.items():
+        ws = wb.create_sheet(title)
         ws.append(header)
-        for row in result.details.get(name, []):
+        for cell in ws[1]:
+            cell.font = bold
+        detail = result.details.get(key, [])
+        for row in detail:
             ws.append(row)
+        if not detail:
+            ws.append(["Aucun élément nouveau : tout est déjà dans l'application."])
+        for col, width in zip("ABCD", (14, 45, 30, 50)):
+            ws.column_dimensions[col].width = width
     wb.save(path)

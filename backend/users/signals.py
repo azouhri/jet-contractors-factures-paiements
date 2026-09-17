@@ -18,7 +18,7 @@ def create_welcome_notification(sender, instance, created, **kwargs):
             
             send_notification(
                 user_id=user_id,
-                title="Welcome to JetControl",
+                title="Bienvenue sur Jet Contractors",
                 content=f"Bienvenue, {instance.get_short_name()} ! Votre compte a été créé.",
                 notification_type="system",
                 payload={

@@ -28,7 +28,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Dict, Iterable, List, Optional
 
 SHEET = "Factures"
-SUMMARY_SHEET = "Controle par fournisseur"
+SUMMARY_SHEET = "Contrôle par fournisseur"
 IMPORT_ARTICLE_CODE = "REPRISE"
 PRIOR_PAYMENT_REFERENCE = "REPRISE-HYPERSOFT"
 PRIOR_PAYMENT_NOTE = ("Montant déjà réglé avant la mise en service de l'application "
@@ -58,26 +58,26 @@ COLUMNS = [
 AMOUNT_KEYS = ("montant_ht", "montant_tva", "autres_taxes", "montant_ttc", "deja_paye")
 
 INSTRUCTIONS = [
-    "Factures fournisseurs ouvertes a reprendre dans JetControl",
+    "Jet Contractors : factures fournisseurs ouvertes à reprendre depuis Hypersoft",
     "",
-    "Une ligne par facture NON ENTIEREMENT PAYEE. Ces factures sont deja comptabilisees dans Hypersoft :",
-    "JetControl les cree directement a l'etat 'Dette comptabilisee' et ne genere donc PAS de fichier ACH_.",
+    "Une ligne par facture NON ENTIÈREMENT PAYÉE. Ces factures sont déjà comptabilisées dans Hypersoft :",
+    "l'application les crée directement à l'état « Dette comptabilisée » et ne génère donc PAS de fichier ACH_.",
     "",
-    "Colonnes obligatoires : Code fournisseur, Numero facture, Date facture, Montant TTC.",
-    "- Code fournisseur : code JetControl (ex. 000065 = sous-compte Hypersoft 4011000065).",
-    "- Numero facture : unique par fournisseur.",
+    "Colonnes obligatoires : Code fournisseur, Numéro facture, Date facture, Montant TTC.",
+    "- Code fournisseur : code du fournisseur (ex. 000065 = sous-compte Hypersoft 4011000065).",
+    "- Numéro facture : unique par fournisseur.",
     "- Date facture : JJ/MM/AAAA.",
-    "- Compte d'imputation : compte de charge ; vide = compte par defaut de l'import.",
+    "- Compte d'imputation : compte de charge ; vide = compte par défaut de l'import.",
     "- Montant HT / TVA / Autres taxes : si vides, HT = TTC et TVA = 0.",
-    "  HT + TVA + Autres taxes doit etre egal au TTC (a 1 pres). Montant TTC = ce qui est du au fournisseur.",
-    "- Autres taxes / retenues : positif pour une taxe ajoutee (AIB grossiste...), NEGATIF pour une retenue",
-    "  a la source (TVA retenue, AIB retenu) ou une remise.",
-    "- Devise : XOF par defaut. Pour une facture en devise, montants dans la devise + Taux de change.",
-    "- Deja paye : montant deja regle AVANT la mise en service (0 si rien). Une facture entierement",
-    "  payee est ignoree.",
+    "  HT + TVA + Autres taxes doit être égal au TTC (à 1 près). Montant TTC = ce qui est dû au fournisseur.",
+    "- Autres taxes / retenues : positif pour une taxe ajoutée (AIB grossiste...), NÉGATIF pour une retenue",
+    "  à la source (TVA retenue, AIB retenu) ou une remise.",
+    "- Devise : XOF par défaut. Pour une facture en devise, montants dans la devise + Taux de change.",
+    "- Déjà payé : montant déjà réglé AVANT la mise en service (0 si rien). Une facture entièrement",
+    "  payée est ignorée.",
     "",
-    "Import : importer-factures-ouvertes.bat (simulation d'abord, puis import).",
-    "Une facture deja presente (meme fournisseur + meme numero) est ignoree : relancer l'import est sans risque.",
+    "Import : page « Import Hypersoft » de l'application, ou reprise-donnees.bat (simulation d'abord, puis import).",
+    "Une facture déjà présente (même fournisseur + même numéro) est ignorée : relancer l'import est sans risque.",
 ]
 
 
@@ -174,8 +174,8 @@ def write_workbook(path: str, rows: Iterable[dict], summary: Optional[List[dict]
 
     if summary is not None:
         ss = wb.create_sheet(SUMMARY_SHEET)
-        heads = ["Code fournisseur", "Compte", "Nom", "Solde Hypersoft (du)", "Total ouvert extrait",
-                 "Ecart", "Factures ouvertes", "Remarque"]
+        heads = ["Code fournisseur", "Compte", "Nom", "Solde Hypersoft (dû)", "Total ouvert extrait",
+                 "Écart", "Factures ouvertes", "Remarque"]
         for col, head in enumerate(heads, start=1):
             c = ss.cell(row=1, column=col, value=head)
             c.font = bold
@@ -194,7 +194,7 @@ def write_workbook(path: str, rows: Iterable[dict], summary: Optional[List[dict]
     info = wb.create_sheet("Instructions")
     lines = list(INSTRUCTIONS)
     if source:
-        lines += ["", f"Source : {source}", f"Genere le : {datetime.now():%d/%m/%Y %H:%M}"]
+        lines += ["", f"Source : {source}", f"Généré le : {datetime.now():%d/%m/%Y %H:%M}"]
     for r, text in enumerate(lines, start=1):
         info.cell(row=r, column=1, value=text).font = Font(bold=(r == 1))
     info.column_dimensions["A"].width = 110
@@ -288,7 +288,7 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
             if supplier is None and code.isdigit() and len(code) < 6:
                 supplier = Supplier.objects.filter(code=code.zfill(6)).first()
             if supplier is None:
-                raise ValueError(f"fournisseur {code} inconnu dans JetControl")
+                raise ValueError(f"fournisseur {code} inconnu dans l'application")
             invoice_date = parse_date(row.get("date_facture"))
             if invoice_date is None:
                 raise ValueError("date de facture obligatoire")
@@ -304,7 +304,7 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
                 raise ValueError(f"HT {ht} + TVA {vat} + autres {other} different du TTC {ttc}")
             paid = parse_amount(row.get("deja_paye")) or Decimal("0")
             if paid < 0:
-                raise ValueError("montant deja paye negatif")
+                raise ValueError("montant déjà payé négatif")
 
             cur_code = (parse_code(row.get("devise")) or "XOF").upper()
             currency = currencies.get(cur_code)
@@ -320,7 +320,7 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
                 raise ValueError(f"compte {account_code or '(defaut)'} introuvable ; utiliser --compte-defaut")
 
             if zero_vat is None:
-                raise ValueError("aucun taux de TVA a 0 % dans JetControl")
+                raise ValueError("aucun taux de TVA à 0 % dans l'application")
             # (amount excl. tax, VAT rate) for each invoice line
             if vat == 0:
                 line_specs = [(ht, zero_vat)]
@@ -352,16 +352,16 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
             key = (supplier.code, number.upper())
             if key in seen:
                 result.skipped += 1
-                result.add(row, "ignoree", "numero en double dans le fichier")
+                result.add(row, "ignorée", "numéro en double dans le fichier")
                 continue
             seen.add(key)
             if Invoice.objects.filter(supplier=supplier, invoice_number=number).exists():
                 result.skipped += 1
-                result.add(row, "ignoree", "facture deja presente dans JetControl")
+                result.add(row, "ignorée", "facture déjà présente dans l'application")
                 continue
             if paid >= ttc:
                 result.skipped += 1
-                result.add(row, "ignoree", "facture deja entierement payee")
+                result.add(row, "ignorée", "facture déjà entièrement payée")
                 continue
 
             if article is None:
@@ -393,7 +393,7 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
             )
             StatusHistory.objects.create(content_type=content_type, object_id=invoice.pk,
                                          from_status="draft", to_status="liability_posted", changed_by=user)
-            message = f"{ttc} {cur_code} a payer"
+            message = f"{ttc} {cur_code} à payer"
             if paid > 0:
                 # payment made before go-live: a manual payment record, counted in the remaining
                 # amount (Invoice.recompute_remaining) and shown with its note on the invoice
@@ -408,9 +408,9 @@ def import_rows(rows: List[dict], user, default_account_code: Optional[str] = No
                                              from_status="liability_posted", to_status="paid_partial",
                                              changed_by=user)
                 result.partial += 1
-                message = f"{ttc - paid} {cur_code} restant sur {ttc} (deja paye {paid})"
+                message = f"{ttc - paid} {cur_code} restant sur {ttc} (déjà payé {paid})"
             result.created += 1
-            result.add(row, "creee", message)
+            result.add(row, "créée", message)
         except ValueError as exc:
             result.errors += 1
             result.add(row, "ERREUR", str(exc))

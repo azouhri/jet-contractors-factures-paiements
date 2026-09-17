@@ -73,7 +73,7 @@ class Command(BaseCommand):
         self.stdout.write(f"Total restant des factures extraites  : {extracted:,.0f}".replace(",", " "))
         if gaps:
             self.stdout.write(self.style.WARNING(
-                f"{len(gaps)} fournisseur(s) avec un ecart a verifier (feuille 'Controle par fournisseur')"))
+                f"{len(gaps)} fournisseur(s) avec un ecart a verifier (feuille 'Contrôle par fournisseur')"))
         if advances:
             self.stdout.write(f"{len(advances)} fournisseur(s) en solde debiteur (avance ou trop-paye), sans facture")
         if not opening:
