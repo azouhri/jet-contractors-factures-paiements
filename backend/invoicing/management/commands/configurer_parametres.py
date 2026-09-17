@@ -118,7 +118,7 @@ class Command(BaseCommand):
         for bank in others:
             state = "actif" if bank.is_active else "inactif"
             self.stdout.write(f"   {bank.code:12s} {bank.account_number:18s} {bank.bank_name} {bank.currency_id} ({state})")
-        banks_gl = GLAccount.objects.filter(code__startswith="52").order_by("code")
+        banks_gl = GLAccount.objects.filter(code__startswith="52", allow_posting=True).order_by("code")
         if banks_gl:
             self.stdout.write("   Comptes de banque dans Hypersoft (a creer dans Parametres > Entreprises, "
                               "avec le vrai numero de compte) :")
