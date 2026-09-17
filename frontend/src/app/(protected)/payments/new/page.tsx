@@ -447,7 +447,7 @@ export default function NewPaymentBatchPage() {
                                 (c) => c.code === selectedCurrency
                               )?.symbol
                             }{' '}
-                            {calculateTotalAmount().toLocaleString(appLocale())}
+                            {calculateTotalAmount().toLocaleString(appLocale()).replace(/ /g, ' ')}
                           </dd>
                         </div>
                         <div>
@@ -574,7 +574,7 @@ export default function NewPaymentBatchPage() {
                                       (c) => c.code === selectedCurrency
                                     )?.symbol
                                   }{' '}
-                                  {invoice.remaining_amount.toLocaleString(appLocale())}
+                                  {invoice.remaining_amount.toLocaleString(appLocale()).replace(/ /g, ' ')}
                                 </TableCell>
                               </TableRow>
                             ))}

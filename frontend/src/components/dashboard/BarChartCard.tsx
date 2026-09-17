@@ -2,26 +2,22 @@
 
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from '@/components/ui/card';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from 'recharts';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
-import { CHART_COLORS } from './PieChartCard';
-import { appLocale } from '@/lib/utils';
+import {
+  axisLine,
+  axisTick,
+  categoryAxis,
+  compactNumber,
+  fullNumber,
+  gridProps,
+  labelWidth,
+  legendProps,
+  seriesColor,
+  tooltipProps,
+  truncate,
+} from './chart-theme';
 
 interface BarChartCardProps {
   title: string;
@@ -35,11 +31,17 @@ interface BarChartCardProps {
   }>;
   isLoading?: boolean;
   stacked?: boolean;
+  /** Legend; shown by default when there is more than one series. */
   showLegend?: boolean;
+  /** Bars drawn horizontally, labels on the left (long names). */
+  horizontal?: boolean;
   height?: number | string;
   xAxisLabel?: string;
   yAxisLabel?: string;
+  /** Tooltip value (full number by default). */
   valueFormatter?: (value: number) => string;
+  /** Axis value (1,2 Md / 350 M by default). */
+  axisFormatter?: (value: number) => string;
   config?: {
     fontSize?: number;
     legendFontSize?: number;
@@ -56,125 +58,78 @@ const BarChartCard: React.FC<BarChartCardProps> = ({
   dataKeys,
   isLoading = false,
   stacked = false,
-  showLegend = true,
+  showLegend,
+  horizontal = false,
   height = 300,
-  xAxisLabel,
-  yAxisLabel,
-  valueFormatter = (value: number) => value.toLocaleString(appLocale()),
+  valueFormatter = fullNumber,
+  axisFormatter = compactNumber,
   config,
   className,
 }) => {
   const { t } = useTranslation('common');
+  const legend = showLegend ?? dataKeys.length > 1;
+  const labelLength = config?.labelLength || (horizontal ? 32 : 14);
+  const labels = data.map((row) => truncate(row[xAxisKey], labelLength));
+  const chartHeight = horizontal && typeof height === 'number' ? Math.max(height, data.length * 38 + 40) : height;
+
+  const header = (
+    <CardHeader>
+      <CardTitle className="text-lg">{title}</CardTitle>
+      {description && <CardDescription>{description}</CardDescription>}
+    </CardHeader>
+  );
 
   if (isLoading) {
     return (
       <Card className={className}>
-        <CardHeader>
-          <CardTitle className="text-lg">{title}</CardTitle>
-          {description && <CardDescription>{description}</CardDescription>}
-        </CardHeader>
+        {header}
         <CardContent>
-          <div
-            className="w-full"
-            style={{ height }}>
-            <Skeleton className="w-full h-full" />
-          </div>
+          <Skeleton className="w-full" style={{ height }} />
         </CardContent>
       </Card>
     );
   }
 
-  // Apply label formatting with configured length limit if needed
-  const formatLabel = (label: string) => {
-    if (config?.labelLength && label.length > config.labelLength) {
-      return `${label.substring(0, config.labelLength)}...`;
-    }
-    return label;
-  };
-
   return (
     <Card className={className}>
-      <CardHeader>
-        <CardTitle className="text-lg">{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
+      {header}
       <CardContent>
         {data.length > 0 ? (
-          <div
-            className="w-full"
-            style={{ height }}>
-            <ResponsiveContainer
-              width="100%"
-              height="100%">
+          <div className="w-full" style={{ height: chartHeight }}>
+            <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={data}
-                margin={{ top: 10, right: 30, left: 20, bottom: 40 }}>
-                <CartesianGrid
-                  strokeDasharray="3 3"
-                  opacity={0.3}
-                />
-                <XAxis
-                  dataKey={xAxisKey}
-                  label={
-                    xAxisLabel
-                      ? {
-                          value: xAxisLabel,
-                          position: 'insideBottom',
-                          offset: -10,
-                          style: { fontSize: config?.fontSize || 12 },
-                        }
-                      : undefined
-                  }
-                  tick={{ fontSize: config?.fontSize || 12 }}
-                  tickFormatter={formatLabel}
-                />
-                <YAxis
-                  label={
-                    yAxisLabel
-                      ? {
-                          value: yAxisLabel,
-                          angle: -90,
-                          position: 'insideLeft',
-                          style: { fontSize: config?.fontSize || 12 },
-                        }
-                      : undefined
-                  }
-                  tick={{ fontSize: config?.fontSize || 12 }}
-                />
+                layout={horizontal ? 'vertical' : 'horizontal'}
+                margin={{ top: 8, right: 24, left: 4, bottom: 4 }}
+                barCategoryGap={horizontal ? '22%' : '28%'}>
+                <CartesianGrid {...gridProps} vertical={horizontal} horizontal={!horizontal} />
+                {horizontal
+                  ? <XAxis key="x" type="number" tickFormatter={axisFormatter} tick={axisTick} axisLine={axisLine} tickLine={false} />
+                  : <XAxis key="x" dataKey={xAxisKey} {...categoryAxis(data.length, labelLength)} />}
+                {horizontal
+                  ? <YAxis key="y" type="category" dataKey={xAxisKey} width={labelWidth(labels)} tick={axisTick} tickFormatter={(label) => truncate(label, labelLength)} axisLine={axisLine} tickLine={false} />
+                  : <YAxis key="y" tickFormatter={axisFormatter} tick={axisTick} axisLine={false} tickLine={false} width={64} />}
                 <Tooltip
-                  formatter={(value: number) => [valueFormatter(value), '']}
-                  contentStyle={{ fontSize: config?.fontSize || 12 }}
-                  labelFormatter={formatLabel}
+                  {...tooltipProps}
+                  formatter={(value: number, name: string) => [valueFormatter(value), name]}
                 />
-                {showLegend && (
-                  <Legend
-                    layout="horizontal"
-                    verticalAlign="top"
-                    align="center"
-                    wrapperStyle={{
-                      fontSize: config?.legendFontSize || 12,
-                      paddingBottom: '10px',
-                    }}
-                  />
-                )}
+                {legend && <Legend verticalAlign="top" align="center" {...legendProps} />}
                 {dataKeys.map((dataKey, index) => (
                   <Bar
                     key={dataKey.key}
                     dataKey={dataKey.key}
                     name={dataKey.name}
-                    fill={
-                      dataKey.color || CHART_COLORS[index % CHART_COLORS.length]
-                    }
+                    fill={dataKey.color || seriesColor(index)}
                     stackId={stacked ? 'stack' : undefined}
+                    radius={stacked ? 0 : horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
+                    maxBarSize={48}
                   />
                 ))}
               </BarChart>
             </ResponsiveContainer>
           </div>
         ) : (
-          <div
-            className="flex items-center justify-center"
-            style={{ height }}>
+          <div className="flex items-center justify-center" style={{ height }}>
             <p className="text-muted-foreground">{t('no_data_available')}</p>
           </div>
         )}

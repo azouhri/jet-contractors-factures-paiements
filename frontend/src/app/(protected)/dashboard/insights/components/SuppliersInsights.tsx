@@ -1,5 +1,5 @@
 'use client';
-import { appLocale } from '@/lib/utils';
+import { appLocale, localNumber } from '@/lib/utils';
 
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -116,7 +116,7 @@ export default function SuppliersInsights({ year = 'all' }: { year?: string }) {
   };
 
   const formatCurrency = (value: number) => {
-    return value.toLocaleString(appLocale(), {
+    return localNumber(value, {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     });
@@ -177,14 +177,13 @@ export default function SuppliersInsights({ year = 'all' }: { year?: string }) {
             {
               key: 'amount',
               name: t('common.amount'),
-              // Color bar based on risk level
-              color: '#4f46e5',
             },
           ]}
           isLoading={loading}
-          height={350}
-          valueFormatter={formatCurrency}
-          config={chartConfig}
+          height={260}
+          horizontal
+          valueFormatter={(value) => `${formatCurrency(value)} XOF`}
+          config={{ labelLength: 40 }}
         />
 
         {/* Suppliers Exceeding Credit Limit (only when limits are set) */}

@@ -15,7 +15,7 @@ import {
 } from '@/components/dashboard/kpi/common';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { appLocale, formatDate, formatDateTime } from '@/lib/utils';
+import { appLocale, formatDate, formatDateTime, localNumber } from '@/lib/utils';
 
 interface InvoiceRow {
   id: string;
@@ -143,7 +143,7 @@ export default function DataQualityTab() {
                   <TableRow key={f.name}>
                     <TableCell className="font-medium">{f.name}</TableCell>
                     <TableCell>{f.fiscalYear ?? '—'}</TableCell>
-                    <TableCell className="text-right">{f.entries.toLocaleString(appLocale())}</TableCell>
+                    <TableCell className="text-right">{localNumber(f.entries)}</TableCell>
                     <TableCell>{formatDate(f.lastEntryDate)}</TableCell>
                     <TableCell>
                       {f.hasOpeningEntries ? (

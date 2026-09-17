@@ -166,7 +166,9 @@
   },
   "charts": {
     "amount": "Montant",
-    "amount_millions": "Montant (millions)"
+    "amount_millions": "Montant (millions)",
+    "amount_xof": "Montant (XOF)",
+    "count": "Nombre de factures"
   },
   "overview": {
     "drafts": "En attente de validation",

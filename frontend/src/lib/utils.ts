@@ -28,6 +28,15 @@ export function dateFnsLocale(): Locale {
   return appLanguage() === 'en' ? enUS : fr;
 }
 
+/** Thousands separator: normal no-break space instead of the narrow one (almost invisible in Lato). */
+export const readableSpaces = (text: string): string => text.replace(/\u202f/g, '\u00a0');
+
+/** Number in the UI language, e.g. 2 821 216 289 (French) or 2,821,216,289 (English). */
+export function localNumber(value: number | string | null | undefined, options?: Intl.NumberFormatOptions): string {
+  const n = typeof value === 'string' ? parseFloat(value) : Number(value ?? 0);
+  return readableSpaces(new Intl.NumberFormat(appLocale(), options).format(Number.isFinite(n) ? n : 0));
+}
+
 /** Short numeric date (dd/MM/yyyy). Returns the input unchanged when it is not a date. */
 export function formatDate(dateString: string | Date | null | undefined): string {
   if (!dateString) return '';
@@ -99,7 +108,7 @@ export function formatAmount(
     maximumFractionDigits: options.decimals ?? defaultDecimals,
   });
 
-  const formattedAmount = formatter.format(numAmount);
+  const formattedAmount = readableSpaces(formatter.format(numAmount));
 
   // Add currency symbol if provided (after the amount in French: 17 284 338 FCFA)
   if (options.currencySymbol) {
@@ -120,8 +129,5 @@ export function formatAmount(
  * Format a number with thousands separators
  */
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat(appLocale(), {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(value);
+  return localNumber(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }

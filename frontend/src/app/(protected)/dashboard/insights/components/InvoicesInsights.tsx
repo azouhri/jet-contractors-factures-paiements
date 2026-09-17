@@ -18,6 +18,7 @@ import {
 // Custom components
 import BarChartCard from '@/components/dashboard/BarChartCard';
 import StatCard from '@/components/dashboard/StatCard';
+import { SEMANTIC, axisTick, compactNumber, gridProps, legendProps, money, tooltipProps } from '@/components/dashboard/chart-theme';
 
 // UI Components
 import {
@@ -64,7 +65,7 @@ import {
 } from '@/components/ui/select';
 import { API_BASE } from '@/lib/config';
 
-import { formatDate, appLocale } from '@/lib/utils';
+import { formatDate, appLocale, localNumber } from '@/lib/utils';
 // Types
 interface InvoiceAgingBucket {
   bucket: string;
@@ -265,7 +266,7 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
   };
 
   const formatCurrency = (value: number) => {
-    return value.toLocaleString(appLocale(), {
+    return localNumber(value, {
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     });
@@ -621,9 +622,7 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
         isLoading={loading}
         height={280}
         showLegend={false}
-        valueFormatter={(value) =>
-          `${Math.round(value).toLocaleString(appLocale())} XOF`
-        }
+        valueFormatter={money}
       />
 
       {/* Invoice Status & Count Distribution Charts Row */}
@@ -731,13 +730,12 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                       left: 10,
                       bottom: 20,
                     }}>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="#f0f0f0"
-                    />
+                    <CartesianGrid {...gridProps} />
                     <XAxis
                       dataKey="status"
-                      tick={{ fontSize: 11 }}
+                      tick={axisTick}
+                      tickLine={false}
+                      axisLine={{ stroke: 'var(--border)' }}
                     />
                     <YAxis
                       tickFormatter={(value) => formatCurrency(value)}
@@ -755,10 +753,10 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                           label = t('common.remaining_amount');
                         }
 
-                        return [formatCurrency(numValue), label];
+                        return [money(numValue), label];
                       }}
                       labelFormatter={(label) => label}
-                      contentStyle={{ fontSize: '12px' }}
+                      {...tooltipProps}
                     />
                     <Legend
                       formatter={(value) => {
@@ -769,7 +767,7 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                         }
                         return value;
                       }}
-                      wrapperStyle={{ top: 0, left: 50 }}
+                      {...legendProps}
                       layout="horizontal"
                       verticalAlign="top"
                       align="center"
@@ -777,39 +775,39 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                     <Bar
                       dataKey="dueAmount"
                       stackId="a"
-                      fill="#ff6b6b"
+                      fill={SEMANTIC.danger}
                       name="dueAmount">
                       <LabelList
                         dataKey="dueAmount"
                         position="center"
                         formatter={(value: any) =>
-                          value > 0 ? formatCurrency(value as number) : ''
+                          value > 0 ? compactNumber(value as number) : ''
                         }
                         style={{
                           fontSize: '10px',
-                          fill: '#333',
+                          fill: '#ffffff',
                           fontWeight: 'bold',
                         }}
-                        fill="#333"
+                        fill="#ffffff"
                       />
                     </Bar>
                     <Bar
                       dataKey="remainingAmount"
                       stackId="a"
-                      fill="#4ade80"
+                      fill={SEMANTIC.success}
                       name="remainingAmount">
                       <LabelList
                         dataKey="remainingAmount"
                         position="center"
                         formatter={(value: any) =>
-                          value > 0 ? formatCurrency(value as number) : ''
+                          value > 0 ? compactNumber(value as number) : ''
                         }
                         style={{
                           fontSize: '10px',
-                          fill: '#333',
+                          fill: '#ffffff',
                           fontWeight: 'bold',
                         }}
-                        fill="#333"
+                        fill="#ffffff"
                       />
                     </Bar>
                   </BarChart>
@@ -907,13 +905,12 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                       left: 10,
                       bottom: 20,
                     }}>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="#f0f0f0"
-                    />
+                    <CartesianGrid {...gridProps} />
                     <XAxis
                       dataKey="status"
-                      tick={{ fontSize: 11 }}
+                      tick={axisTick}
+                      tickLine={false}
+                      axisLine={{ stroke: 'var(--border)' }}
                     />
                     <YAxis
                       tick={{ fontSize: 11 }}
@@ -933,7 +930,7 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                         return [numValue, label];
                       }}
                       labelFormatter={(label) => label}
-                      contentStyle={{ fontSize: '12px' }}
+                      {...tooltipProps}
                     />
                     <Legend
                       formatter={(value) => {
@@ -944,7 +941,7 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                         }
                         return value;
                       }}
-                      wrapperStyle={{ top: 0, left: 50 }}
+                      {...legendProps}
                       layout="horizontal"
                       verticalAlign="top"
                       align="center"
@@ -952,34 +949,34 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                     <Bar
                       dataKey="dueCount"
                       stackId="a"
-                      fill="#ff6b6b"
+                      fill={SEMANTIC.danger}
                       name="dueCount">
                       <LabelList
                         dataKey="dueCount"
                         position="center"
                         style={{
                           fontSize: '10px',
-                          fill: '#333',
+                          fill: '#ffffff',
                           fontWeight: 'bold',
                         }}
-                        fill="#333"
+                        fill="#ffffff"
                         formatter={(value: any) => (value > 0 ? value : '')}
                       />
                     </Bar>
                     <Bar
                       dataKey="nonDueCount"
                       stackId="a"
-                      fill="#4ade80"
+                      fill={SEMANTIC.success}
                       name="nonDueCount">
                       <LabelList
                         dataKey="nonDueCount"
                         position="center"
                         style={{
                           fontSize: '10px',
-                          fill: '#333',
+                          fill: '#ffffff',
                           fontWeight: 'bold',
                         }}
-                        fill="#333"
+                        fill="#ffffff"
                         formatter={(value: any) => (value > 0 ? value : '')}
                       />
                     </Bar>
@@ -1243,13 +1240,9 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
           dataKeys={[{ key: 'amount', name: t('common.amount') }]}
           isLoading={loading}
           height={400}
-          valueFormatter={formatCurrency}
-          config={{
-            ...chartConfig,
-            fontSize: 10,
-            legendFontSize: 11,
-            labelLength: 20,
-          }}
+          valueFormatter={money}
+          horizontal
+          config={{ labelLength: 40 }}
         />
       </div>
     </div>

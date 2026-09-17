@@ -166,7 +166,9 @@
   },
   "charts": {
     "amount": "Amount",
-    "amount_millions": "Amount (millions)"
+    "amount_millions": "Amount (millions)",
+    "amount_xof": "Amount (XOF)",
+    "count": "Number of invoices"
   },
   "overview": {
     "drafts": "Awaiting validation",

@@ -825,9 +825,9 @@ export default function PaymentBatchDetailPage() {
                 <dd className="text-lg font-semibold">
                   {paymentBatch.currency_details?.symbol}{' '}
                   {typeof paymentBatch.total_amount === 'number'
-                    ? paymentBatch.total_amount.toLocaleString(appLocale())
+                    ? paymentBatch.total_amount.toLocaleString(appLocale()).replace(/ /g, ' ')
                     : typeof paymentBatch.total_amount === 'string'
-                    ? parseFloat(paymentBatch.total_amount).toLocaleString(appLocale())
+                    ? parseFloat(paymentBatch.total_amount).toLocaleString(appLocale()).replace(/ /g, ' ')
                     : '0.00'}
                 </dd>
               </div>
@@ -835,9 +835,9 @@ export default function PaymentBatchDetailPage() {
                 <dt className="text-sm font-medium text-muted-foreground">{t('detail.fx_rate')}</dt>
                 <dd className="text-lg font-semibold">
                   {typeof paymentBatch.fx_rate === 'number'
-                    ? paymentBatch.fx_rate.toLocaleString(appLocale())
+                    ? paymentBatch.fx_rate.toLocaleString(appLocale()).replace(/ /g, ' ')
                     : typeof paymentBatch.fx_rate === 'string'
-                    ? parseFloat(paymentBatch.fx_rate).toLocaleString(appLocale())
+                    ? parseFloat(paymentBatch.fx_rate).toLocaleString(appLocale()).replace(/ /g, ' ')
                     : '1.00'}
                 </dd>
               </div>
@@ -1113,27 +1113,27 @@ export default function PaymentBatchDetailPage() {
                     {paymentBatch.currency_details?.symbol}{' '}
                     {line.invoice_details?.total_ttc
                       ? typeof line.invoice_details.total_ttc === 'number'
-                        ? line.invoice_details.total_ttc.toLocaleString(appLocale())
+                        ? line.invoice_details.total_ttc.toLocaleString(appLocale()).replace(/ /g, ' ')
                         : typeof line.invoice_details.total_ttc === 'string'
                         ? parseFloat(
                             line.invoice_details.total_ttc
-                          ).toLocaleString(appLocale())
+                          ).toLocaleString(appLocale()).replace(/ /g, ' ')
                         : line.invoice_details.total_ttc
                       : '—'}
                   </TableCell>
                   <TableCell>
                     {paymentBatch.currency_details?.symbol}{' '}
-                    {line.payment_amount?.toLocaleString(appLocale()) || '—'}
+                    {line.payment_amount?.toLocaleString(appLocale()).replace(/ /g, ' ') || '—'}
                   </TableCell>
                   <TableCell>
                     {paymentBatch.currency_details?.symbol}{' '}
-                    {line.advance_deduction?.toLocaleString(appLocale()) || '—'}
+                    {line.advance_deduction?.toLocaleString(appLocale()).replace(/ /g, ' ') || '—'}
                   </TableCell>
                   <TableCell className="font-medium">
                     {paymentBatch.currency_details?.symbol}{' '}
                     {(
                       (line.payment_amount || 0) - (line.advance_deduction || 0)
-                    ).toLocaleString(appLocale())}
+                    ).toLocaleString(appLocale()).replace(/ /g, ' ')}
                   </TableCell>
                 </TableRow>
               ))}
@@ -1147,9 +1147,9 @@ export default function PaymentBatchDetailPage() {
                   <dd className="font-bold text-lg">
                     {paymentBatch.currency_details?.symbol}{' '}
                     {typeof paymentBatch.total_amount === 'number'
-                      ? paymentBatch.total_amount.toLocaleString(appLocale())
+                      ? paymentBatch.total_amount.toLocaleString(appLocale()).replace(/ /g, ' ')
                       : typeof paymentBatch.total_amount === 'string'
-                      ? parseFloat(paymentBatch.total_amount).toLocaleString(appLocale())
+                      ? parseFloat(paymentBatch.total_amount).toLocaleString(appLocale()).replace(/ /g, ' ')
                       : '0.00'}
                   </dd>
                 </dl>

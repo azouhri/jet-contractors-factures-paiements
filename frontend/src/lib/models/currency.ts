@@ -1,3 +1,4 @@
+import { readableSpaces } from '@/lib/utils';
 export interface Currency {
   code: string; // ISO 4217 currency code (e.g., XOF, USD)
   name: string; // Currency name
@@ -122,9 +123,8 @@ export const formatCurrencyAmount = (amount: number, currencyCode: string) => {
     maximumFractionDigits: currency.decimal_places,
   };
 
-  const formatted = amount.toLocaleString(
-    currency.country === 'United States' ? 'en-US' : 'fr-FR',
-    options
+  const formatted = readableSpaces(
+    amount.toLocaleString(currency.country === 'United States' ? 'en-US' : 'fr-FR', options)
   );
 
   if (currency.symbolPosition === 'before') {

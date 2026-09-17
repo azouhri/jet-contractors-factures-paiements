@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { Figure, KpiCard, LoadFailed, LoadingBlock, fcfa, useKpi, YearFilter } from '@/components/dashboard/kpi/common';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { appLocale } from '@/lib/utils';
+import { appLocale, localNumber } from '@/lib/utils';
 
 interface Workflow {
   invoiceCount: number;
@@ -29,7 +29,7 @@ export default function WorkflowSection({ year }: { year: YearFilter }) {
   const days = (value: number | null | undefined) =>
     value === null || value === undefined
       ? '—'
-      : t('workflow.days', { value: value.toLocaleString(appLocale(), { maximumFractionDigits: 1 }) });
+      : t('workflow.days', { value: localNumber(value, { maximumFractionDigits: 1 }) });
 
   return (
     <div className="space-y-6">

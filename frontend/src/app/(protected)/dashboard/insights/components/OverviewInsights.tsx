@@ -1,5 +1,5 @@
 'use client';
-import { appLocale } from '@/lib/utils';
+import { appLocale, localNumber } from '@/lib/utils';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import axios from 'axios';
@@ -9,6 +9,7 @@ import PieChartCard from '@/components/dashboard/PieChartCard';
 import BarChartCard from '@/components/dashboard/BarChartCard';
 import LineChartCard from '@/components/dashboard/LineChartCard';
 import StatCard from '@/components/dashboard/StatCard';
+import { SEMANTIC, compactNumber, fullNumber, money } from '@/components/dashboard/chart-theme';
 
 // UI Components
 import { FileText, AlertCircle, Info } from 'lucide-react';
@@ -179,9 +180,9 @@ export default function OverviewInsights({ year = 'all' }: { year?: string }) {
 
   const currencyTableData = data.currencyTable || [];
   const fcfa = (value?: number) =>
-    `${Math.round(value || 0).toLocaleString(appLocale())} XOF`;
+    `${localNumber(Math.round(value || 0))} XOF`;
   const native = (value: number) =>
-    value.toLocaleString(appLocale(), { maximumFractionDigits: 2 });
+    localNumber(value, { maximumFractionDigits: 2 });
   const m = data.metrics;
 
   return (
@@ -534,6 +535,7 @@ export default function OverviewInsights({ year = 'all' }: { year?: string }) {
           isLoading={loading}
           config={chartConfig}
           className="w-full"
+          valueFormatter={money}
         />
         <LineChartCard
           title={t('cards.monthly_invoices.title')}
@@ -541,19 +543,15 @@ export default function OverviewInsights({ year = 'all' }: { year?: string }) {
           data={data.monthlyInvoiceData || []}
           xAxisKey="month"
           dataKeys={[
-            { key: 'amount', name: t('charts.amount_millions'), yAxisId: 'right' },
-            { key: 'count', name: 'Nombre', yAxisId: 'left' },
+            { key: 'amount', name: t('charts.amount_xof'), yAxisId: 'left', chartType: 'bar' },
+            { key: 'count', name: t('charts.count'), yAxisId: 'right', color: SEMANTIC.success },
           ]}
           isLoading={loading}
           height={350}
-          config={chartConfig}
-          className="w-full md:col-span-2 lg:col-span-1"
-          valueFormatter={(value, dataKey) => {
-            if (dataKey === 'amount') {
-              return `${(value / 1000000).toFixed(1)}M`;
-            }
-            return value.toString();
-          }}
+          className="w-full md:col-span-2"
+          valueFormatter={(value, dataKey) => (dataKey === 'amount' ? money(value) : fullNumber(value))}
+          leftAxisFormatter={compactNumber}
+          rightAxisFormatter={fullNumber}
           showTwoYAxis={true}
         />
         <BarChartCard
@@ -563,9 +561,10 @@ export default function OverviewInsights({ year = 'all' }: { year?: string }) {
           xAxisKey="supplier"
           dataKeys={[{ key: 'amount', name: t('charts.amount') }]}
           isLoading={loading}
-          height={350}
-          config={chartConfig}
-          className="w-full"
+          height={320}
+          horizontal
+          valueFormatter={money}
+          className="w-full md:col-span-2 lg:col-span-3"
         />
       </div>
     </div>

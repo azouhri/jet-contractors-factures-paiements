@@ -22,8 +22,20 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  PALETTE,
+  axisLine,
+  axisTick as axisStyle,
+  categoryAxis,
+  compactNumber,
+  gridProps,
+  labelWidth,
+  legendProps,
+  tooltipProps,
+  truncate,
+} from '@/components/dashboard/chart-theme';
 import { API_BASE } from '@/lib/config';
-import { appLocale, formatDate, formatDateTime } from '@/lib/utils';
+import { appLocale, formatDate, formatDateTime, localNumber } from '@/lib/utils';
 
 export interface AsOf {
   available: boolean;
@@ -64,14 +76,9 @@ export function useKpi<T>(section: string, year: YearFilter = ALL_YEARS) {
 }
 
 export const fcfa = (value?: number | null) =>
-  `${Math.round(value || 0).toLocaleString(appLocale())} XOF`;
+  `${localNumber(Math.round(value || 0))} XOF`;
 
-export const compact = (value?: number | null) => {
-  const n = value || 0;
-  if (Math.abs(n) >= 1e9) return `${(n / 1e9).toLocaleString(appLocale(), { maximumFractionDigits: 2 })} Md`;
-  if (Math.abs(n) >= 1e6) return `${(n / 1e6).toLocaleString(appLocale(), { maximumFractionDigits: 1 })} M`;
-  return Math.round(n).toLocaleString(appLocale());
-};
+export const compact = compactNumber;
 
 /** "2025-03" -> "mars 2025" (UI language). */
 export const monthName = (key: string) => {
@@ -83,7 +90,7 @@ export const monthName = (key: string) => {
 };
 
 export const percent = (value?: number | null) =>
-  value === null || value === undefined ? '—' : `${value.toLocaleString(appLocale(), { maximumFractionDigits: 1 })} %`;
+  value === null || value === undefined ? '—' : `${localNumber(value, { maximumFractionDigits: 1 })} %`;
 
 /** "How is this calculated" button. */
 export function KpiInfo({ text }: { text: string }) {
@@ -220,16 +227,7 @@ export function EmptyState({ text }: { text: string }) {
   return <p className="py-6 text-center text-sm text-muted-foreground">{text}</p>;
 }
 
-export const SERIES = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)', 'var(--chart-4)'];
-
-const axisStyle = { fontSize: 11, fill: 'var(--muted-foreground)' };
-const tooltipStyle = {
-  backgroundColor: 'var(--popover)',
-  border: '1px solid var(--border)',
-  borderRadius: 8,
-  color: 'var(--popover-foreground)',
-  fontSize: 12,
-};
+export const SERIES = PALETTE;
 
 type Series = { key: string; name: string; color?: string };
 
@@ -251,23 +249,25 @@ export function KpiBars({
   horizontal?: boolean;
   onBarClick?: (row: Record<string, unknown>) => void;
 }) {
+  const labels = data.map((row) => truncate(row[xKey], 30));
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ left: 8, right: 16 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-        {horizontal ? (
-          <>
-            <XAxis type="number" tickFormatter={compact} tick={axisStyle} />
-            <YAxis type="category" dataKey={xKey} width={150} tick={axisStyle} />
-          </>
-        ) : (
-          <>
-            <XAxis dataKey={xKey} tick={axisStyle} />
-            <YAxis tickFormatter={compact} tick={axisStyle} width={64} />
-          </>
-        )}
-        <Tooltip formatter={(value: number, name: string) => [fcfa(value), name]} contentStyle={tooltipStyle} />
-        {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
+      <BarChart
+        data={data}
+        layout={horizontal ? 'vertical' : 'horizontal'}
+        margin={{ top: 4, left: 4, right: 20, bottom: 4 }}
+        barCategoryGap={horizontal ? '22%' : '28%'}
+        stackOffset={stacked ? 'sign' : undefined}>
+        <CartesianGrid {...gridProps} vertical={horizontal} horizontal={!horizontal} />
+        {horizontal
+          ? <XAxis key="x" type="number" tickFormatter={compact} tick={axisStyle} axisLine={axisLine} tickLine={false} />
+          : <XAxis key="x" dataKey={xKey} {...categoryAxis(data.length)} />}
+        {horizontal
+          ? <YAxis key="y" type="category" dataKey={xKey} width={labelWidth(labels)} tick={axisStyle} tickFormatter={(label) => truncate(label, 30)} axisLine={axisLine} tickLine={false} />
+          : <YAxis key="y" tickFormatter={compact} tick={axisStyle} width={64} axisLine={false} tickLine={false} />}
+        {stacked && <ReferenceLine {...(horizontal ? { x: 0 } : { y: 0 })} stroke="var(--muted-foreground)" />}
+        <Tooltip {...tooltipProps} formatter={(value: number, name: string) => [fcfa(value), name]} />
+        {series.length > 1 && <Legend verticalAlign="top" {...legendProps} />}
         {series.map((s, index) => (
           <Bar
             key={s.key}
@@ -275,7 +275,8 @@ export function KpiBars({
             name={s.name}
             fill={s.color || SERIES[index % SERIES.length]}
             stackId={stacked ? 'stack' : undefined}
-            radius={stacked ? 0 : 3}
+            radius={stacked ? 0 : horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0]}
+            maxBarSize={48}
             cursor={onBarClick ? 'pointer' : undefined}
             onClick={onBarClick ? (entry: { payload?: Record<string, unknown> }) => entry.payload && onBarClick(entry.payload) : undefined}
           />
@@ -303,32 +304,43 @@ export function KpiLines({
   axisFormat?: (value: number) => string;
   zeroLine?: boolean;
 }) {
+  const daily = data.length > 24;
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <LineChart data={data} margin={{ left: 8, right: 16 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-        <XAxis dataKey={xKey} tick={axisStyle} minTickGap={24} />
+      <LineChart data={data} margin={{ top: 4, left: 4, right: 20, bottom: 4 }}>
+        <CartesianGrid {...gridProps} />
+        <XAxis
+          dataKey={xKey}
+          {...categoryAxis(data.length)}
+          {...(daily ? { interval: 'preserveStartEnd' as const, minTickGap: 28, angle: 0, textAnchor: 'middle' as const, height: 30 } : {})}
+        />
         <YAxis
           tickFormatter={axisFormat}
           tick={axisStyle}
           width={64}
+          axisLine={false}
+          tickLine={false}
           domain={zeroLine ? [(min: number) => Math.min(min, 0), (max: number) => Math.max(max, 0)] : ['auto', 'auto']}
         />
         {zeroLine && <ReferenceLine y={0} stroke="var(--destructive)" strokeDasharray="4 4" />}
-        <Tooltip formatter={(value: number, name: string) => [format(value), name]} contentStyle={tooltipStyle} />
-        {series.length > 1 && <Legend wrapperStyle={{ fontSize: 12 }} />}
-        {series.map((s, index) => (
-          <Line
-            key={s.key}
-            type="monotone"
-            dataKey={s.key}
-            name={s.name}
-            stroke={s.color || SERIES[index % SERIES.length]}
-            strokeWidth={2}
-            dot={false}
-            connectNulls
-          />
-        ))}
+        <Tooltip {...tooltipProps} formatter={(value: number, name: string) => [format(value), name]} />
+        {series.length > 1 && <Legend verticalAlign="top" {...legendProps} />}
+        {series.map((s, index) => {
+          const color = s.color || SERIES[index % SERIES.length];
+          return (
+            <Line
+              key={s.key}
+              type="linear"
+              dataKey={s.key}
+              name={s.name}
+              stroke={color}
+              strokeWidth={2.5}
+              dot={daily ? false : { r: 3, fill: color, strokeWidth: 0 }}
+              activeDot={{ r: 5 }}
+              connectNulls
+            />
+          );
+        })}
       </LineChart>
     </ResponsiveContainer>
   );

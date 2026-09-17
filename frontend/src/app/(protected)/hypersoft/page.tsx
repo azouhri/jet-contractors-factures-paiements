@@ -45,7 +45,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDateTime } from '@/lib/utils';
+import { formatDateTime, localNumber } from '@/lib/utils';
 import {
   hypersoftApi,
   SyncOverview,
@@ -57,7 +57,7 @@ const POLL_MS = 3000;
 
 function amount(value: any): string {
   const n = Number(value || 0);
-  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(n) + ' XOF';
+  return localNumber(n, { maximumFractionDigits: 0 }) + ' XOF';
 }
 
 function StatusBadge({ run }: { run: SyncRun }) {
@@ -99,7 +99,7 @@ function Summary({ run }: { run: SyncRun }) {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Tile label={t('summary.entries')} value={(a.ecritures || 0).toLocaleString('fr-FR')}
+        <Tile label={t('summary.entries')} value={localNumber(a.ecritures || 0)}
           hint={t('summary.entries_hint', { year: a.exercice || '?', from: a.premiere_date || '?', to: a.derniere_date || '?' })} />
         <Tile label={t('summary.opening')} value={a.reports_a_nouveau || 0}
           hint={t('summary.closing', { count: a.ecritures_de_cloture || 0 })} />

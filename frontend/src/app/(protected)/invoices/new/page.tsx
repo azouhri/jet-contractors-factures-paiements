@@ -10,6 +10,7 @@
 //
 // Until the backend is fixed, invoices can't be created through this form.
 
+import { readableSpaces } from '@/lib/utils';
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -220,11 +221,13 @@ export default function NewInvoicePage() {
       value: number,
       currencyCode: string = form.getValues('currency') || 'XOF'
     ) => {
-      return new Intl.NumberFormat('fr-FR', {
-        style: 'currency',
-        currency: currencyCode,
-        minimumFractionDigits: 2,
-      }).format(value);
+      return readableSpaces(
+        new Intl.NumberFormat('fr-FR', {
+          style: 'currency',
+          currency: currencyCode,
+          minimumFractionDigits: 2,
+        }).format(value)
+      );
     },
     [form]
   );

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { appLocale } from '@/lib/utils';
 import {
   Dialog,
   DialogContent,
@@ -399,7 +400,7 @@ export function PaymentConfirmationDialog({
                           </p>
                           <p>
                             {group.currency_symbol}{' '}
-                            {invoice.total_ttc.toLocaleString()}
+                            {invoice.total_ttc.toLocaleString(appLocale()).replace(/ /g, ' ')}
                           </p>
                         </div>
                       </div>
@@ -411,7 +412,7 @@ export function PaymentConfirmationDialog({
                           </p>
                           <p>
                             {group.currency_symbol}{' '}
-                            {invoice.remaining_amount.toLocaleString()}
+                            {invoice.remaining_amount.toLocaleString(appLocale()).replace(/ /g, ' ')}
                           </p>
                         </div>
                         <div>
@@ -492,7 +493,7 @@ export function PaymentConfirmationDialog({
                           ) : (
                             <p>
                               {group.currency_symbol}{' '}
-                              {invoice.remaining_amount.toLocaleString()}
+                              {invoice.remaining_amount.toLocaleString(appLocale()).replace(/ /g, ' ')}
                             </p>
                           )}
                         </div>
@@ -516,7 +517,7 @@ export function PaymentConfirmationDialog({
                                 htmlFor={`advance-${invoice.id}`}
                                 className="text-sm font-normal">
                                 {group.currency_symbol}{' '}
-                                {invoice.advance_amount.toLocaleString()}
+                                {invoice.advance_amount.toLocaleString(appLocale()).replace(/ /g, ' ')}
                               </Label>
                             </div>
                           ) : (
@@ -534,7 +535,7 @@ export function PaymentConfirmationDialog({
                           </p>
                           <p className="font-semibold">
                             {group.currency_symbol}{' '}
-                            {getNetAmount(invoice.id).toLocaleString()}
+                            {getNetAmount(invoice.id).toLocaleString(appLocale()).replace(/ /g, ' ')}
                           </p>
                         </div>
                       </div>
@@ -548,7 +549,7 @@ export function PaymentConfirmationDialog({
                       {t('payment_confirmation_dialog.group_total')}:{' '}
                     </p>
                     <p>
-                      {group.currency_symbol} {totals.total.toLocaleString()}
+                      {group.currency_symbol} {totals.total.toLocaleString(appLocale()).replace(/ /g, ' ')}
                     </p>
                   </div>
                   <div className="flex justify-between items-center">
@@ -557,7 +558,7 @@ export function PaymentConfirmationDialog({
                     </p>
                     <p className="font-bold">
                       {group.currency_symbol}{' '}
-                      {Math.round(totals.net).toLocaleString()}
+                      {Math.round(totals.net).toLocaleString(appLocale()).replace(/ /g, ' ')}
                     </p>
                   </div>
                 </div>
