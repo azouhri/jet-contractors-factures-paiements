@@ -15,8 +15,9 @@ L'import ajoute ce qui manque : plan comptable, fournisseurs, articles, chantier
 ouvertes, paiements faits dans Hypersoft, écritures et soldes mensuels (tableau de bord). Les factures
 déjà présentes sont reconnues et ne sont pas recréées. Pour un exercice précédent, cocher
 « Comptabilité seulement » : seules les écritures, les soldes, les chantiers et les clients sont chargés.
-Le dossier Hypersoft du serveur (`HYPERSOFT_SOURCE_DIR`) est monté en **lecture seule** ; l'application
-travaille sur une copie (`hypersoft_dossier`), remplacée à chaque analyse.
+Le dossier Hypersoft d'origine n'est jamais ouvert par l'application : `copier-hypersoft.ps1` en copie les
+exercices dans `C:\JetContractors\hypersoft_source` (lecture seule pour l'application), et chaque analyse
+travaille sur une seconde copie (`hypersoft_dossier`). Relancer `copier-hypersoft.ps1` avant un import.
 
 La commande `manage.py hypersoft_extract` (section 5) reste disponible pour un diagnostic.
 
@@ -41,7 +42,7 @@ intégrer.
 ## 2. Sens application → Hypersoft : fichiers d'écritures
 
 À chaque comptabilisation dans l'application, un fichier texte est généré dans le dossier
-`HYPERSOFT_EXPORT_DIR` (par défaut `C:\JetControl\hypersoft_export` sur le serveur, à faire pointer vers un partage
+`HYPERSOFT_EXPORT_DIR` (par défaut `C:\JetContractors\hypersoft_export` sur le serveur, à faire pointer vers un partage
 accessible depuis le poste Hypersoft) et enregistré dans le module **Documents**.
 
 | Action dans l'application | Statut obtenu | Fichier | Journal (défaut) |

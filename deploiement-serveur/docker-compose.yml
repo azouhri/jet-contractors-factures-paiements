@@ -1,28 +1,28 @@
-# JetControl - déploiement client (images pré-construites, aucun build)
-name: jetcontrol
+# Factures et paiements Jet Contractors - serveur (images pré-construites, aucun build)
+name: jetcontractors
 
 services:
   db:
     image: postgres:15
-    container_name: postgres-db
+    container_name: jetcontractors-db
     restart: always
     volumes:
       - pgdata:/var/lib/postgresql/data
     environment:
       - POSTGRES_PASSWORD=${DB_PASSWORD}
       - POSTGRES_USER=${DB_USER:-postgres}
-      - POSTGRES_DB=${DB_NAME:-jetcontrol}
+      - POSTGRES_DB=${DB_NAME:-jetcontractors}
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U postgres']
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
-      - jetcontrol-network
+      - jetcontractors-network
 
   backend:
-    image: jetcontrol-backend:latest
-    container_name: backend
+    image: jetcontractors-backend:latest
+    container_name: jetcontractors-backend
     restart: always
     depends_on:
       db:
@@ -42,8 +42,9 @@ services:
       - ${HYPERSOFT_EXPORT_DIR:-./hypersoft_export}:/app/hypersoft_export
       # Copie de travail du dossier Hypersoft : remplacee par la page Import Hypersoft
       - ./hypersoft_dossier:/hypersoft
-      # Dossier Hypersoft du serveur, en LECTURE SEULE (HYPERSOFT_SOURCE_DIR dans .env)
-      - ${HYPERSOFT_SOURCE_DIR:-./hypersoft_source}:/hypersoft_source:ro
+      # COPIE des dossiers Hypersoft (copier-hypersoft.ps1), en lecture seule ; le dossier
+      # Hypersoft d'origine n'est jamais monte dans l'application
+      - ./hypersoft_source:/hypersoft_source:ro
       # Extractions CSV et rapports d'import
       - ./hypersoft_extract:/app/hypersoft_extract
     healthcheck:
@@ -53,11 +54,11 @@ services:
       retries: 3
       start_period: 60s
     networks:
-      - jetcontrol-network
+      - jetcontractors-network
 
   scheduler:
-    image: jetcontrol-backend:latest
-    container_name: scheduler
+    image: jetcontractors-backend:latest
+    container_name: jetcontractors-scheduler
     restart: always
     depends_on:
       backend:
@@ -72,11 +73,11 @@ services:
     healthcheck:
       disable: true
     networks:
-      - jetcontrol-network
+      - jetcontractors-network
 
   frontend:
-    image: jetcontrol-frontend:latest
-    container_name: frontend
+    image: jetcontractors-frontend:latest
+    container_name: jetcontractors-frontend
     restart: always
     depends_on:
       backend:
@@ -91,11 +92,11 @@ services:
       retries: 3
       start_period: 90s
     networks:
-      - jetcontrol-network
+      - jetcontractors-network
 
   nginx:
     image: nginx:alpine
-    container_name: nginx
+    container_name: jetcontractors-nginx
     restart: always
     depends_on:
       - backend
@@ -113,12 +114,12 @@ services:
       timeout: 10s
       retries: 3
     networks:
-      - jetcontrol-network
+      - jetcontractors-network
 
 volumes:
   pgdata:
   backend-static:
 
 networks:
-  jetcontrol-network:
+  jetcontractors-network:
     driver: bridge

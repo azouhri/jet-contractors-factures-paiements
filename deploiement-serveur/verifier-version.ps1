@@ -1,7 +1,7 @@
 ﻿# Verifie que le portable contient exactement ce qui tourne sur le serveur.
 #
-# 1. Sur le serveur (C:\JetControl) :        .\verifier-version.ps1
-#    -> ecrit C:\JetControl\backups\inventaire-serveur.txt (aucun mot de passe dedans)
+# 1. Sur le serveur (C:\JetContractors) :        .\verifier-version.ps1
+#    -> ecrit C:\JetContractors\backups\inventaire-serveur.txt (aucun mot de passe dedans)
 # 2. Ramener ce fichier sur le portable (transfert de fichiers AnyDesk).
 # 3. Sur le portable (JecControl\deploiement-serveur) :
 #    .\verifier-version.ps1 -Comparer <chemin\inventaire-serveur.txt>
@@ -15,7 +15,7 @@
 
 param([string]$Comparer)
 
-$exclus = '^(\.env|excute-anydesck\.ps1|inventaire-serveur\.txt)$|^(images|backups|media|logs|archives|outils/__pycache__|hypersoft_[^/]*)/|\.avant-|\.(dump|zip|tar|log)$'
+$exclus = '^(\.env|excute-anydesck\.ps1|inventaire-serveur\.txt|preparer-cle-usb\.ps1|VERSION\.txt)$|^(images|backups|media|logs|archives|outils/__pycache__|hypersoft_[^/]*)/|\.avant-|\.(dump|zip|tar|log)$'
 
 function Get-Fichiers([string]$racine, [string]$prefixe, [string]$filtre) {
     $base = (Resolve-Path $racine).Path.TrimEnd('\') + '\'
@@ -38,7 +38,7 @@ if (-not $Comparer) {
     $racine = $PSScriptRoot
     $lignes = @()
     $lignes += Get-Fichiers $racine "config/" "*"
-    $code = docker exec backend sh -c "cd /app && find . -name '*.py' -not -path './.venv/*' -not -path './media/*' -not -path './staticfiles/*' -not -path './hypersoft_*' | sort | xargs sha256sum"
+    $code = docker exec jetcontractors-backend sh -c "cd /app && find . -name '*.py' -not -path './.venv/*' -not -path './media/*' -not -path './staticfiles/*' -not -path './hypersoft_*' | sort | xargs sha256sum"
     if ($LASTEXITCODE -ne 0) { Write-Host "[ERREUR] conteneur backend inaccessible" -ForegroundColor Red; exit 1 }
     $lignes += $code | ForEach-Object { $h, $p = $_ -split '\s+', 2; "code-backend/$($p.Substring(2))`t$h" }
     $lignes += Get-VariablesEnv (Join-Path $racine ".env")
@@ -52,7 +52,7 @@ if (-not $Comparer) {
 
 # ---------------- Portable ----------------
 $projet = Split-Path $PSScriptRoot
-$usb = Join-Path (Split-Path $projet) "JetControl-USB"
+$usb = Join-Path (Split-Path $projet) "JetContractors-USB"
 $lignes = @()
 $lignes += Get-Fichiers $PSScriptRoot "config/" "*"
 $lignes += Get-Fichiers (Join-Path $projet "backend") "code-backend/" "*.py"

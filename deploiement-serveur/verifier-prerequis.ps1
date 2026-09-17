@@ -1,4 +1,4 @@
-# JetControl - verification des prerequis du serveur (Docker / virtualisation)
+# Jet Contractors - verification des prerequis du serveur (Docker / virtualisation)
 # Lance par 0-verifier-prerequis.bat
 
 $ErrorActionPreference = 'SilentlyContinue'
@@ -8,7 +8,7 @@ function Alerte($m)  { Write-Host "   [!]  $m" -ForegroundColor Yellow }
 function Probleme($m){ Write-Host "   [PROBLEME] $m" -ForegroundColor Red }
 
 Write-Host "============================================================"
-Write-Host " JetControl - Verification des prerequis du serveur"
+Write-Host " Jet Contractors - Verification des prerequis du serveur"
 Write-Host "============================================================"
 
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
@@ -27,7 +27,7 @@ Write-Host "   Processeur : $($cpu.Name)"
 if ($os.Caption -match 'Server') {
     Alerte "Windows Server : Docker Desktop n'y est pas officiellement supporte."
     Write-Host "        Options : installer Docker Engine (Mirantis) avec WSL2 (Server 2022+),"
-    Write-Host "        ou heberger JetControl sur une machine Linux (docker + docker compose)."
+    Write-Host "        ou heberger l'application sur une machine Linux (docker + docker compose)."
 }
 
 Titre "Machine physique ou virtuelle"

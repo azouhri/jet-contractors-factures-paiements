@@ -1,5 +1,5 @@
 /**
- * Base URL of the JetControl backend, without a trailing slash and without `/api`.
+ * Base URL of the application backend, without a trailing slash and without `/api`.
  *
  * - Production (behind nginx): leave NEXT_PUBLIC_API_URL empty -> same-origin `/api/...`.
  * - Local `npm run dev`: also empty; `next.config.ts` proxies `/api/*` to the Django server.

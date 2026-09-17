@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 echo ============================================================
-echo  JetControl - Acces depuis les postes du reseau (sans rebuild)
+echo  Jet Contractors - Acces depuis les postes du reseau (sans rebuild)
 echo ============================================================
 echo.
 echo Ce script : 1) ouvre le port HTTP dans le pare-feu Windows, 2) verifie que nginx

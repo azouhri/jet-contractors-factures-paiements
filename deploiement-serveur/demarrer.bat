@@ -18,7 +18,7 @@ echo Attente du backend...
 set /a tries=0
 :wait
 set /a tries+=1
-docker inspect --format "{{.State.Health.Status}}" backend 2>nul | findstr /c:"healthy" >nul
+docker inspect --format "{{.State.Health.Status}}" jetcontractors-backend 2>nul | findstr /c:"healthy" >nul
 if not errorlevel 1 goto ready
 if %tries% geq 40 goto notready
 timeout /t 5 /nobreak >nul

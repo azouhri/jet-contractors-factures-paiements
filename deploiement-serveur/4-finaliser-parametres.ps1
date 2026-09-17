@@ -1,6 +1,6 @@
 # ETAPE 4 - Parametres definitifs, APRES l'import Hypersoft de l'exercice en cours.
 #
-#   powershell -ExecutionPolicy Bypass -File C:\JetControl\4-finaliser-parametres.ps1
+#   powershell -ExecutionPolicy Bypass -File C:\JetContractors\4-finaliser-parametres.ps1
 #
 # 1. affiche ce qui sera modifie (rien n'est enregistre) :
 #    - TVA 18 % reliee au compte de TVA recuperable 445200 (importe d'Hypersoft) ; TVA 0 % gardee ;
@@ -10,7 +10,7 @@
 # Options transmises telles quelles : -Ifu, -Adresse, -Telephone, -CompteTva
 
 param(
-    [string]$Racine = "C:\JetControl",
+    [string]$Racine = "C:\JetContractors",
     [string]$Ifu,
     [string]$Adresse,
     [string]$Telephone,

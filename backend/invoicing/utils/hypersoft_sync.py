@@ -1,20 +1,20 @@
 """
-Hypersoft -> JetControl synchronisation, launched from the "Import Hypersoft" page.
+Hypersoft -> the application synchronisation, launched from the "Import Hypersoft" page.
 
 1. copy_to_work(): the company folder chosen by the user (under the Hypersoft folder shared
    read-only with the container, HYPERSOFT_SOURCE_DIR) is copied to the work folder
    (hypersoft_dossier, mounted on /hypersoft). The new copy replaces the previous one only
    once it is complete, so the work folder always holds exactly one company folder.
-2. synchronise(): reads the copy and ADDS what JetControl does not have yet:
+2. synchronise(): reads the copy and ADDS what the application does not have yet:
    * accounts of the chart (existing ones only get their Hypersoft name),
    * suppliers (existing ones only get their Hypersoft name: currency, terms and bank
-     details entered in JetControl are kept),
+     details entered in the application are kept),
    * articles, one per expense account used in purchases (existing articles untouched),
-   * open supplier invoices that are not in JetControl yet,
+   * open supplier invoices that are not in the application yet,
    * payments made in Hypersoft on invoices taken over from Hypersoft: when Hypersoft owes a
-     supplier less than JetControl, the difference is recorded as a payment
+     supplier less than the application, the difference is recorded as a payment
      (reference HYPERSOFT-SYNC), oldest invoices first. An amount owed is never increased.
-   Invoices entered in JetControl (and exported to Hypersoft) are recognised by their number
+   Invoices entered in the application (and exported to Hypersoft) are recognised by their number
    or their amount and are never imported a second time nor paid by the synchronisation.
 
 The analysis runs the same code inside a transaction that is rolled back, so the preview
@@ -411,7 +411,7 @@ def sync_invoices(rows, summary, user, result: SyncResult):
 
     matched = set()
     new_rows = []
-    hypersoft_open = defaultdict(Decimal)       # per supplier, excluding invoices entered in JetControl
+    hypersoft_open = defaultdict(Decimal)       # per supplier, excluding invoices entered in the application
     targets = defaultdict(dict)                 # supplier -> {invoice pk: Hypersoft amount still owed}
     already = native = 0
     for row in rows:

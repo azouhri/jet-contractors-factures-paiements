@@ -1,16 +1,17 @@
 Factures et paiements Jet Contractors - dossier d'installation du serveur (jetpay-server)
 
-Installation neuve (lire INSTALLATION_NEUVE.md), dans une fenetre PowerShell :
+Installation neuve dans C:\JetContractors (lire INSTALLATION_NEUVE.md), dans une fenetre PowerShell :
   0-verifier-prerequis.bat                     (administrateur)
-  1-sauvegarder-ancienne-installation.ps1      sauvegarde de l'installation actuelle
+  1-sauvegarder-ancienne-installation.ps1      sauvegarde de l'installation actuelle (C:\JetControl)
   2-supprimer-ancienne-installation.ps1        suppression (conteneurs, base, images)
-  3-installer.ps1 -DossierHypersoft "..."      installation, compte administrateur
+  3-installer.ps1 -DossierHypersoft "..."      copie des exercices Hypersoft, installation, administrateur
   -> dans l'application : Import Hypersoft (exercice en cours, puis exercices precedents)
   4-finaliser-parametres.ps1                   TVA, societe
   5-verifier-installation.ps1 -Dossiers ...    controles et verification du tableau de bord
   acces-reseau.bat, installer-surveillance-docker.bat
 
 Nouvelle version plus tard : mettre-a-jour.ps1 (PROCEDURE_MISE_A_JOUR.md)
+Hypersoft : copier-hypersoft.ps1 (copie des exercices ; l'original est seulement lu)
 Exploitation : demarrer.bat, arreter.bat, etat.bat, journaux.bat, sauvegarder-base.bat,
                restaurer-base.bat, sauvegarde-complete.ps1, tester-email.bat
 Guides : docs\

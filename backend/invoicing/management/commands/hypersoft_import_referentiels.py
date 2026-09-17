@@ -1,5 +1,5 @@
 """
-Import the chart of accounts and the suppliers of a Hypersoft company folder into JetControl.
+Import the chart of accounts and the suppliers of a Hypersoft company folder into the application.
 
 Reads the Hyper File 5.5 files directly (read-only, see utils/hypersoft_hf55.py):
 
@@ -34,7 +34,7 @@ SUPPLIER_CODE_LENGTH = 10
 
 
 def account_type_for(code):
-    """SYSCOHADA class digit -> JetControl account type."""
+    """SYSCOHADA class digit -> the application account type."""
     digit = code[0]
     if digit == '1':
         return 'equity'
@@ -54,7 +54,7 @@ def account_type_for(code):
 
 
 class Command(BaseCommand):
-    help = "Import the Hypersoft chart of accounts and suppliers into JetControl (read-only on Hypersoft)"
+    help = "Import the Hypersoft chart of accounts and suppliers into the application (read-only on Hypersoft)"
 
     def add_arguments(self, parser):
         parser.add_argument('--source', required=True, help='Hypersoft company folder (contains CG.FIC, TI.FIC, ...)')

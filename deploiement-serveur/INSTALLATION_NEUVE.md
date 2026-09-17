@@ -1,6 +1,7 @@
 # Installation neuve sur le serveur (jetpay-server)
 
-Objectif : repartir d'une installation propre, puis charger **toutes** les données depuis Hypersoft
+Objectif : repartir d'une installation propre dans `C:\JetContractors`, puis charger **toutes** les données
+depuis une **copie** des dossiers Hypersoft
 (plan comptable, fournisseurs, articles, chantiers, clients, factures ouvertes, paiements, écritures
 2024 à 2026). Aucune donnée de démonstration n'est créée.
 
@@ -12,11 +13,12 @@ de la clé USB copié sur le serveur (par exemple `C:\Installation-2026-09-18`).
 
 | Élément | Rôle |
 |---|---|
-| `images\` | 4 images Docker : `postgres-15`, `nginx-alpine`, `jetcontrol-backend`, `jetcontrol-frontend` |
+| `images\` | 4 images Docker : `postgres-15`, `nginx-alpine`, `jetcontractors-backend`, `jetcontractors-frontend` |
 | `.env` | configuration du serveur (mots de passe, e-mail) : **confidentiel** |
 | `.env.modele` | la même configuration sans aucun secret (référence) |
 | `docker-compose.yml`, `nginx\` | description des 5 services et du serveur web |
 | `0-` à `5-…` | installation neuve, dans l'ordre |
+| `copier-hypersoft.ps1` | copie des exercices Hypersoft (l'original est seulement lu) |
 | `mettre-a-jour.ps1` | versions suivantes, sans perte de données (`PROCEDURE_MISE_A_JOUR.md`) |
 | `demarrer.bat`, `arreter.bat`, `etat.bat`, `journaux.bat` | exploitation courante |
 | `sauvegarder-base.bat`, `restaurer-base.bat`, `sauvegarde-complete.ps1` | sauvegardes |
@@ -34,8 +36,9 @@ de la clé USB copié sur le serveur (par exemple `C:\Installation-2026-09-18`).
 3. Autoriser les scripts pour cette fenêtre seulement :
    `Set-ExecutionPolicy -Scope Process Bypass -Force`
 4. Noter le **dossier Hypersoft du serveur** : celui qui contient `CRJETC-24`, `CRJETC-25`, `CRJETC-26`
-   (chaque dossier de société contient `MV.FIC`). Il ne sera **jamais modifié** : l'application le lit en
-   lecture seule et travaille sur une copie.
+   (chaque dossier de société contient `MV.FIC`). **Rien n'y est jamais écrit** : les trois exercices sont
+   copiés dans `C:\JetContractors\hypersoft_source` et l'application ne lit que cette copie. Faire la copie
+   quand personne ne saisit dans Hypersoft.
 5. Vérifier `.env` : `DAILY_EMAIL_ENABLED=0` pendant l'installation (le remettre à `1` à la fin),
    `HTTP_PORT=80`.
 6. Docker Desktop doit être lancé (icône baleine verte). Lancer `0-verifier-prerequis.bat` (clic droit ›
@@ -47,7 +50,8 @@ de la clé USB copié sur le serveur (par exemple `C:\Installation-2026-09-18`).
 .\1-sauvegarder-ancienne-installation.ps1
 ```
 
-Crée `C:\JetControl-sauvegardes\avant-reinstallation-AAAA-MM-JJ_HHMM\` et une archive `.zip` :
+Sauvegarde l'installation actuelle `C:\JetControl` dans
+`C:\JetContractors-sauvegardes\avant-reinstallation-AAAA-MM-JJ_HHMM\` et une archive `.zip` :
 
 - `base.dump` : la base complète (restaurable) ;
 - `utilisateurs.csv` : les comptes (adresse, nom, rôles), **sans mot de passe**, pour les recréer ;
@@ -60,14 +64,14 @@ Crée `C:\JetControl-sauvegardes\avant-reinstallation-AAAA-MM-JJ_HHMM\` et une a
 ## Étape 2 — Supprimer l'ancienne installation
 
 ```powershell
-.\2-supprimer-ancienne-installation.ps1 -Sauvegarde "C:\JetControl-sauvegardes\avant-reinstallation-AAAA-MM-JJ_HHMM" -AussiImagesDeBase
+.\2-supprimer-ancienne-installation.ps1 -Sauvegarde "C:\JetContractors-sauvegardes\avant-reinstallation-AAAA-MM-JJ_HHMM" -AussiImagesDeBase
 ```
 
 Le script affiche ce qu'il va supprimer et demande de taper `SUPPRIMER` :
 
 - conteneurs `postgres-db`, `backend`, `scheduler`, `frontend`, `nginx` ;
 - la base de données (volume `jetcontrol_pgdata`) ;
-- les images de l'application (et `postgres:15`, `nginx:alpine` avec `-AussiImagesDeBase`).
+- les images `jetcontrol-backend` et `jetcontrol-frontend` (et `postgres:15`, `nginx:alpine` avec `-AussiImagesDeBase`).
 
 `C:\JetControl` n'est pas effacé : il est renommé `C:\JetControl-ancien-AAAA-MM-JJ_HHMM`.
 Le script refuse de s'exécuter sans sauvegarde valide.
@@ -78,8 +82,15 @@ Le script refuse de s'exécuter sans sauvegarde valide.
 .\3-installer.ps1 -DossierHypersoft "D:\Chemin\Vers\Hypersoft"
 ```
 
-Le script copie les fichiers dans `C:\JetControl`, charge les images, démarre les services, crée la base,
-puis les référentiels (rôles, devises, TVA 18 % et 0 %, société JET CONTRACTORS, IFU 3202294147839).
+Le script :
+
+1. copie les scripts et la configuration dans `C:\JetContractors` ;
+2. copie `CRJETC-24`, `CRJETC-25` et `CRJETC-26` dans `C:\JetContractors\hypersoft_source`
+   (autres exercices : `-Societes CRJETC-25,CRJETC-26`) ;
+3. charge les images, démarre les services `jetcontractors-db`, `-backend`, `-scheduler`, `-frontend`,
+   `-nginx`, crée la base neuve `jetcontractors` et applique toutes les migrations (il affiche leur nombre
+   et vérifie qu'aucune n'est en attente) ;
+4. crée les référentiels (rôles, devises, TVA 18 % et 0 %, société JET CONTRACTORS, IFU 3202294147839).
 
 Il demande ensuite le **mot de passe de l'administrateur** `admin@jet-contractors.bj` : le taper deux fois
 (il n'est écrit nulle part) et le conserver en lieu sûr.
@@ -90,7 +101,7 @@ Il demande ensuite le **mot de passe de l'administrateur** `admin@jet-contractor
 
 Se connecter avec `admin@jet-contractors.bj`, menu **Import Hypersoft** :
 
-1. **Exercice en cours** : saisir `CRJETC-26`, laisser « Comptabilité seulement » **décoché**, cliquer
+1. **Exercice en cours** : saisir `CRJETC-26` (la copie), laisser « Comptabilité seulement » **décoché**, cliquer
    **Analyser**. Lire le résultat (nouveaux comptes, fournisseurs, articles, factures, paiements, écart) et
    le rapport Excel si besoin, puis **Importer**.
 2. **Exercices précédents**, pour les comparaisons d'une année sur l'autre : `CRJETC-25`, puis `CRJETC-24`,
@@ -99,6 +110,10 @@ Se connecter avec `admin@jet-contractors.bj`, menu **Import Hypersoft** :
 L'ordre compte : l'exercice en cours d'abord (il crée les comptes, fournisseurs et factures), les
 exercices précédents ensuite (écritures et soldes uniquement ; ils ne modifient ni fournisseurs ni factures).
 
+Pour recharger plus tard des écritures récentes : relancer
+`C:\JetContractors\copier-hypersoft.ps1 -DossierHypersoft "D:\Chemin\Vers\Hypersoft" -Societes CRJETC-26`,
+puis Analyser et Importer à nouveau.
+
 Toutes les factures reprises arrivent au statut « Dette comptabilisée » avec la mention « Reprise
 Hypersoft » : elles n'ont pas suivi la validation de l'application. Les nouvelles factures seront saisies
 dans l'application (voir le Guide d'utilisation, onglet « Échanges avec Hypersoft »).
@@ -106,7 +121,7 @@ dans l'application (voir le Guide d'utilisation, onglet « Échanges avec Hypers
 ## Étape 5 — Paramètres définitifs
 
 ```powershell
-C:\JetControl\4-finaliser-parametres.ps1
+C:\JetContractors\4-finaliser-parametres.ps1
 ```
 
 Affiche puis applique (après confirmation) : TVA 18 % reliée au compte 445200, société (nom, IFU, ville,
@@ -123,16 +138,16 @@ Puis dans l'application :
 ## Étape 6 — Vérifier
 
 ```powershell
-C:\JetControl\5-verifier-installation.ps1 -Dossiers CRJETC-24,CRJETC-25,CRJETC-26
+C:\JetContractors\5-verifier-installation.ps1 -Dossiers CRJETC-24,CRJETC-25,CRJETC-26
 ```
 
 - services démarrés et en bonne santé, pages qui répondent ;
-- dossier Hypersoft partagé, dossiers importés, nombre de comptes, fournisseurs et factures, TVA, société ;
+- exercices Hypersoft copiés, dossiers importés, nombre de comptes, fournisseurs et factures, TVA, société ;
 - utilisateurs : tous en `@jet-contractors.bj`, aucun compte de test ;
 - **contrôle indépendant du tableau de bord** : chaque chiffre des 10 onglets est recalculé directement
   depuis les fichiers Hypersoft et comparé à l'application. Résultat attendu : `0 differences`.
-  Le détail est écrit dans `C:\JetControl\backups\controle-*.txt`.
-  Si une écriture a été saisie dans Hypersoft depuis l'import, relancer l'import puis le contrôle.
+  Le contrôle lit la copie `hypersoft_source` : il compare donc exactement ce qui a été importé.
+  Le détail est écrit dans `C:\JetContractors\backups\controle-*.txt`.
 
 ## Étape 7 — Mise en service
 
@@ -145,12 +160,15 @@ C:\JetControl\5-verifier-installation.ps1 -Dossiers CRJETC-24,CRJETC-25,CRJETC-2
 
 ## Retour arrière (si l'installation neuve ne convient pas)
 
-1. `arreter.bat` dans `C:\JetControl`, puis renommer `C:\JetControl` en `C:\JetControl-essai`.
+1. `arreter.bat` dans `C:\JetContractors` (la nouvelle base est conservée dans Docker).
 2. Renommer `C:\JetControl-ancien-AAAA-MM-JJ_HHMM` en `C:\JetControl`.
-3. Recharger les anciennes images sauvegardées à l'étape 1 :
-   `docker load -i C:\JetControl-sauvegardesvant-reinstallation-…\images\jetcontrol-backend.tar`
-   (idem pour `jetcontrol-frontend.tar`), puis `demarrer.bat`.
-4. Restaurer la base : copier `base.dump` dans `C:\JetControl\backups\` et lancer `restaurer-base.bat`.
+3. Recharger les anciennes images sauvegardées à l'étape 1, par exemple :
+   `docker load -i C:\JetContractors-sauvegardes\avant-reinstallation-AAAA-MM-JJ_HHMM\images\jetcontrol-backend_latest.tar`
+   (idem pour `jetcontrol-frontend_latest.tar` ; si `postgres:15` ou `nginx:alpine` ont été supprimées,
+   `docker load` des fichiers `postgres-15.tar` et `nginx-alpine.tar` de la clé), puis
+   `docker compose up -d` dans `C:\JetControl`.
+4. Restaurer la base : copier `base.dump` dans `C:\JetControl\backups\`, puis dans `cmd`, depuis
+   `C:\JetControl` : `docker exec -i postgres-db pg_restore -U postgres -d jetcontrol --clean --if-exists < backups\base.dump`
 
 ## Exploitation courante
 
@@ -161,7 +179,7 @@ C:\JetControl\5-verifier-installation.ps1 -Dossiers CRJETC-24,CRJETC-25,CRJETC-2
 | Arrêter / redémarrer | `arreter.bat` / `demarrer.bat` (les données restent dans la base et `media\`) |
 | Sauvegarde | `sauvegarde-complete.ps1` (base, configuration, documents) ou `sauvegarder-base.bat` |
 | Restauration | `restaurer-base.bat` |
-| Mise à jour Hypersoft | menu **Import Hypersoft** (au moins une fois par semaine) |
+| Mise à jour Hypersoft | `copier-hypersoft.ps1 -DossierHypersoft … -Societes CRJETC-26`, puis menu **Import Hypersoft** (au moins une fois par semaine) |
 | Nouvelle version de l'application | `mettre-a-jour.ps1` depuis la nouvelle clé (`PROCEDURE_MISE_A_JOUR.md`) |
 | Mot de passe administrateur oublié | `docker compose exec backend python manage.py changepassword admin@jet-contractors.bj` |
 
@@ -198,10 +216,11 @@ connecte avec son propre compte, un administrateur l'approuve, puis elle ouvre `
 | Page blanche ou 502 juste après le démarrage | attendre 1 à 2 minutes puis rafraîchir |
 | `http://localhost/` ne répond pas | utiliser `http://127.0.0.1/` ou l'adresse IP du serveur |
 | `backend` reste `unhealthy` | `journaux.bat` ; le plus souvent `.env` incomplet (`DATABASE_URL`, `SECRET_KEY`) |
-| Import Hypersoft : « dossier non partagé » | relancer l'installation avec `-DossierHypersoft`, ou mettre `HYPERSOFT_SOURCE_DIR=...` dans `C:\JetControl\.env` puis `arreter.bat` et `demarrer.bat` |
-| 3-installer.ps1 : « existe déjà » | les étapes 1 et 2 n'ont pas été faites |
+| Import Hypersoft : « dossier non partagé » ou exercice absent | lancer `copier-hypersoft.ps1` (les exercices doivent être dans `C:\JetContractors\hypersoft_source`) |
+| 3-installer.ps1 : « existe déjà » ou « port 80 déjà utilisé » | les étapes 1 et 2 n'ont pas été faites |
+| copier-hypersoft.ps1 : erreur de copie | un fichier est ouvert dans Hypersoft : fermer Hypersoft sur les postes et relancer |
 | 4-finaliser-parametres.ps1 : « compte 445200 absent » | importer d'abord l'exercice en cours (étape 4) |
-| Contrôle du tableau de bord : différences | des écritures ont été ajoutées dans Hypersoft depuis l'import : refaire l'import puis le contrôle |
+| Contrôle du tableau de bord : différences | la copie a été refaite après l'import : refaire l'import puis le contrôle |
 | Connexion impossible depuis un autre poste | `acces-reseau.bat` ; même réseau ; `ALLOWED_HOSTS=*` |
 
 ## Docker Desktop : « Virtualization support not detected »

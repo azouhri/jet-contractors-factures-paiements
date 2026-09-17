@@ -71,7 +71,7 @@ KNOWN_LAYOUTS = {
 }
 
 # Tables whose layout must be known: the chart of accounts and the third parties
-# feed the import into JetControl, where wrong offsets would load rubbish.
+# feed the import into the application, where wrong offsets would load rubbish.
 REQUIRED_LAYOUTS = ("CG", "TI")
 
 

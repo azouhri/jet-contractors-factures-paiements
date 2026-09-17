@@ -1,5 +1,5 @@
 """
-Create JetControl articles from the expense accounts actually used in Hypersoft purchases.
+Create the application articles from the expense accounts actually used in Hypersoft purchases.
 
 Hypersoft has no article catalogue: every purchase is booked to an expense account, and Jet
 Contractors' own invoice register is organised by that account ("Imputation"). This command

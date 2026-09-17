@@ -1,4 +1,4 @@
-# JetControl - adresses IPv4 du serveur, classees, avec l'URL a donner aux equipes
+# Jet Contractors - adresses IPv4 du serveur, classees, avec l'URL a donner aux equipes
 # Appele par acces-reseau.bat :  powershell -File lister-adresses.ps1 -Port 80
 param([int]$Port = 80)
 

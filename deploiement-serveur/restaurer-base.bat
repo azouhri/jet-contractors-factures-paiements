@@ -15,7 +15,7 @@ echo ATTENTION : la base actuelle sera REMPLACEE par le contenu de %f%.
 set /p go=Continuer ? (o/n) : 
 if /i not "%go%"=="o" exit /b 0
 docker compose stop backend scheduler frontend
-docker exec -i postgres-db pg_restore -U postgres -d jetcontrol --clean --if-exists < "backups\%f%"
+docker exec -i jetcontractors-db pg_restore -U postgres -d jetcontractors --clean --if-exists < "backups\%f%"
 docker compose start backend scheduler frontend
 echo [OK] Restauration terminee.
 pause

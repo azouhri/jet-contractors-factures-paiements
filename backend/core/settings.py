@@ -172,7 +172,7 @@ AUTHENTICATION_BACKENDS = (
 # ---------------------------------------------------------------------------
 # Hypersoft (Jet Contractors' accounting software) integration
 #
-# Hypersoft has no API and no watch folder. JetControl writes tab-delimited entry
+# Hypersoft has no API and no watch folder. the application writes tab-delimited entry
 # files (one line per debit/credit) that the accountant imports through Hypersoft's
 # "Fichier / Importation" wizard, then runs "Réparation des fichiers".
 # See docs/HYPERSOFT_INTEGRATION.md.

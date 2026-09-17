@@ -6,13 +6,13 @@ Two entry points share the same Excel layout (sheet "Factures"):
 * ``hypersoft_factures_ouvertes`` computes the open invoices of a Hypersoft company
   folder and writes them to the template, so the accountant can review them;
 * ``import_factures_ouvertes`` loads a template (extracted, corrected or typed by hand)
-  into JetControl.
+  into the application.
 
 Imported invoices are ALREADY in Hypersoft. They are created directly in status
-``liability_posted`` (or ``paid_partial`` when part was already paid) so that JetControl
-never produces an ``ACH_`` file for them; paying them in JetControl then produces the
+``liability_posted`` (or ``paid_partial`` when part was already paid) so that the application
+never produces an ``ACH_`` file for them; paying them in the application then produces the
 ``RGLT_`` files as usual. A payment already made before go-live is stored as a payment
-line with neither batch nor advance, so the remaining amount stays right when JetControl
+line with neither batch nor advance, so the remaining amount stays right when the application
 records the next payments.
 """
 

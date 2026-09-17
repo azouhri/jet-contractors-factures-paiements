@@ -1,5 +1,5 @@
 """
-Import open supplier invoices from the Excel template into JetControl.
+Import open supplier invoices from the Excel template into the application.
 
 Usage:
     python manage.py import_factures_ouvertes --modele /app/hypersoft_extract/modele_factures_ouvertes.xlsx
