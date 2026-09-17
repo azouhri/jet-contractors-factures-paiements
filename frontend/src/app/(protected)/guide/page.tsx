@@ -38,12 +38,8 @@ export default function Guide() {
       E -->|Paiement restant| F[Entièrement payée]
       D -->|Paiement| F
       F -->|Comptabilisation| G[Paiement comptabilisé]
-      
-      classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
-      classDef active fill:#dbeafe,stroke:#2563eb,stroke-width:2px;
-      classDef done fill:#dcfce7,stroke:#16a34a,stroke-width:1px;
-      
-      class A,B,C,D,E,F,G default;
+      classDef done stroke-width:2px;
+      class G done;
   `;
 
   const paymentFlow = `
@@ -53,12 +49,8 @@ export default function Guide() {
       C -->|Traitement bancaire| D[En traitement]
       D -->|Confirmation| E[Payé]
       E -->|Comptabilisation| F[Comptabilisé]
-      
-      classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
-      classDef active fill:#dbeafe,stroke:#2563eb,stroke-width:2px;
-      classDef done fill:#dcfce7,stroke:#16a34a,stroke-width:1px;
-      
-      class A,B,C,D,E,F default;
+      classDef done stroke-width:2px;
+      class F done;
   `;
 
   const advanceFlow = `
@@ -69,12 +61,8 @@ export default function Guide() {
       D -->|Utilisation partielle| E[Appliquée]
       E -->|Utilisation complète| F[Soldée]
       D -->|Utilisation complète| F
-      
-      classDef default fill:#f9f9f9,stroke:#333,stroke-width:1px;
-      classDef active fill:#dbeafe,stroke:#2563eb,stroke-width:2px;
-      classDef done fill:#dcfce7,stroke:#16a34a,stroke-width:1px;
-      
-      class A,B,C,D,E,F default;
+      classDef done stroke-width:2px;
+      class F done;
   `;
 
   // Quick action guides

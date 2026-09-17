@@ -80,7 +80,7 @@
     "invoice_number": "Facture n°",
     "supplier": "Fournisseur",
     "amount": "Montant",
-    "days": "Jours de Retard",
+    "days": "Jours depuis la facture",
     "currency": "Devise",
     "fx_rate": "Taux de Change",
     "invoice_date": "Date de Facture",

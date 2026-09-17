@@ -226,3 +226,9 @@
 .scrollbar-hide:hover::-webkit-scrollbar-track {
   background-color: transparent;
 }
+
+/* Guide diagrams: finished steps outlined in green */
+.mermaid-diagram .node.done rect,
+.mermaid-diagram .node.done polygon {
+  stroke: var(--success) !important;
+}

@@ -80,7 +80,7 @@
     "invoice_number": "Invoice #",
     "supplier": "Supplier",
     "amount": "Amount",
-    "days": "Days Outstanding",
+    "days": "Days since invoice",
     "currency": "Currency",
     "fx_rate": "Exchange Rate",
     "invoice_date": "Invoice Date",

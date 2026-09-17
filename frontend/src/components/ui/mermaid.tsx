@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useTheme } from 'next-themes';
 import mermaid from 'mermaid';
 
 interface MermaidProps {
@@ -8,86 +9,82 @@ interface MermaidProps {
   className?: string;
 }
 
+let renderCount = 0;
+
+/** Value of a colour token from globals.css (Mermaid needs real colours, not var()). */
+function token(name: string, fallback: string): string {
+  if (typeof window === 'undefined') return fallback;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
+
+/** Mermaid colours taken from the site theme (light or dark). */
+function themeVariables() {
+  const card = token('--card', '#ffffff');
+  const foreground = token('--foreground', '#0b1b2e');
+  const muted = token('--muted', '#eef1f5');
+  const mutedForeground = token('--muted-foreground', '#5c6878');
+  const brand = token('--brand', '#d9a62e');
+  const border = token('--border', '#dce2ea');
+  return {
+    background: card,
+    fontFamily: 'inherit',
+    fontSize: '14px',
+    primaryColor: muted,
+    primaryBorderColor: brand,
+    primaryTextColor: foreground,
+    secondaryColor: muted,
+    secondaryBorderColor: border,
+    secondaryTextColor: foreground,
+    tertiaryColor: card,
+    tertiaryBorderColor: border,
+    tertiaryTextColor: foreground,
+    mainBkg: muted,
+    nodeBorder: brand,
+    nodeTextColor: foreground,
+    textColor: foreground,
+    lineColor: mutedForeground,
+    edgeLabelBackground: card,
+    clusterBkg: card,
+    clusterBorder: border,
+    titleColor: foreground,
+  };
+}
+
+/** Mermaid diagram drawn in the site colours; redrawn when light/dark mode changes. */
 export default function Mermaid({ chart, className }: MermaidProps) {
+  const { resolvedTheme } = useTheme();
   const [svg, setSvg] = useState<string>('');
-  const [id] = useState<string>(
-    `mermaid-${Math.random().toString(36).substring(2, 11)}`
-  );
-  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: document.documentElement.classList.contains('dark')
-        ? 'dark'
-        : 'default',
-      securityLevel: 'loose',
-      fontFamily: 'inherit',
-      fontSize: 14,
-      flowchart: {
-        curve: 'basis',
-        useMaxWidth: true,
-      },
-    });
-  }, []);
-
-  useEffect(() => {
-    const renderChart = async () => {
-      if (containerRef.current) {
-        try {
-          const { svg } = await mermaid.render(id, chart);
-          setSvg(svg);
-        } catch (error) {
+    let active = true;
+    // wait one frame so the new theme's CSS variables are applied
+    const frame = requestAnimationFrame(() => {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        themeVariables: themeVariables(),
+        securityLevel: 'strict',
+        flowchart: { curve: 'basis', useMaxWidth: true, padding: 12 },
+      });
+      renderCount += 1;
+      mermaid
+        .render(`mermaid-${renderCount}`, chart)
+        .then(({ svg: rendered }) => active && setSvg(rendered))
+        .catch((error) => {
           console.error('Error rendering mermaid chart:', error);
-          setSvg(
-            `<pre class="text-red-500">Error rendering chart: ${error}</pre>`
-          );
-        }
-      }
+          if (active) setSvg('');
+        });
+    });
+    return () => {
+      active = false;
+      cancelAnimationFrame(frame);
     };
-
-    renderChart();
-  }, [chart, id]);
-
-  // Handle theme changes
-  useEffect(() => {
-    const observer = new MutationObserver((mutations) => {
-      for (const mutation of mutations) {
-        if (
-          mutation.type === 'attributes' &&
-          mutation.attributeName === 'class' &&
-          document.documentElement.classList.contains('dark') !==
-            mermaid.mermaidAPI.getConfig().theme?.includes('dark')
-        ) {
-          mermaid.initialize({
-            theme: document.documentElement.classList.contains('dark')
-              ? 'dark'
-              : 'default',
-          });
-
-          // Re-render with the new theme
-          mermaid
-            .render(id, chart)
-            .then(({ svg }) => {
-              setSvg(svg);
-            })
-            .catch(console.error);
-        }
-      }
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-
-    return () => observer.disconnect();
-  }, [chart, id]);
+  }, [chart, resolvedTheme]);
 
   return (
     <div
-      ref={containerRef}
-      className={className}
+      className={`mermaid-diagram [&_svg]:mx-auto ${className || ''}`}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );

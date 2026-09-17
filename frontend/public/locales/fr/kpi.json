@@ -115,7 +115,10 @@
     "categories": "Dépenses par nature",
     "categories_info": "Soldes des comptes de charges 60 à 63 de l'exercice, regroupés par compte à 3 chiffres du plan SYSCOHADA.",
     "articles": "Dépenses par article",
-    "articles_info": "Montant hors taxes des lignes de factures saisies dans l'application pour l'exercice (hors brouillons), converti en XOF."
+    "articles_info": "Montant hors taxes des lignes de factures saisies dans l'application pour l'exercice (hors brouillons), converti en XOF.",
+    "purchases_all": "Achats (toutes années)",
+    "purchases_all_info": "Total des factures fournisseurs de tous les exercices importés (crédits des comptes 401, hors report à nouveau et hors clôture).",
+    "top_all": "Principaux fournisseurs (toutes années)"
   },
   "advances": {
     "title": "Avances et soldes débiteurs fournisseurs",

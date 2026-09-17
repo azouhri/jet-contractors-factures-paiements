@@ -179,6 +179,11 @@ class KpiTests(TestCase):
         suppliers = kpi.suppliers_kpi(self.folder, all_years=True)
         self.assertEqual(suppliers["totalPurchases"], 200 + 708)
         self.assertEqual({c["code"]: c["amount"] for c in suppliers["categories"]}, {"605": 800, "631": 100})
+        # negative income (reversals): no margin percentage
+        HypersoftAccountBalance.objects.create(folder=self.folder, account_code="706000", site_code="Z",
+                                               month=date(2026, 1, 1), debit=50, credit=0, balance=50)
+        z = next(s for s in kpi.sites(self.folder)["sites"] if s["code"] == "Z")
+        self.assertEqual((z["revenue"], z["marginPercent"]), (-50, None))
 
     def test_api_year_parameter(self):
         client = APIClient()
@@ -209,6 +214,11 @@ class KpiTests(TestCase):
         self.assertEqual(data["dpo"], {"value": round(908 / 708 * 365), "payables": 908, "purchases": 708, "days": 365})
         self.assertEqual((data["topSuppliers"][0]["name"], data["top10Share"]), ("FOURNISSEUR UN", 100.0))
         self.assertEqual({c["code"]: c["amount"] for c in data["categories"]}, {"605": 600, "631": 100})
+        # invoices taken over from Hypersoft (article REPRISE) are not listed as purchase items
+        GLAccount.objects.get_or_create(code="604000", defaults=dict(name="Achats", type="expense", account_class="6"))
+        import_rows([dict(code_fournisseur="CIMBENIN", numero_facture="R-1", date_facture=date(2026, 2, 1),
+                          compte="604000", montant_ttc=Decimal(500))], self.admin)
+        self.assertEqual(kpi.suppliers_kpi(self.folder)["articles"], [])
 
     def test_forecast(self):
         Supplier.objects.update(payment_terms=30, payment_terms_eom=False)

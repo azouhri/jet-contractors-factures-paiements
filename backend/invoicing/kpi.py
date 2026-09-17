@@ -372,7 +372,8 @@ def sites(folder, all_years: bool = False) -> dict:
         margin = t['revenue'] - t['costs']
         result.append({'code': code, 'name': names.get(code, 'Non affecté' if not code else code),
                        'revenue': num(t['revenue']), 'costs': num(t['costs']), 'margin': num(margin),
-                       'marginPercent': dm.safe_percent(margin, t['revenue']) if t['revenue'] else None})
+                       # no percentage without positive income (reversals can make it negative)
+                       'marginPercent': dm.safe_percent(margin, t['revenue']) if t['revenue'] > 0 else None})
     result.sort(key=lambda r: -r['costs'])
     losses = sorted((r for r in result if r['margin'] < 0), key=lambda r: r['margin'])[:10]
     return {'asOf': data_as_of(folder), 'sites': result, 'topLosses': losses}
@@ -576,7 +577,8 @@ def suppliers_kpi(folder, window_days: int = 365, all_years: bool = False) -> di
         by_group[row['account_code'][:3]] += row['amount']
     group_names = account_names(by_group)
 
-    lines = InvoiceLine.objects.exclude(invoice__status=dm.DRAFT_STATUS)
+    # the take-over article only carries imported balances: it is not a real purchase item
+    lines = InvoiceLine.objects.exclude(invoice__status=dm.DRAFT_STATUS).exclude(code_art=IMPORT_ARTICLE_CODE)
     if not all_years:
         lines = lines.filter(invoice__invoice_date__year=folder.fiscal_year)
     articles = (lines

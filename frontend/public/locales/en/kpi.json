@@ -115,7 +115,10 @@
     "categories": "Spending by type",
     "categories_info": "Balances of expense accounts 60 to 63 for the year, grouped by 3-digit SYSCOHADA account.",
     "articles": "Spending by item",
-    "articles_info": "Amount excluding tax of invoice lines entered in the application for the year (drafts excluded), converted to XOF."
+    "articles_info": "Amount excluding tax of invoice lines entered in the application for the year (drafts excluded), converted to XOF.",
+    "purchases_all": "Purchases (all years)",
+    "purchases_all_info": "Total supplier invoices of every imported fiscal year (credits on accounts 401, opening and closing entries excluded).",
+    "top_all": "Main suppliers (all years)"
   },
   "advances": {
     "title": "Supplier advances and debit balances",

@@ -69,9 +69,9 @@ export default function SuppliersTab({ year }: { year: YearFilter }) {
             />
           )}
           <Figure
-            label={t('suppliers.purchases')}
+            label={data.asOf.allYears ? t('suppliers.purchases_all') : t('suppliers.purchases')}
             value={fcfa(data.totalPurchases)}
-            info={t('suppliers.purchases_info')}
+            info={data.asOf.allYears ? t('suppliers.purchases_all_info') : t('suppliers.purchases_info')}
           />
           {!!data.topSuppliers?.length && (
             <Figure
@@ -85,7 +85,9 @@ export default function SuppliersTab({ year }: { year: YearFilter }) {
       )}
 
       {available && !!data.topSuppliers?.length && (
-        <KpiCard title={t('suppliers.top')} info={t('suppliers.top_info')}>
+        <KpiCard
+          title={data.asOf.allYears ? t('suppliers.top_all') : t('suppliers.top')}
+          info={t('suppliers.top_info')}>
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>

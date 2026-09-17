@@ -77,7 +77,8 @@
       "validated_to_approved": "Validé à Approuvé",
       "approved_to_paid": "Approuvé à Payé",
       "total_lifecycle": "Cycle Complet",
-      "created": "Créé le"
+      "created": "Date de facture",
+      "takeover": "Reprise Hypersoft"
     },
     "payment": {
       "batch": "Lot N°",
@@ -88,7 +89,7 @@
       "validated_to_sent": "Validé à Envoyé",
       "sent_to_paid": "Envoyé à Payé",
       "total_lifecycle": "Cycle Complet",
-      "created": "Créé le"
+      "created": "Date de paiement"
     },
     "advance": {
       "reference": "Référence",
@@ -144,7 +145,6 @@
     "payment_data": "Échec du chargement des données de cycle de vie des paiements",
     "advance_data": "Échec du chargement des données de cycle de vie des avances"
   },
-
   "common_status": {
     "payment_posted": "Paiement Comptabilisé",
     "draft": "Brouillon",

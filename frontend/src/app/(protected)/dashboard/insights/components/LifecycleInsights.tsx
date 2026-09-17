@@ -85,6 +85,7 @@ interface InvoiceLifecycle {
   amount: number;
   createdAt: string;
   currency?: string;
+  isTakeover?: boolean;
 }
 
 interface PaymentLifecycle {
@@ -291,15 +292,16 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
       return {
         id: invoice.id,
         invoiceNumber: invoice.invoice_number,
-        supplierName:
-          (invoice as any).supplier?.legal_name || invoice.code_tiers,
+        supplierName: invoice.supplier_name || invoice.code_tiers,
+        isTakeover: Boolean(invoice.is_takeover),
         fromDraftToValidated,
         fromValidatedToApproved,
         fromApprovedToFullyPaid,
         totalLifecycle,
         status: translateStatus(status, 'invoice'),
         amount: invoice.total_ttc,
-        createdAt: format(new Date(invoice.created_at), 'PPP', { locale: dateFnsLocale() }),
+        // the invoice date (imported invoices were all created on the import day)
+        createdAt: format(new Date(invoice.invoice_date || invoice.created_at), 'PPP', { locale: dateFnsLocale() }),
         currency: (invoice as any).currency_details?.code || (invoice as any).currency || 'XOF',
       };
     });
@@ -381,7 +383,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
         totalLifecycle,
         status: translateStatus(status, 'payment'),
         amount: payment.total_amount,
-        createdAt: format(new Date(payment.created_at), 'PPP', { locale: dateFnsLocale() }),
+        createdAt: format(new Date(payment.payment_date || payment.created_at), 'PPP', { locale: dateFnsLocale() }),
         currency: (payment as any).currency_details?.code || (payment as any).currency || 'XOF',
       };
     });
@@ -519,10 +521,13 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
     ),
   };
 
+  const withDays = (value: number | string) =>
+    typeof value === 'number' ? `${value} ${t('table.days')}` : value;
+
   // Utility function to calculate average from an array of numbers that may include null values
-  function calculateAverage(numbers: (number | null)[]): number {
+  function calculateAverage(numbers: (number | null)[]): number | string {
     const validNumbers = numbers.filter((num): num is number => num !== null);
-    if (validNumbers.length === 0) return 0;
+    if (validNumbers.length === 0) return '—';
     return Math.round(
       validNumbers.reduce((sum, num) => sum + num, 0) / validNumbers.length
     );
@@ -553,7 +558,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {invoiceStats.averageDraftToValidated} {t('table.days')}
+                  {withDays(invoiceStats.averageDraftToValidated)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('invoice_stages.draft_to_validated.description')}
@@ -569,7 +574,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {invoiceStats.averageValidatedToApproved} {t('table.days')}
+                  {withDays(invoiceStats.averageValidatedToApproved)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('invoice_stages.validated_to_approved.description')}
@@ -585,7 +590,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {invoiceStats.averageApprovedToFullyPaid} {t('table.days')}
+                  {withDays(invoiceStats.averageApprovedToFullyPaid)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('invoice_stages.approved_to_paid.description')}
@@ -601,7 +606,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {invoiceStats.averageTotalLifecycle} {t('table.days')}
+                  {withDays(invoiceStats.averageTotalLifecycle)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('invoice_stages.total_lifecycle.description')}
@@ -654,7 +659,12 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
                       <TableCell>
                         {formatAmount(invoice.amount, { currency: invoice.currency || 'XOF' })}
                       </TableCell>
-                      <TableCell>{invoice.status}</TableCell>
+                      <TableCell>
+                        <div>{invoice.status}</div>
+                        {invoice.isTakeover && (
+                          <div className="text-xs text-muted-foreground">{t('table.invoice.takeover')}</div>
+                        )}
+                      </TableCell>
                       <TableCell>
                         {invoice.fromDraftToValidated !== null
                           ? `${invoice.fromDraftToValidated} ${t('table.days')}`
@@ -700,7 +710,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {paymentStats.averagePendingToValidated} {t('table.days')}
+                  {withDays(paymentStats.averagePendingToValidated)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('payment_stages.pending_to_validated.description')}
@@ -716,7 +726,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {paymentStats.averageValidatedToSent} {t('table.days')}
+                  {withDays(paymentStats.averageValidatedToSent)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('payment_stages.validated_to_sent.description')}
@@ -732,7 +742,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {paymentStats.averageSentToPaid} {t('table.days')}
+                  {withDays(paymentStats.averageSentToPaid)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('payment_stages.sent_to_paid.description')}
@@ -748,7 +758,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {paymentStats.averageTotalLifecycle} {t('table.days')}
+                  {withDays(paymentStats.averageTotalLifecycle)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('payment_stages.total_lifecycle.description')}
@@ -845,7 +855,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {advanceStats.averageDraftToValidated} {t('table.days')}
+                  {withDays(advanceStats.averageDraftToValidated)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('advance_stages.draft_to_validated.description')}
@@ -861,7 +871,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {advanceStats.averageValidatedToApproved} {t('table.days')}
+                  {withDays(advanceStats.averageValidatedToApproved)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('advance_stages.validated_to_approved.description')}
@@ -877,7 +887,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {advanceStats.averageApprovedToPosted} {t('table.days')}
+                  {withDays(advanceStats.averageApprovedToPosted)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('advance_stages.approved_to_posted.description')}
@@ -893,7 +903,7 @@ export default function LifecycleInsights({ year = 'all' }: { year?: string }) {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">
-                  {advanceStats.averageTotalLifecycle} {t('table.days')}
+                  {withDays(advanceStats.averageTotalLifecycle)}
                 </div>
                 <p className="text-xs text-muted-foreground">
                   {t('advance_stages.total_lifecycle.description')}

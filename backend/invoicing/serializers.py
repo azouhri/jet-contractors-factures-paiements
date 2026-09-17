@@ -49,6 +49,13 @@ class InvoiceSerializer(serializers.ModelSerializer):
     status_display = serializers.SerializerMethodField()
     document_type_display = serializers.SerializerMethodField()
     created_by_name = serializers.SerializerMethodField()
+    supplier_name = serializers.CharField(source='supplier.legal_name', read_only=True, default='')
+    is_takeover = serializers.SerializerMethodField()
+
+    def get_is_takeover(self, obj):
+        """Invoice taken over from Hypersoft (it did not go through validation and approval here)."""
+        from .utils.factures_ouvertes import IMPORT_ARTICLE_CODE
+        return any(line.code_art == IMPORT_ARTICLE_CODE for line in obj.lines.all())
     
     def to_internal_value(self, data):
         # Parse JSON string for 'lines' if provided in multipart form data
@@ -118,9 +125,11 @@ class InvoiceSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'code_tiers', 'currency', 'currency_details', 'fx_rate', 'total_ht', 'total_ttc',
             'status', 'status_display', 'created_by', 'created_by_name', 'created_at', 'invoice_date', 'invoice_number',
-            'remaining_amount', 'lines', 'document_type', 'document_type_display', 'document_url'
+            'remaining_amount', 'lines', 'document_type', 'document_type_display', 'document_url',
+            'supplier_name', 'is_takeover',
         ]
-        read_only_fields = ['id', 'status', 'created_by', 'created_by_name', 'created_at', 'status_display', 'remaining_amount']
+        read_only_fields = ['id', 'status', 'created_by', 'created_by_name', 'created_at', 'status_display',
+                            'remaining_amount', 'supplier_name', 'is_takeover']
     
     def get_status_display(self, obj):
         status_map = {

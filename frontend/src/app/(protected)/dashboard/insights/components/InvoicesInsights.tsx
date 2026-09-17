@@ -1122,7 +1122,7 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                       <TableRow
                         key={invoice.id}
                         className={`hover:bg-muted/30 ${
-                          invoice.is_overdue ? 'bg-red-50' : ''
+                          invoice.is_overdue ? 'bg-destructive/5' : ''
                         }`}>
                         <TableCell className="font-medium">
                           {invoice.invoice_number}
@@ -1151,7 +1151,9 @@ export default function InvoicesInsights({ year = 'all' }: { year?: string }) {
                           {invoice.days_outstanding}
                         </TableCell>
                         <TableCell className="text-right">
-                          {invoice.is_overdue ? invoice.days_overdue : '-'}
+                          <span className={invoice.is_overdue ? 'font-semibold text-destructive' : ''}>
+                            {invoice.is_overdue ? invoice.days_overdue : '-'}
+                          </span>
                         </TableCell>
                       </TableRow>
                     ))}

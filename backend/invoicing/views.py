@@ -538,6 +538,9 @@ class InvoiceViewSet(viewsets.ModelViewSet):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     
     def get_queryset(self):
+        return self._visible_invoices().select_related('supplier', 'currency', 'created_by').prefetch_related('lines')
+
+    def _visible_invoices(self):
         user = self.request.user
         
         # Admin gets all invoices

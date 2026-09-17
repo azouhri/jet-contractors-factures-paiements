@@ -77,7 +77,8 @@
       "validated_to_approved": "Validated to Approved",
       "approved_to_paid": "Approved to Paid",
       "total_lifecycle": "Total Lifecycle",
-      "created": "Created"
+      "created": "Invoice date",
+      "takeover": "Taken over from Hypersoft"
     },
     "payment": {
       "batch": "Batch #",
@@ -88,7 +89,7 @@
       "validated_to_sent": "Validated to Sent",
       "sent_to_paid": "Sent to Paid",
       "total_lifecycle": "Total Lifecycle",
-      "created": "Created"
+      "created": "Payment date"
     },
     "advance": {
       "reference": "Reference",
