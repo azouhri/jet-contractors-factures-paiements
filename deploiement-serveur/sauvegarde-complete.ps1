@@ -22,7 +22,7 @@ foreach ($d in "media", "hypersoft_extract", "hypersoft_export", "nginx") {
     if (Test-Path $d) { Copy-Item $d "$kit\$d" -Recurse }
 }
 docker images jetcontrol-backend --format "{{.Tag}} {{.ID}} {{.CreatedAt}}" | Out-File "$kit\images.txt"
-docker compose exec -T backend python -W ignore manage.py shell -c "from invoicing.models import Invoice, Supplier, Article, GLAccount; print('Factures', Invoice.objects.count(), 'Fournisseurs', Supplier.objects.count(), 'Articles', Article.objects.count(), 'Comptes', GLAccount.objects.count())" | Out-File "$kit\contenu.txt"
+docker compose exec -T backend python -W ignore manage.py shell -v 0 -c "from invoicing.models import Invoice, Supplier, Article, GLAccount; print('Factures', Invoice.objects.count(), 'Fournisseurs', Supplier.objects.count(), 'Articles', Article.objects.count(), 'Comptes', GLAccount.objects.count())" | Out-File "$kit\contenu.txt"
 
 Write-Host "`n=== 3. Archive ===" -ForegroundColor Cyan
 Compress-Archive -Path "$kit\*" -DestinationPath $zip -Force

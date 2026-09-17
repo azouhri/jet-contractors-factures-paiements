@@ -19,12 +19,20 @@
 
 param([string]$Racine = "C:\JetControl", [string]$Destination = "C:\JetControl-sauvegardes", [switch]$SansImages)
 
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 $ErrorActionPreference = "Continue"
 $date = Get-Date -Format "yyyy-MM-dd_HHmm"
 $kit = Join-Path $Destination "avant-reinstallation-$date"
 function Stop-Err($message) { Write-Host "[ERREUR] $message" -ForegroundColor Red; exit 1 }
+function Invoke-Django([string]$code) {
+    # code Python execute dans le backend (fichier temporaire : evite les problemes d'encodage de PowerShell 5.1)
+    $tmp = [IO.Path]::GetTempFileName()
+    [IO.File]::WriteAllText($tmp, $code, (New-Object System.Text.UTF8Encoding($false)))
+    docker cp $tmp backend:/tmp/script_installation.py | Out-Null
+    Remove-Item $tmp
+    docker exec backend python -W ignore manage.py shell -v 0 -c "exec(open('/tmp/script_installation.py', encoding='utf-8').read())"
+}
 
 Write-Host "`n=== Sauvegarde de $Racine ===" -ForegroundColor Cyan
 if (-not (Test-Path (Join-Path $Racine "docker-compose.yml"))) { Stop-Err "aucune installation dans $Racine (docker-compose.yml absent)" }
@@ -58,7 +66,7 @@ for u in get_user_model().objects.order_by('email'):
     w.writerow([u.email, getattr(u, 'name', ''), ','.join(u.groups.values_list('name', flat=True)),
                 'oui' if u.is_superuser or u.is_staff else 'non', 'oui' if u.is_active else 'non', u.last_login or ''])
 "@
-    $py | docker exec -i backend python -W ignore manage.py shell | Out-File (Join-Path $kit "utilisateurs.csv") -Encoding utf8
+    Invoke-Django $py | Out-File (Join-Path $kit "utilisateurs.csv") -Encoding utf8
     $py2 = @"
 import csv, sys
 from invoicing.models import Company, CompanyBankAccount, Currency, VATRate
@@ -72,8 +80,8 @@ for c in Currency.objects.all():
 for v in VATRate.objects.all():
     w.writerow(['tva', v.code, v.name, v.rate, v.gl_account_id or '', 'actif' if v.is_active else 'inactif'])
 "@
-    $py2 | docker exec -i backend python -W ignore manage.py shell | Out-File (Join-Path $kit "parametres.csv") -Encoding utf8
-    docker exec backend python -W ignore manage.py shell -c "from invoicing.models import Invoice, Supplier, Article, GLAccount, PaymentBatch, Advance; from django.contrib.auth import get_user_model as U; print('Factures', Invoice.objects.count(), '| Fournisseurs', Supplier.objects.count(), '| Articles', Article.objects.count(), '| Comptes', GLAccount.objects.count(), '| Lots', PaymentBatch.objects.count(), '| Avances', Advance.objects.count(), '| Utilisateurs', U().objects.exclude(email='').count())" |
+    Invoke-Django $py2 | Out-File (Join-Path $kit "parametres.csv") -Encoding utf8
+    docker exec backend python -W ignore manage.py shell -v 0 -c "from invoicing.models import Invoice, Supplier, Article, GLAccount, PaymentBatch, Advance; from django.contrib.auth import get_user_model as U; print('Factures', Invoice.objects.count(), '| Fournisseurs', Supplier.objects.count(), '| Articles', Article.objects.count(), '| Comptes', GLAccount.objects.count(), '| Lots', PaymentBatch.objects.count(), '| Avances', Advance.objects.count(), '| Utilisateurs', U().objects.exclude(email='').count())" |
         Out-File (Join-Path $kit "contenu.txt") -Encoding utf8
     Get-Content (Join-Path $kit "contenu.txt")
     Write-Host "   utilisateurs.csv et parametres.csv ecrits (a garder pour recreer les comptes et les banques)"
@@ -109,3 +117,5 @@ Write-Host "[OK] Sauvegarde : $kit" -ForegroundColor Green
 Write-Host "     Archive    : $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) Mo)" -ForegroundColor Green
 Write-Host "Copier l'archive hors du serveur (portable) AVANT l'etape 2."
 Write-Host "Etape suivante : 2-supprimer-ancienne-installation.ps1 -Sauvegarde `"$kit`""
+
+exit 0

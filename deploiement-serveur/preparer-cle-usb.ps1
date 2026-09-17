@@ -86,3 +86,5 @@ if ($orphelins) {
     $empreintes
 ) | Out-File (Join-Path $Cle "VERSION.txt") -Encoding utf8
 Write-Host "`n[OK] Cle prete : $((Resolve-Path $Cle).Path)" -ForegroundColor Green
+
+exit 0

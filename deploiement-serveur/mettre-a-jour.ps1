@@ -12,7 +12,7 @@
 
 param([string]$Racine = "C:\JetControl")
 
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 $ici = $PSScriptRoot
 $date = Get-Date -Format "yyyyMMdd_HHmm"
@@ -74,3 +74,5 @@ docker logs backend 2>&1 | Select-String "Applying|No migrations|Error" | Select
 Write-Host "`n=== 6. Controles ===" -ForegroundColor Cyan
 & (Join-Path $Racine "5-verifier-installation.ps1") -Racine $Racine
 Write-Host "`nSauvegarde avant mise a jour : backups\avant_maj_$date.dump"
+
+exit 0

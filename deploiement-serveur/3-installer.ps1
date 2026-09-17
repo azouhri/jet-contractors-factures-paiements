@@ -27,7 +27,7 @@ param(
     [switch]$MotDePassePlusTard
 )
 
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 $ici = $PSScriptRoot
 function Stop-Err($message) { Write-Host "[ERREUR] $message" -ForegroundColor Red; exit 1 }
@@ -120,7 +120,7 @@ foreach ($ligne in Get-Content .env) { if ($ligne -match '^\s*HTTP_PORT\s*=\s*(\
 Start-Sleep -Seconds 10
 curl.exe -s -o NUL -w "   API     : HTTP %{http_code}`n" "http://127.0.0.1:$port/api/health/"
 curl.exe -s -o NUL -w "   Accueil : HTTP %{http_code} (200 attendu ; si 502, attendre 1 minute)`n" "http://127.0.0.1:$port/login"
-docker compose exec -T backend python -W ignore manage.py shell -c "from invoicing.utils import hypersoft_sync as s; print('   Dossier Hypersoft partage :', s.source_configured(), '| dossiers de societe vus :', len(s.list_source_folders()))"
+docker compose exec -T backend python -W ignore manage.py shell -v 0 -c "from invoicing.utils import hypersoft_sync as s; print('   Dossier Hypersoft partage :', s.source_configured(), '| dossiers de societe vus :', len(s.list_source_folders()))"
 
 $ip = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
     Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' -and $_.InterfaceAlias -notmatch 'vEthernet|WSL|Loopback' } |
@@ -139,3 +139,5 @@ Suite (voir INSTALLATION_NEUVE.md) :
   E. Lancer 5-verifier-installation.ps1.
   F. acces-reseau.bat (administrateur) et installer-surveillance-docker.bat (choix 1).
 "@
+
+exit 0

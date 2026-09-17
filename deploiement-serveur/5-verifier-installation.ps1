@@ -10,10 +10,18 @@
 
 param([string]$Racine = "C:\JetControl", [string[]]$Dossiers)
 
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 Set-Location $Racine
 $ok = $true
+function Invoke-Django([string]$code) {
+    # code Python execute dans le backend (fichier temporaire : evite les problemes d'encodage de PowerShell 5.1)
+    $tmp = [IO.Path]::GetTempFileName()
+    [IO.File]::WriteAllText($tmp, $code, (New-Object System.Text.UTF8Encoding($false)))
+    docker cp $tmp backend:/tmp/script_installation.py | Out-Null
+    Remove-Item $tmp
+    docker exec backend python -W ignore manage.py shell -v 0 -c "exec(open('/tmp/script_installation.py', encoding='utf-8').read())"
+}
 function Signaler($message) { Write-Host "[ATTENTION] $message" -ForegroundColor Yellow; $script:ok = $false }
 
 Write-Host "`n=== 1. Services ===" -ForegroundColor Cyan
@@ -51,7 +59,7 @@ other = [u for u in users.values_list('email', flat=True) if not u.lower().endsw
 print('   Adresses hors @' + EMAIL_DOMAIN + ' :', ', '.join(other) or 'aucune')
 print('   Comptes de test (mot de passe connu) :', ', '.join(e for e in users.values_list('email', flat=True) if e.split('@')[0][:-1] in ('assistant', 'manager', 'accountant', 'treasury')) or 'aucun')
 "@
-$py | docker exec -i backend python -W ignore manage.py shell
+Invoke-Django $py
 if ($LASTEXITCODE -ne 0) { Signaler "lecture de la base impossible" }
 
 if ($Dossiers) {
@@ -68,3 +76,5 @@ if ($Dossiers) {
 
 if ($ok) { Write-Host "`n[OK] Installation verifiee." -ForegroundColor Green }
 else { Write-Host "`n[A VOIR] Points signales ci-dessus." -ForegroundColor Yellow }
+
+exit 0

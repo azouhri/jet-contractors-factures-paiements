@@ -17,7 +17,7 @@ param(
     [string]$CompteTva
 )
 
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 Set-Location $Racine
 $options = @()
@@ -27,7 +27,7 @@ if ($Telephone) { $options += "--telephone", $Telephone }
 if ($CompteTva) { $options += "--compte-tva", $CompteTva }
 
 Write-Host "`n=== Import Hypersoft deja fait ? ===" -ForegroundColor Cyan
-docker compose exec -T backend python -W ignore manage.py shell -c "from invoicing.models import GLAccount, Supplier, HypersoftFolder; print('   Comptes :', GLAccount.objects.count(), '| Fournisseurs :', Supplier.objects.count(), '| Dossiers :', ', '.join(f'{f.name} ({f.fiscal_year})' for f in HypersoftFolder.objects.order_by('fiscal_year')) or 'aucun')"
+docker compose exec -T backend python -W ignore manage.py shell -v 0 -c "from invoicing.models import GLAccount, Supplier, HypersoftFolder; print('   Comptes :', GLAccount.objects.count(), '| Fournisseurs :', Supplier.objects.count(), '| Dossiers :', ', '.join(f'{f.name} ({f.fiscal_year})' for f in HypersoftFolder.objects.order_by('fiscal_year')) or 'aucun')"
 
 Write-Host "`n=== Apercu (rien n'est modifie) ===" -ForegroundColor Cyan
 docker compose exec -T backend python -W ignore manage.py configurer_parametres @options
@@ -40,3 +40,5 @@ docker compose exec -T backend python -W ignore manage.py configurer_parametres 
 if ($LASTEXITCODE -ne 0) { Write-Host "[ERREUR] parametres non appliques" -ForegroundColor Red; exit 1 }
 Write-Host "`n[OK] Parametres appliques." -ForegroundColor Green
 Write-Host "Dans l'application, Parametres > Entreprises : creer chaque compte bancaire reel et le relier a son compte 521... ."
+
+exit 0

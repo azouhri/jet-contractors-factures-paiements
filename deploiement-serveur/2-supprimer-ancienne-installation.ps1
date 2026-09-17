@@ -18,7 +18,7 @@ param(
     [switch]$AussiImagesDeBase
 )
 
-[Console]::OutputEncoding = [Text.Encoding]::UTF8
+$OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
 $date = Get-Date -Format "yyyy-MM-dd_HHmm"
 function Stop-Err($message) { Write-Host "[ERREUR] $message" -ForegroundColor Red; exit 1 }
@@ -74,3 +74,5 @@ $reste = docker ps -a --format "{{.Names}}" | Where-Object { $_ -in @("postgres-
 if ($reste) { Stop-Err "conteneurs encore presents : $($reste -join ', ')" }
 if (docker volume ls --format "{{.Name}}" | Where-Object { $_ -eq "${projet}_pgdata" }) { Stop-Err "le volume ${projet}_pgdata existe encore" }
 Write-Host "[OK] Ancienne installation supprimee. Etape suivante : 3-installer.ps1" -ForegroundColor Green
+
+exit 0
