@@ -32,6 +32,8 @@ param(
 )
 
 $OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+# powershell -File passe "A,B" en une seule chaine : on redecoupe
+$Societes = @($Societes | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $ici = $PSScriptRoot
 function Stop-Err($message) { Write-Host "[ERREUR] $message" -ForegroundColor Red; exit 1 }
 function Stop-IfFailed($etape) { if ($LASTEXITCODE -ne 0) { Stop-Err $etape } }

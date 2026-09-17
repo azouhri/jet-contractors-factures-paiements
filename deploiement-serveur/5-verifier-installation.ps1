@@ -12,6 +12,8 @@ param([string]$Racine = "C:\JetContractors", [string[]]$Dossiers)
 
 $OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 
+# powershell -File passe "A,B" en une seule chaine : on redecoupe
+$Dossiers = @($Dossiers | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 Set-Location $Racine
 $ok = $true
 function Invoke-Django([string]$code) {
@@ -54,8 +56,9 @@ print('   TVA :', ', '.join(f'{v.code} {v.rate}% compte {v.gl_account_id}' for v
 print('   Societe :', ', '.join(f'{c.name} IFU {c.tax_id}' for c in Company.objects.all()), '| comptes bancaires :', CompanyBankAccount.objects.filter(is_active=True).count())
 print('   Obligations fiscales :', TaxObligation.objects.filter(is_active=True).count())
 users = U.objects.exclude(email='')
+users = users.filter(email__contains='@')
 print('   Utilisateurs :', users.count(), '| administrateurs :', ', '.join(users.filter(is_superuser=True).values_list('email', flat=True)))
-other = [u for u in users.values_list('email', flat=True) if not u.lower().endswith('@' + EMAIL_DOMAIN)]
+other = [u for u in users.values_list('email', flat=True) if '@' in u and not u.lower().endswith('@' + EMAIL_DOMAIN)]
 print('   Adresses hors @' + EMAIL_DOMAIN + ' :', ', '.join(other) or 'aucune')
 print('   Comptes de test (mot de passe connu) :', ', '.join(e for e in users.values_list('email', flat=True) if e.split('@')[0][:-1] in ('assistant', 'manager', 'accountant', 'treasury')) or 'aucun')
 "@
@@ -68,9 +71,9 @@ if ($Dossiers) {
         docker cp (Join-Path $Racine "outils\$fichier") "jetcontractors-backend:/tmp/$fichier" | Out-Null
         $sortie = docker exec -w /app jetcontractors-backend python -W ignore "/tmp/$fichier" /hypersoft_source @Dossiers 2>&1 |
             Where-Object { $_ -notmatch 'Warning|show_deprecation' }
-        $sortie | Where-Object { $_ -match '^DIFF|controles|Dossiers' } | ForEach-Object { Write-Host "   $_" }
+        $sortie | Where-Object { $_ -match '^DIFF|identiques|Dossiers lus' } | ForEach-Object { Write-Host "   $_" }
         $sortie | Out-File (Join-Path $Racine "backups\controle-$($fichier -replace '\.py$', '').txt") -Encoding utf8
-        if (-not ($sortie | Where-Object { $_ -match ' 0 differences' })) { Signaler "$fichier : differences (detail dans backups\)" }
+        if (-not ($sortie | Where-Object { $_ -match '0 diff' })) { Signaler "$fichier : differences (detail dans backups\)" }
     }
 }
 

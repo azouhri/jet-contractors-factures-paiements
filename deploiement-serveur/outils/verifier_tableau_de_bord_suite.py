@@ -250,10 +250,13 @@ for e in latest:
 owed = sum(v for v in sup.values() if v > 0)
 app_owed = sql("""SELECT coalesce(sum(remaining_amount*fx_rate),0) FROM invoicing_invoice
                   WHERE status IN ('approved','liability_posted','paid_partial')""")[0][0]
-gap = quality["gap"] or {}
-check("T10 Dû selon Hypersoft", owed, gap.get("du_hypersoft"))
-check("T10 Reste à payer dans l'application", app_owed, gap.get("reste_jetcontrol"))
-check("T10 Écart", app_owed - owed, gap.get("ecart"))
+gap = quality["gap"]
+if gap:
+    check("T10 Dû selon Hypersoft", owed, gap.get("du_hypersoft"))
+    check("T10 Reste à payer dans l'application", app_owed, gap.get("reste_jetcontrol"))
+    check("T10 Écart", app_owed - owed, gap.get("ecart"))
+else:
+    print("T10 Écart avec Hypersoft : pas de mesure (aucun import complet depuis la page Import Hypersoft)")
 missing = sql("""SELECT count(*), coalesce(sum(remaining_amount*fx_rate),0) FROM invoicing_invoice
                  WHERE status IN ('validated','approved','liability_posted','paid_partial') AND remaining_amount>0
                  AND notes ILIKE '%%numero de facture absent%%'""")[0]

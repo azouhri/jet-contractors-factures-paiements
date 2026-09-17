@@ -14,7 +14,8 @@ param(
     [string]$Ifu,
     [string]$Adresse,
     [string]$Telephone,
-    [string]$CompteTva
+    [string]$CompteTva,
+    [switch]$Oui                # applique sans poser la question (lancement non interactif)
 )
 
 $OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
@@ -35,7 +36,7 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "[ERREUR] voir le message ci-dessus (le plus souvent : importer d'abord l'exercice en cours depuis la page Import Hypersoft)" -ForegroundColor Red
     exit 1
 }
-if ((Read-Host "`nAppliquer ces changements ? (o/n)") -ne "o") { Write-Host "Rien n'a ete modifie."; exit 0 }
+if (-not $Oui -and (Read-Host "`nAppliquer ces changements ? (o/n)") -ne "o") { Write-Host "Rien n'a ete modifie."; exit 0 }
 docker compose exec -T backend python -W ignore manage.py configurer_parametres --executer @options
 if ($LASTEXITCODE -ne 0) { Write-Host "[ERREUR] parametres non appliques" -ForegroundColor Red; exit 1 }
 Write-Host "`n[OK] Parametres appliques." -ForegroundColor Green

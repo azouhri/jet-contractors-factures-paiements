@@ -20,6 +20,8 @@ param(
 $OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
 function Stop-Err($message) { Write-Host "[ERREUR] $message" -ForegroundColor Red; exit 1 }
 
+# powershell -File passe "A,B" en une seule chaine : on redecoupe
+$Societes = @($Societes | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $DossierHypersoft = $DossierHypersoft.TrimEnd('\')
 if (-not (Test-Path $DossierHypersoft -PathType Container)) { Stop-Err "dossier Hypersoft introuvable : $DossierHypersoft" }
 $cible = [IO.Path]::GetFullPath((Join-Path $Racine "hypersoft_source")).TrimEnd('\')
