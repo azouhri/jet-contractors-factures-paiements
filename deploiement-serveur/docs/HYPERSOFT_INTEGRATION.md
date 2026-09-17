@@ -1,8 +1,24 @@
-# Intégration Hypersoft ↔ JetControl
+# Intégration avec Hypersoft
 
-Ce document décrit comment JetControl échange des données avec **Hypersoft-Comptabilité**, le logiciel
+Ce document décrit comment l'application échange des données avec **Hypersoft-Comptabilité**, le logiciel
 comptable de Jet Contractors, et remplace les anciennes descriptions (fichiers `FACTURE_HDR`,
 `REGLEMENT_HDR`, dossier `C:\HYPERSOFT\IMPORT`) qui ne correspondaient à aucune fonction réelle d'Hypersoft.
+
+## 0. En pratique
+
+| Sens | Comment | Qui |
+|---|---|---|
+| Application → Hypersoft | bouton **Comptabiliser** : fichier d'écritures `.txt` (menu Documents), importé dans Hypersoft par Fichier › Importation | comptable |
+| Hypersoft → application | menu **Import Hypersoft** : *Analyser* (copie du dossier, comparaison, rapport Excel, rien n'est enregistré) puis *Importer* | administrateur, comptable |
+
+L'import ajoute ce qui manque : plan comptable, fournisseurs, articles, chantiers, clients, factures
+ouvertes, paiements faits dans Hypersoft, écritures et soldes mensuels (tableau de bord). Les factures
+déjà présentes sont reconnues et ne sont pas recréées. Pour un exercice précédent, cocher
+« Comptabilité seulement » : seules les écritures, les soldes, les chantiers et les clients sont chargés.
+Le dossier Hypersoft du serveur (`HYPERSOFT_SOURCE_DIR`) est monté en **lecture seule** ; l'application
+travaille sur une copie (`hypersoft_dossier`), remplacée à chaque analyse.
+
+La commande `manage.py hypersoft_extract` (section 5) reste disponible pour un diagnostic.
 
 ## 1. Ce qu'est Hypersoft
 
@@ -18,17 +34,17 @@ comptable de Jet Contractors, et remplace les anciennes descriptions (fichiers `
     colonne → rubrique, mode ajout et/ou modification, bouton *Importer*. Après un import
     d'écritures il faut lancer **Réparation des fichiers** pour recalculer les cumuls.
 
-Hypersoft reste le **système comptable de référence**. JetControl gère le circuit des factures
+Hypersoft reste le **système comptable de référence**. L'application gère le circuit des factures
 fournisseurs (saisie, validation, approbation, règlement) et fournit à la comptable les écritures à
 intégrer.
 
-## 2. Sens JetControl → Hypersoft : fichiers d'écritures
+## 2. Sens application → Hypersoft : fichiers d'écritures
 
-À chaque comptabilisation dans JetControl, un fichier texte est généré dans le dossier
-`HYPERSOFT_EXPORT_DIR` (par défaut `media/exports/hypersoft`, à faire pointer vers un partage
+À chaque comptabilisation dans l'application, un fichier texte est généré dans le dossier
+`HYPERSOFT_EXPORT_DIR` (par défaut `C:\JetControl\hypersoft_export` sur le serveur, à faire pointer vers un partage
 accessible depuis le poste Hypersoft) et enregistré dans le module **Documents**.
 
-| Action JetControl | Statut obtenu | Fichier | Journal (défaut) |
+| Action dans l'application | Statut obtenu | Fichier | Journal (défaut) |
 |---|---|---|---|
 | Facture approuvée → **Comptabiliser** (comptable) | `liability_posted` | `ACH_<n° facture>_<horodatage>.txt` | `ACH` |
 | Facture entièrement payée par règlements manuels et/ou imputation d'avances → **Comptabiliser** | `payment_posted` | `RGLT_<n° facture>_….txt` (une pièce par règlement : 401 / 521 ou 571 ; une pièce par imputation d'avance : 401 / 409) | `CAIS` (espèces), `BSIC` (banque) ou `OD` (avances seules) |
@@ -108,7 +124,7 @@ Pour que les écritures tombent sur le bon sous-compte fournisseur, renseigner d
 
 ### Procédure côté comptable
 
-1. Dans JetControl, cliquer **Comptabiliser** ; le fichier apparaît dans *Documents*.
+1. Dans l'application, cliquer **Comptabiliser** ; le fichier apparaît dans *Documents*.
 2. Dans Hypersoft : **Fichier / Importation**, fichier cible = écritures, ouvrir le `.txt`,
    faire correspondre les colonnes (`JOURNAL`, `DATE`, `PIECE`, `COMPTE`, `LIBELLE`, `DEBIT`,
    `CREDIT` ou `MONTANT`). La correspondance est mémorisée par Hypersoft d'un import à l'autre.
@@ -119,7 +135,7 @@ Pour que les écritures tombent sur le bon sous-compte fournisseur, renseigner d
 copie du dossier comptable (comme fournie dans `HYPERSOFT/Hypersoft/CRJETC-25`) pour vérifier la
 correspondance des colonnes et la numérotation des pièces.
 
-## 3. Sens Hypersoft → JetControl : lecture directe des fichiers
+## 3. Sens Hypersoft → application : lecture directe des fichiers
 
 Le module `backend/invoicing/utils/hypersoft_hf55.py` lit les fichiers Hyper File 5.5 **en lecture
 seule** (format vérifié sur `CRJETC-25` : 6 029 lignes sur 6 044 identiques aux grands livres
@@ -132,7 +148,7 @@ fournisseurs, écritures, soldes fournisseurs) :
 python manage.py hypersoft_extract --source "\\SERVEUR\Hypersoft\CRJETC-25" --out ./hypersoft_export
 ```
 
-Utilisations prévues : reprise initiale des fournisseurs et du plan comptable dans JetControl,
+Utilisations prévues : reprise initiale des fournisseurs et du plan comptable dans l'application,
 rapprochement des soldes fournisseurs, et à terme synchronisation périodique (le module est pur
 Python, sans pilote, et peut tourner dans le conteneur backend sur un partage réseau du dossier
 Hypersoft, Hypersoft pouvant rester ouvert).

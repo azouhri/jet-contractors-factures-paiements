@@ -1,4 +1,6 @@
 """
+Usage (in the backend container): python verifier_tableau_de_bord_suite.py <dossier Hypersoft> [CRJETC-24 CRJETC-25 ...]
+
 Independent check of dashboard tabs 6-10 (Fiscalité, Résultats, Factures, Cycle de vie,
 Qualité des données), filter "Toutes les années". Accounting figures from the Hypersoft
 files, invoice figures from raw SQL, compared with the API answers.
@@ -12,7 +14,8 @@ from decimal import Decimal
 
 import django
 
-os.environ.setdefault("DJANGO_SETTINGS_MODULE", "backend.settings")
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "core.settings")
+sys.path.insert(0, "/app")
 django.setup()
 
 from django.contrib.auth import get_user_model  # noqa: E402
@@ -23,6 +26,23 @@ from rest_framework.test import APIClient  # noqa: E402
 from invoicing.utils import hypersoft_hf55 as hf  # noqa: E402
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "/tmp/verif"
+NAMES = [n.upper() for n in sys.argv[2:]]      # company folders to read (default: all under ROOT)
+
+
+def company_folders():
+    """Company folders (containing MV.FIC) under ROOT, two levels at most, filtered by NAMES."""
+    found = []
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        depth = dirpath[len(ROOT):].count(os.sep)
+        if any(f.upper() == "MV.FIC" for f in filenames):
+            if not NAMES or os.path.basename(dirpath).upper() in NAMES:
+                found.append(dirpath)
+            dirnames[:] = []
+        elif depth >= 2:
+            dirnames[:] = []
+    if NAMES and len(found) != len(NAMES):
+        sys.exit(f"Dossiers demandes {NAMES}, trouves {[os.path.basename(f) for f in found]}")
+    return sorted(found)
 Z = Decimal(0)
 TODAY = timezone.localdate()
 results = []
@@ -62,8 +82,8 @@ invoice_list = invoice_list.get("results", invoice_list) if isinstance(invoice_l
 
 # ------------------------------------------------------------------ Hypersoft files
 folders = {}
-for name in sorted(os.listdir(ROOT)):
-    path = os.path.join(ROOT, name)
+for path in company_folders():
+    name = os.path.basename(path)
     journals = hf.read_journals(path)
     closing = {j.code for j in journals if j.kind == 5}
     entries = hf.read_entries(path, journals, hf.read_accounts(path), hf.read_sites(path))

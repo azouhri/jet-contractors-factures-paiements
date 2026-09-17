@@ -15,7 +15,7 @@
 
 param([string]$Comparer)
 
-$exclus = '^(\.env|excute-anydesck\.ps1|inventaire-serveur\.txt)$|^(images|backups|media|logs|hypersoft_[^/]*)/|\.avant-|\.(dump|zip|tar|log)$'
+$exclus = '^(\.env|excute-anydesck\.ps1|inventaire-serveur\.txt)$|^(images|backups|media|logs|archives|outils/__pycache__|hypersoft_[^/]*)/|\.avant-|\.(dump|zip|tar|log)$'
 
 function Get-Fichiers([string]$racine, [string]$prefixe, [string]$filtre) {
     $base = (Resolve-Path $racine).Path.TrimEnd('\') + '\'

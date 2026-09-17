@@ -1,0 +1,3 @@
+Anciens scripts (installation du 12/09/2026 et mises a jour des 16-17/09/2026).
+Remplaces par l'installation neuve (INSTALLATION_NEUVE.md) et mettre-a-jour.ps1.
+Conserves pour memoire : ne pas les copier sur la cle USB, ne pas les lancer.

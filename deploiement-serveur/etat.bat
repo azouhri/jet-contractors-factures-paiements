@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0"
-echo Etat des services JetControl
+echo Etat des services de l'application
 echo ----------------------------------------
 docker compose ps
 echo.

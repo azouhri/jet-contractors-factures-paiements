@@ -1,11 +1,16 @@
-JetControl - dossier de deploiement client (12/09/2026)
+Factures et paiements Jet Contractors - dossier d'installation du serveur (jetpay-server)
 
-Lire DEPLOIEMENT_PAS_A_PAS.md puis lancer, dans l ordre :
-  0-verifier-prerequis.bat (en administrateur)
-  1-charger-images.bat
-  2-demarrer.bat
-  3-initialiser-donnees.bat
-  acces-reseau.bat (en administrateur : acces depuis les portables)
-  importer-hypersoft.bat (comptes et fournisseurs reels)
+Installation neuve (lire INSTALLATION_NEUVE.md), dans une fenetre PowerShell :
+  0-verifier-prerequis.bat                     (administrateur)
+  1-sauvegarder-ancienne-installation.ps1      sauvegarde de l'installation actuelle
+  2-supprimer-ancienne-installation.ps1        suppression (conteneurs, base, images)
+  3-installer.ps1 -DossierHypersoft "..."      installation, compte administrateur
+  -> dans l'application : Import Hypersoft (exercice en cours, puis exercices precedents)
+  4-finaliser-parametres.ps1                   TVA, societe
+  5-verifier-installation.ps1 -Dossiers ...    controles et verification du tableau de bord
+  acces-reseau.bat, installer-surveillance-docker.bat
 
-Guides : dossier docs\r
+Nouvelle version plus tard : mettre-a-jour.ps1 (PROCEDURE_MISE_A_JOUR.md)
+Exploitation : demarrer.bat, arreter.bat, etat.bat, journaux.bat, sauvegarder-base.bat,
+               restaurer-base.bat, sauvegarde-complete.ps1, tester-email.bat
+Guides : docs\

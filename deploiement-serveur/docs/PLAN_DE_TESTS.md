@@ -1,4 +1,4 @@
-# Plan de tests fonctionnels — JetControl
+# Plan de tests fonctionnels
 
 Liste de contrôle à dérouler **pour chaque compte** (`assistant1`, `accountant1`, `manager1`,
 `treasury1`, `admin`). Le résultat attendu dépend du rôle : voir `ROLES_ET_ACCES.md`.

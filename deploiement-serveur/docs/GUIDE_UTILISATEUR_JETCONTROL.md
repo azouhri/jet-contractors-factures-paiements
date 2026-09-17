@@ -1,6 +1,6 @@
-# Guide Utilisateur - JetControl
+# Guide utilisateur — Factures et paiements Jet Contractors
 
-Ce guide est destiné à vous aider à comprendre et à utiliser efficacement toutes les fonctionnalités de l'application JetControl.
+Ce guide est destiné à vous aider à comprendre et à utiliser efficacement toutes les fonctionnalités de l'application l'application.
 
 ## Table des matières
 
@@ -27,7 +27,7 @@ Ce guide est destiné à vous aider à comprendre et à utiliser efficacement to
 
 ## Introduction
 
-JetControl est une application de gestion financière qui permet le suivi des factures, des paiements et des avances. Elle offre des fonctionnalités puissantes pour gérer le cycle complet du processus de facturation et de paiement, avec un tableau de bord d'analyse pour suivre les métriques clés.
+L'application est une application de gestion financière qui permet le suivi des factures, des paiements et des avances. Elle offre des fonctionnalités puissantes pour gérer le cycle complet du processus de facturation et de paiement, avec un tableau de bord d'analyse pour suivre les métriques clés.
 
 ## Tableau de bord
 
@@ -68,7 +68,7 @@ Le tableau de bord principal présente plusieurs onglets d'analyse :
 
 ### Cycle de vie d'une facture
 
-Une facture dans JetControl passe par plusieurs étapes de son enregistrement jusqu'à son règlement complet :
+Une facture dans l'application passe par plusieurs étapes de son enregistrement jusqu'à son règlement complet :
 
 ```
 Brouillon → Validée → Approuvée → Dette comptabilisée → Partiellement payée (optionnel) → Entièrement payée → Paiement comptabilisé
@@ -165,7 +165,7 @@ Pour créer un nouveau lot de paiement :
 
 Un lot = **un seul virement** : toutes les factures sélectionnées d'un même fournisseur et d'une même devise
 sont regroupées dans un lot (un ordre de paiement listant les factures, un montant total). Si la sélection
-mélange plusieurs devises ou plusieurs fournisseurs, JetControl crée automatiquement un lot par couple
+mélange plusieurs devises ou plusieurs fournisseurs, l'application crée automatiquement un lot par couple
 fournisseur / devise. Le lot est payé depuis le compte bancaire de Jet Contractors tenu dans la devise du lot
 (compte EUR pour un lot en EUR, compte XOF pour un lot en XOF) ; ce compte est proposé par défaut à l'envoi.
 

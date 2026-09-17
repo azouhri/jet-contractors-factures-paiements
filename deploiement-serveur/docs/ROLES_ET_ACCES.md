@@ -1,4 +1,4 @@
-# Rôles et droits d'accès — JetControl
+# Rôles et droits d'accès
 
 Ce document est la référence unique des droits par rôle. Il est appliqué à trois niveaux :
 
@@ -12,7 +12,7 @@ Rôles (groupes Django) : `assistant`, `accountant` (comptable), `manager` (gest
 
 | Page | Assistant | Comptable | Gestionnaire | Trésorerie | Lecteur | Admin |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|
-| `/dashboard` Tableau de bord | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `/dashboard` Tableau de bord (10 onglets, filtre par année) | ✗ | ✗ | ✓ | ✗ | ✗ | ✓ |
 | `/documents` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `/invoices` (liste, détail) | ✓ (ses factures) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `/invoices/new` | ✓ | ✗ | ✗ | ✗ | ✗ | ✓ |
@@ -22,6 +22,7 @@ Rôles (groupes Django) : `assistant`, `accountant` (comptable), `manager` (gest
 | `/payments` (liste, détail) | ✓ (vide) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `/payments/new` | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
 | `/accounting` Comptabilité générale | ✗ | ✓ | ✓ | ✗ | ✓ | ✓ |
+| `/hypersoft` Import Hypersoft | ✗ | ✓ | ✗ | ✗ | ✗ | ✓ |
 | `/users` Utilisateurs | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `/audit-trails` Historique d'audit | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |
 | `/settings` Paramètres | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ |

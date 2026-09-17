@@ -6,19 +6,49 @@ Le serveur ne reçoit que des fichiers venant de ce dossier. Aucune modification
 | Dossier du portable | Ce qu'il contient | Sur le serveur |
 |---|---|---|
 | `backend\`, `frontend\` | code de l'application | dans les images Docker |
-| `deploiement-serveur\` | scripts, `docker-compose.yml`, `nginx\`, guides | `C:\JetControl\` |
-| `JetControl-USB\` (à côté) | copie de `deploiement-serveur\` + `images\` + `.env` | ce qui est apporté au serveur |
+| `deploiement-serveur\` | scripts, `docker-compose.yml`, `nginx\`, `outils\`, guides (`archives\` : anciens scripts, jamais copiés) | `C:\JetControl\` |
+| `JetControl-USB\` (à côté) | copie de `deploiement-serveur\` + `images\` + `.env` (secrets) | ce qui est apporté au serveur |
 
-## Faire un changement
+## Préparer la clé (sur le portable)
 
-1. Modifier les fichiers sur le portable.
-2. Enregistrer la version : `git add -A` puis `git commit -m "ce qui a changé"`.
-3. Mettre à jour le dossier USB (sans toucher à `images\` ni `.env`) :
-   `robocopy deploiement-serveur ..\JetControl-USB /E /XF .env`
-4. Si le code du backend ou du frontend a changé : reconstruire l'image et remplacer le fichier
-   dans `JetControl-USB\images\`.
-5. Copier sur le serveur (clé USB ou transfert de fichiers AnyDesk), puis appliquer.
-6. Vérifier (ci-dessous). Si c'est identique : `git tag serveur-AAAA-MM-JJ`.
+1. Modifier les fichiers, lancer les tests, puis `git add -A` et `git commit -m "ce qui a changé"`.
+2. Dans `JecControl\deploiement-serveur`, PowerShell :
+   `.\preparer-cle-usb.ps1`
+   - reconstruit les images `jetcontrol-backend` et `jetcontrol-frontend` depuis le code commité ;
+   - les enregistre (avec `postgres:15` et `nginx:alpine`) dans `JetControl-USB\images\` ;
+   - copie scripts, configuration et guides (sans `archives\`) ;
+   - **ne remplace jamais** `JetControl-USB\.env` (il contient les mots de passe du serveur) ;
+   - écrit `JetControl-USB\VERSION.txt` (commit, date, empreinte des images).
+   Refuse de s'exécuter si des fichiers ne sont pas commités.
+3. Copier `JetControl-USB` sur la clé.
+
+## Installer une nouvelle version (sur le serveur, sans perte de données)
+
+Copier le dossier de la clé sur le serveur, puis dans PowerShell :
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force
+C:\Chemin\De\La\Cle\mettre-a-jour.ps1
+```
+
+Le script sauvegarde la base (`backups\avant_maj_AAAAMMJJ_HHMM.dump`), la configuration et les images
+précédentes (`jetcontrol-*:avant-AAAAMMJJ_HHMM`), copie les scripts (le `.env` du serveur est conservé),
+charge les nouvelles images, redémarre (la base est mise à jour automatiquement) et lance
+`5-verifier-installation.ps1`.
+
+Pour une **installation neuve** (base vide, tout recharger depuis Hypersoft) : `INSTALLATION_NEUVE.md`.
+
+### Retour arrière après une mise à jour
+
+```powershell
+cd C:\JetControl
+docker tag jetcontrol-backend:avant-AAAAMMJJ_HHMM jetcontrol-backend:latest
+docker tag jetcontrol-frontend:avant-AAAAMMJJ_HHMM jetcontrol-frontend:latest
+Copy-Item backups\docker-compose.yml.avant_maj_AAAAMMJJ_HHMM docker-compose.yml -Force
+docker compose up -d --force-recreate backend scheduler frontend nginx
+```
+
+Si la base a été modifiée par la nouvelle version : `restaurer-base.bat` avec `avant_maj_AAAAMMJJ_HHMM.dump`.
 
 ## Vérifier que le portable = le serveur
 

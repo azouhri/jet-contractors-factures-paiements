@@ -115,8 +115,8 @@ Write-Host ""
 Write-Host "============================================================"
 if ($bloquant) {
     Write-Host " RESULTAT : corriger les points [PROBLEME] avant d'installer." -ForegroundColor Red
-    Write-Host " Detail et solutions : DEPLOIEMENT_PAS_A_PAS.md, section 6."
+    Write-Host " Detail et solutions : INSTALLATION_NEUVE.md, section Problemes."
 } else {
-    Write-Host " RESULTAT : prerequis OK, lancer 1-charger-images.bat" -ForegroundColor Green
+    Write-Host " RESULTAT : prerequis OK, lancer 1-sauvegarder-ancienne-installation.ps1 (ou 3-installer.ps1 sur un serveur neuf)" -ForegroundColor Green
 }
 Write-Host "============================================================"
