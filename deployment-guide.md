@@ -1052,11 +1052,14 @@ echo Backup completed: %BACKUP_DIR%\%DATE%
 
 ### Documentation Files
 
-- **Quick Start**: `deployment-package/README.md`
-- **Detailed Guide**: `deployment-package/PRODUCTION_GUIDE.md`
-- **Checklist**: `deployment-package/DEPLOYMENT_CHECKLIST.md`
-- **Quick Reference**: `deployment-package/QUICK_REFERENCE.md`
-- **Changes Summary**: `PRODUCTION_CHANGES_SUMMARY.md`
+> **Note:** this file is kept for reference. The procedure actually used on the server is the
+> numbered PowerShell scripts of `deploiement-serveur/`, described in the documents below.
+
+- **Fresh install**: `deploiement-serveur/INSTALLATION_NEUVE.md`
+- **Update an existing install**: `deploiement-serveur/PROCEDURE_MISE_A_JOUR.md`
+- **Hypersoft exchange**: `deploiement-serveur/docs/HYPERSOFT_INTEGRATION.md`
+- **Roles and access**: `deploiement-serveur/docs/ROLES_ET_ACCES.md`
+- **Project state and calculation rules**: `MEMOIRE_PROJET.md`
 
 ### Architecture
 

@@ -22,7 +22,7 @@
     "where_title": "Where is the file?",
     "where": [
       "In the application: Documents menu. Each file is listed as \"Hypersoft écritures …\" and can be downloaded.",
-      "On the server: the hypersoft_export folder of the installation folder (for example C:\\JetControl\\hypersoft_export)."
+      "On the server: the hypersoft_export folder of the installation folder (for example C:\\JetContractors\\hypersoft_export)."
     ],
     "format_title": "File format",
     "format": [

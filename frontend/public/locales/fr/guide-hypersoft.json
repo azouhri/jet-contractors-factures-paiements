@@ -22,7 +22,7 @@
     "where_title": "Où trouver le fichier ?",
     "where": [
       "Dans l'application : menu Documents. Chaque fichier y apparaît avec le titre « Hypersoft écritures … » et peut être téléchargé.",
-      "Sur le serveur : dossier hypersoft_export du dossier d'installation (par exemple C:\\JetControl\\hypersoft_export)."
+      "Sur le serveur : dossier hypersoft_export du dossier d'installation (par exemple C:\\JetContractors\\hypersoft_export)."
     ],
     "format_title": "Format du fichier",
     "format": [

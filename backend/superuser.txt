@@ -1,3 +1,0 @@
-Email: admin@admin.com
-Name: admin
-Password: <removed - reset it with: python manage.py changepassword <adresse de l'administrateur>>
